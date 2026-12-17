@@ -16,11 +16,34 @@ function escapeHtml(str: string): string {
     .replace(/'/g, "&#39;");
 }
 
+function getEventCtaUrl(ev: PublicPostRecord): string | null {
+  const raw = (ev.cta_url || ev.external_url || "").trim();
+  if (!raw) return null;
+  if (/^(javascript|data|vbscript):/i.test(raw)) return null;
+  if (raw.startsWith("/") || /^(https?:\/\/|mailto:)/i.test(raw)) return raw;
+  return `https://${raw}`;
+}
+
 function buildUpNextCardHtml(ev: PublicPostRecord): string {
   const dateText =
     [ev.event_date, ev.location].filter(Boolean).join(" · ") || "Upcoming Event";
   const bodyText = [ev.tagline, ev.body].filter(Boolean).join(" — ");
   const imgSrc = ev.image_url || "/assets/events/nsue-orientation.svg";
+  const buttonLabel = ev.cta_label?.trim() || "Register";
+  const buttonUrl = getEventCtaUrl(ev);
+  const actionHtml = buttonUrl
+    ? `<a href="${escapeHtml(buttonUrl)}"${
+        /^https?:\/\//i.test(buttonUrl)
+          ? ' target="_blank" rel="noopener noreferrer"'
+          : ""
+      } class="nsue-register-btn cursor-pointer border-0">${escapeHtml(
+        buttonLabel
+      )}</a>`
+    : `<button type="button" data-register-event-id="${escapeHtml(
+        ev.id
+      )}" class="nsue-register-btn cursor-pointer border-0">${escapeHtml(
+        buttonLabel
+      )}</button>`;
 
   return `<div class="ArnqLG_card"><div class="ArnqLG_content"><div class="ArnqLG_header"><span class="Db2fhq_semanticTypography Db2fhq_variantGlobalContext">${escapeHtml(
     dateText
@@ -28,9 +51,7 @@ function buildUpNextCardHtml(ev: PublicPostRecord): string {
     ev.title
   )}</h3></div><p class="Db2fhq_semanticTypography Db2fhq_variantGlobalBody">${escapeHtml(
     bodyText
-  )}</p><button type="button" data-register-event-id="${escapeHtml(
-    ev.id
-  )}" class="nsue-register-btn cursor-pointer border-0">Register</button></div><div class="ArnqLG_imageWrapper"><img alt="${escapeHtml(
+  )}</p>${actionHtml}</div><div class="ArnqLG_imageWrapper"><img alt="${escapeHtml(
     ev.title
   )}" loading="lazy" width="404" height="227" decoding="async" class="next-image ArnqLG_image" style="color:transparent" src="${escapeHtml(
     imgSrc
@@ -40,12 +61,23 @@ function buildUpNextCardHtml(ev: PublicPostRecord): string {
 function buildSessionCardHtml(ev: PublicPostRecord): string {
   const durationText = ev.event_date || "Multi-week session";
   const imgSrc = ev.image_url || "/assets/events/nsue-design-class.svg";
+  const buttonLabel = ev.cta_label?.trim() || "Register";
+  const buttonUrl = getEventCtaUrl(ev);
+  const anchorHtml = buttonUrl
+    ? `<a href="${escapeHtml(buttonUrl)}"${
+        /^https?:\/\//i.test(buttonUrl)
+          ? ' target="_blank" rel="noopener noreferrer"'
+          : ""
+      } class="uD7svG_cardAnchor bg-transparent border-0 cursor-pointer" aria-label="${escapeHtml(
+        buttonLabel
+      )} — ${escapeHtml(ev.title)}">&nbsp;</a>`
+    : `<button type="button" data-register-event-id="${escapeHtml(
+        ev.id
+      )}" class="uD7svG_cardAnchor bg-transparent border-0 cursor-pointer" aria-label="${escapeHtml(
+        buttonLabel
+      )} for ${escapeHtml(ev.title)}">&nbsp;</button>`;
 
-  return `<div class="uD7svG_card"><button type="button" data-register-event-id="${escapeHtml(
-    ev.id
-  )}" class="uD7svG_cardAnchor bg-transparent border-0 cursor-pointer" aria-label="Register for ${escapeHtml(
-    ev.title
-  )}">&nbsp;</button><div class="uD7svG_cardMedia _50BQ0W_media" style="--aspect-ratio:1.7777777777777777"><img alt="${escapeHtml(
+  return `<div class="uD7svG_card">${anchorHtml}<div class="uD7svG_cardMedia _50BQ0W_media" style="--aspect-ratio:1.7777777777777777"><img alt="${escapeHtml(
     ev.title
   )}" loading="lazy" width="1920" height="1080" decoding="async" class="next-image" style="color:transparent" src="${escapeHtml(
     imgSrc

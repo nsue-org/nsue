@@ -60,6 +60,8 @@ export interface PublicPost {
   image_url: string | null;
   media_type: "image" | "illustration" | "youtube";
   external_url: string | null;
+  cta_label?: string | null;
+  cta_url?: string | null;
   category: string;
   tags?: string[];
   author_name?: string | null;
@@ -202,6 +204,8 @@ export interface PublicPostRecord {
   image_url: string | null;
   media_type?: "image" | "illustration" | "youtube";
   external_url?: string | null;
+  cta_label?: string | null;
+  cta_url?: string | null;
   category: string;
   tags?: string[];
   author_name?: string | null;

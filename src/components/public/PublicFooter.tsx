@@ -154,6 +154,12 @@ export function PublicFooter({ minimal = false }: { minimal?: boolean } = {}) {
         <div className="mt-14 pt-4 flex flex-wrap items-center justify-between gap-4 text-[13px] text-[var(--ds-text-muted)]">
           <div className="flex flex-wrap items-center gap-6">
             <span>© 2026 NSUE</span>
+            <Link
+              href="/sitemap"
+              className="hover:text-[var(--ds-text-primary)] text-[13px] text-inherit"
+            >
+              Sitemap
+            </Link>
             {!minimal ? (
               <button
                 type="button"

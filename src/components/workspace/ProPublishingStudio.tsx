@@ -68,6 +68,8 @@ export function ProPublishingStudio({
   const [externalUrl, setExternalUrl] = useState("");
   const [eventDate, setEventDate] = useState("");
   const [location, setLocation] = useState("");
+  const [ctaLabel, setCtaLabel] = useState("");
+  const [ctaUrl, setCtaUrl] = useState("");
   const [scheduledFor, setScheduledFor] = useState("");
   const [isFeatured, setIsFeatured] = useState(false);
   const [uploadingImg, setUploadingImg] = useState(false);
@@ -133,6 +135,8 @@ export function ProPublishingStudio({
     setExternalUrl("");
     setEventDate("");
     setLocation("");
+    setCtaLabel("");
+    setCtaUrl("");
     setScheduledFor("");
     setIsFeatured(false);
   };
@@ -205,6 +209,8 @@ export function ProPublishingStudio({
         author_name: authorName,
         event_date: kind === "event" && eventDate ? eventDate : null,
         location: kind === "event" && location ? location.trim() : null,
+        cta_label: kind === "event" && ctaLabel.trim() ? ctaLabel.trim() : null,
+        cta_url: kind === "event" && ctaUrl.trim() ? ctaUrl.trim() : null,
         is_featured: isFeatured,
         is_published: publishNow,
         is_archived: false,
@@ -247,6 +253,8 @@ export function ProPublishingStudio({
     setExternalUrl(p.external_url || "");
     setEventDate(p.event_date || "");
     setLocation(p.location || "");
+    setCtaLabel(p.cta_label || "");
+    setCtaUrl(p.cta_url || "");
     setIsFeatured(Boolean(p.is_featured));
     setScheduledFor(p.scheduled_for ? p.scheduled_for.slice(0, 16) : "");
   };
@@ -475,20 +483,41 @@ export function ProPublishingStudio({
             </div>
 
             {kind === "event" ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <input
-                  type="date"
-                  value={eventDate}
-                  onChange={(e) => setEventDate(e.target.value)}
-                  className="w-full h-[38px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
-                />
-                <input
-                  type="text"
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  placeholder="Venue / Campus..."
-                  className="w-full h-[38px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
-                />
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input
+                    type="date"
+                    value={eventDate}
+                    onChange={(e) => setEventDate(e.target.value)}
+                    className="w-full h-[38px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                  />
+                  <input
+                    type="text"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    placeholder="Venue / Campus..."
+                    className="w-full h-[38px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input
+                    type="text"
+                    value={ctaLabel}
+                    onChange={(e) => setCtaLabel(e.target.value)}
+                    placeholder="Button text (e.g. Register, Join, Schedule, Buy)"
+                    className="w-full h-[38px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                  />
+                  <input
+                    type="text"
+                    value={ctaUrl}
+                    onChange={(e) => setCtaUrl(e.target.value)}
+                    placeholder="Button link URL (optional, e.g. https://... or /contact)"
+                    className="w-full h-[38px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                  />
+                </div>
+                <p className="m-0 text-[11px] text-[var(--ds-text-muted)] px-1">
+                  Button text defaults to &ldquo;Register&rdquo;. Leave Button link blank to open the built-in registration form.
+                </p>
               </div>
             ) : null}
 
