@@ -113,7 +113,7 @@ export function WestAfricanConferenceConcernsPanel({
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
                     <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--ds-text-primary)]">
                       <User className="w-3.5 h-3.5 text-[var(--ds-text-muted)]" />
-                      {item.full_name}
+                      {item.full_name || "Anonymous"}
                     </span>
                     <span className="inline-flex items-center gap-1.5 text-[var(--ds-text-secondary)]">
                       <School className="w-3.5 h-3.5 text-[var(--ds-text-muted)]" />

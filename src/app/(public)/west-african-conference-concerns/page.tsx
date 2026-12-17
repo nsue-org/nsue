@@ -59,8 +59,22 @@ export default function WestAfricanConferenceConcernsPage() {
         style={{ fontFamily: "var(--ds-font-body)" }}
       >
         <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full bg-[var(--ds-bg-secondary)] px-3 py-1 text-[12px] font-medium text-[var(--ds-text-active)]">
-            <span>West African Students&apos; Conference · 22 December 2026</span>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="inline-flex items-center gap-2 rounded-full bg-[var(--ds-bg-secondary)] px-3 py-1 text-[12px] font-medium text-[var(--ds-text-active)]">
+              <span>West African Students&apos; Conference · 22 December 2026</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <img
+                src="/assets/website/nsue-logo.png"
+                alt="NSUE"
+                className="h-11 w-auto object-contain"
+              />
+              <img
+                src="/assets/website/Al-Azhar-logo.png"
+                alt="Al-Azhar"
+                className="h-11 w-auto object-contain"
+              />
+            </div>
           </div>
           <h1
             className="m-0 text-[28px] sm:text-[36px] font-semibold leading-[1.2] tracking-tight text-[var(--ds-text-primary)]"
@@ -84,12 +98,14 @@ export default function WestAfricanConferenceConcernsPage() {
               htmlFor="wasc-full-name"
               className="block text-[13px] font-medium text-[#2c2c2b] mb-1.5"
             >
-              Full Name <span className="text-[#b01601]">*</span>
+              Full Name{" "}
+              <span className="text-[12px] font-normal text-[#78736f]">
+                (Optional)
+              </span>
             </label>
             <input
               id="wasc-full-name"
               type="text"
-              required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Your full name"

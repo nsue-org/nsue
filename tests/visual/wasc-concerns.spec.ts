@@ -13,8 +13,25 @@ test.describe("West African Students' Conference 2026 Concerns Form", () => {
     ).toBeVisible();
 
     await expect(page.locator('header img[alt="NSUE"]')).toBeVisible();
+    await expect(page.locator('section img[alt="NSUE"]')).toBeVisible();
+    await expect(page.locator('section img[alt="Al-Azhar"]')).toBeVisible();
+
+    const ogImageUrl = await page
+      .locator('meta[property="og:image"]')
+      .getAttribute("content");
+    expect(ogImageUrl).toContain("/west-african-conference-concerns/opengraph-image");
+    const parsedOgUrl = new URL(ogImageUrl!);
+    const ogRes = await page.request.get(
+      `${parsedOgUrl.pathname}${parsedOgUrl.search}`
+    );
+    expect(ogRes.status()).toBe(200);
+    expect(ogRes.headers()["content-type"]).toContain("image/png");
 
     await expect(page.getByLabel(/Full Name/i)).toBeVisible();
+    await expect(page.getByLabel(/Full Name/i)).not.toHaveAttribute(
+      "required",
+      ""
+    );
     await expect(page.getByLabel(/University \/ School/i)).toBeVisible();
     await expect(page.getByLabel(/Phone Number/i)).toBeVisible();
     await expect(

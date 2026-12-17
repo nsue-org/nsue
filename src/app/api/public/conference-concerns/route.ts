@@ -10,12 +10,6 @@ export async function POST(req: NextRequest) {
     const concern = String(body.concern ?? "").trim();
     const suggestedSolution = String(body.suggestedSolution ?? "").trim();
 
-    if (fullName.length < 2) {
-      return NextResponse.json(
-        { error: "Full name is required." },
-        { status: 400 }
-      );
-    }
     if (!university) {
       return NextResponse.json(
         { error: "University / school is required." },
@@ -53,7 +47,7 @@ export async function POST(req: NextRequest) {
       .from("west_african_conference_concerns")
       .insert({
         workspace_id: ws.workspace_id,
-        full_name: fullName,
+        full_name: fullName || "Anonymous",
         university,
         phone: phone || null,
         concern,
