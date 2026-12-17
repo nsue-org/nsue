@@ -67,6 +67,7 @@ import {
   FinanceLedgerPanel,
   FinancialReportBuilderPanel,
 } from "./FinancialSecretaryPanels";
+import { WestAfricanConferenceConcernsPanel } from "./WestAfricanConferenceConcernsPanel";
 import {
   getReceiptSignedUrl,
   getTransactionReceipts,
@@ -211,6 +212,7 @@ const OFFICE_META: Record<OfficeWorkspaceRole, OfficeMeta> = {
     projectCategory: "Social",
     tabs: [
       { id: "projects", label: "Social Events" },
+      { id: "conference_concerns", label: "WASC 2026 Concerns" },
       { id: "tasks", label: "Tasks" },
       { id: "meetings", label: "Meetings" },
       { id: "reports", label: "Reports" },
@@ -2771,6 +2773,16 @@ export function ExecutiveOfficeWorkspace({
                 Student Feedback & Escalation Intake
               </h2>
               <SupportIntakeQueuePanel workspaceId={workspaceId} />
+            </section>
+          ) : tab === "conference_concerns" ? (
+            <section className="space-y-4">
+              <h2
+                className="m-0 text-[22px] font-medium"
+                style={{ fontFamily: "var(--ds-font-display)" }}
+              >
+                West African Students&apos; Conference 2026 — Student Concerns
+              </h2>
+              <WestAfricanConferenceConcernsPanel workspaceId={workspaceId} />
             </section>
           ) : tab === "handover" ? (
             <section className="space-y-4">
