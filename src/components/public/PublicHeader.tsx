@@ -212,35 +212,20 @@ export function PublicHeader() {
             </Link>
           ))}
           <Link
-            href="/workspace/login"
-            aria-label="Executive Log in"
-            title="Executive Log in"
-            className="inline-flex items-center justify-center w-[44px] h-[44px] rounded-[9999.01px] hover:bg-[var(--ds-bg-hover)] transition-colors shrink-0 mr-1"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle cx="12" cy="12" r="10" fill="currentColor" />
-              <circle cx="12" cy="9.2" r="3.1" fill="#ffffff" />
-              <path
-                d="M6.6 18.2c1.2-2.3 3.1-3.5 5.4-3.5s4.2 1.2 5.4 3.5"
-                fill="#ffffff"
-              />
-            </svg>
-          </Link>
-          <Link
-            href="/id-card"
+            href="/events"
             className="inline-flex items-center justify-center h-[32px] px-3 py-1 rounded-[9999.01px] bg-[#ffffff] text-[#006837] border border-[#008751]/30 hover:bg-[#eef6f1] text-[14px] font-medium leading-[20px] whitespace-nowrap select-none transition-colors duration-150"
           >
-            ID Card Portal
+            Get Involved
           </Link>
         </div>
 
         {/* Mobile / Tablet Compact Controls (<= 1079px) */}
         <div className="nsue-nav-mobile flex items-center gap-2">
           <Link
-            href="/id-card"
+            href="/events"
             className="inline-flex items-center justify-center h-[32px] px-[11px] py-[3px] rounded-[9999.01px] bg-[#ffffff] text-[#006837] border border-[#008751]/30 hover:bg-[#eef6f1] text-[14px] font-medium leading-[20px] whitespace-nowrap select-none transition-colors duration-150"
           >
-            ID Card Portal
+            Get Involved
           </Link>
           <button
             type="button"

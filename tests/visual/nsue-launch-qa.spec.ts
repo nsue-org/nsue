@@ -43,7 +43,7 @@ test.describe("NSUE Public Website & Responsive QA", () => {
     });
   }
 
-  test("Header Resources menu, Announcement dismiss, and ID Card Portal link", async ({ page }) => {
+  test("Header Resources menu, Announcement dismiss, and Get Involved link", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/", { waitUntil: "networkidle" });
 
@@ -60,9 +60,9 @@ test.describe("NSUE Public Website & Responsive QA", () => {
     await expect(page.getByText("NSUE Executive Workspace")).toBeVisible();
     await page.keyboard.press("Escape");
 
-    // ID Card Portal link navigates cleanly to /id-card
-    await page.getByRole("link", { name: "ID Card Portal" }).first().click();
-    await expect(page).toHaveURL(/\/id-card/);
+    // Get Involved link navigates cleanly to /events
+    await page.getByRole("link", { name: "Get Involved" }).first().click();
+    await expect(page).toHaveURL(/\/events/);
   });
 
   test("Protected workspace redirects unauthenticated visitors to /workspace/login", async ({ page }) => {
