@@ -9,10 +9,7 @@ import {
   Lock,
   LogOut,
   Plus,
-  Search,
   Settings,
-  Star,
-  Trash2,
   User,
   Wallet,
 } from "lucide-react";
@@ -20,6 +17,7 @@ import { Avatar, PageIcon, getButtonClasses } from "@/components/ui";
 import { NotificationBadge } from "@/components/workspace/NotificationBadge";
 import { SettingsMembersModal } from "@/components/workspace/SettingsMembersModal";
 import { ExecutiveCreateModals } from "@/components/workspace/ExecutiveCreateModals";
+import { ExecutiveReportsTab } from "@/components/workspace/ExecutiveReportsTab";
 import {
   loadGeneralDashboardData,
   readField,
@@ -33,26 +31,8 @@ import {
   isUpcomingMeetingRow,
 } from "@/lib/workspace/notification-counts";
 import { useWorkspace } from "@/components/workspace/WorkspaceProvider";
-import type { PageRecord } from "@/lib/workspace/types";
 
-type MainViewTab = "overview" | "pages" | "offices";
-type PageFilterTab = "all" | "shared" | "private" | "favorites" | "trash";
-
-function formatRelativeDate(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "—";
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-  if (diffDays <= 0) return "Today";
-  if (diffDays === 1) return "Yesterday";
-  if (diffDays < 7) return `${diffDays} days ago`;
-  return date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: date.getFullYear() !== now.getFullYear() ? "numeric" : undefined,
-  });
-}
+type MainViewTab = "overview" | "reports" | "offices";
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -120,22 +100,17 @@ export default function GeneralUnionDashboardPage() {
     workspaces,
     activeWorkspace,
     activePages,
-    trashedPages,
-    favoritePages,
     currentExecutive,
     officeDirectory,
     loading,
     error,
     switchWorkspace,
     createPage,
-    updatePage,
-    restoreFromTrash,
     signOut,
   } = useWorkspace();
 
   const [mainTab, setMainTab] = useState<MainViewTab>("overview");
-  const [pageTab, setPageTab] = useState<PageFilterTab>("all");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [reportsCount, setReportsCount] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
   const [teamOpen, setTeamOpen] = useState(false);
   const [meetingModalOpen, setMeetingModalOpen] = useState(false);
@@ -278,31 +253,6 @@ export default function GeneralUnionDashboardPage() {
   );
 
   const unionBalance = financeTotals.income - financeTotals.spent;
-
-  const filteredPages = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    let pool: PageRecord[];
-    if (pageTab === "trash") {
-      pool = trashedPages.filter((p) => !p.isDatabaseRecord);
-    } else if (pageTab === "shared") {
-      pool = visiblePages.filter((p) => p.section === "shared");
-    } else if (pageTab === "private") {
-      pool = visiblePages.filter((p) => p.section === "private");
-    } else if (pageTab === "favorites") {
-      pool = favoritePages.filter((p) => !p.isDatabaseRecord);
-    } else {
-      pool = visiblePages;
-    }
-
-    const sorted = [...pool].sort((a, b) =>
-      (b.lastVisitedAt ?? b.updatedAt).localeCompare(
-        a.lastVisitedAt ?? a.updatedAt
-      )
-    );
-
-    if (!q) return sorted;
-    return sorted.filter((p) => p.title.toLowerCase().includes(q));
-  }, [pageTab, searchQuery, visiblePages, trashedPages, favoritePages]);
 
   const handleCreatePage = async (section: "private" | "shared" = "private") => {
     if (creating) return;
@@ -522,8 +472,11 @@ export default function GeneralUnionDashboardPage() {
                   badge: 0,
                 },
                 {
-                  id: "pages",
-                  label: `Shared & Personal Pages (${visiblePages.length})`,
+                  id: "reports",
+                  label:
+                    reportsCount !== null
+                      ? `Reports (${reportsCount})`
+                      : "Reports",
                   badge: 0,
                 },
               ] as const
@@ -1141,383 +1094,13 @@ export default function GeneralUnionDashboardPage() {
                 </div>
               </section>
             </div>
-          ) : (
-            /* TAB 3: SHARED & PERSONAL PAGES */
-            <section aria-labelledby="documents-heading" className="min-w-0">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
-                <h2
-                  id="documents-heading"
-                  className="m-0 text-[22px] font-medium leading-[28px] tracking-[-0.015em] text-[var(--ds-text-primary)]"
-                  style={{ fontFamily: "var(--ds-font-display)" }}
-                >
-                  Pages
-                </h2>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="relative w-full sm:w-[240px]">
-                    <Search
-                      size={15}
-                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--ds-text-muted)] pointer-events-none"
-                    />
-                    <input
-                      type="search"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Find a page..."
-                      aria-label="Find a page"
-                      className="w-full h-[38px] pl-9 pr-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[14px] text-[var(--ds-text-primary)] placeholder:text-[var(--ds-text-muted)] focus:outline-none focus:border-[#008751]"
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => void handleCreatePage("private")}
-                    disabled={creating}
-                    className={getButtonClasses({
-                      variant: "primary",
-                      size: "md",
-                    })}
-                    style={{ borderRadius: "var(--ds-btn-radius)" }}
-                  >
-                    <Plus size={15} />
-                    <span>New page</span>
-                  </button>
-                </div>
-              </div>
-
-              <div
-                role="tablist"
-                aria-label="Filter pages"
-                className="flex flex-wrap items-center gap-1.5 mb-4"
-              >
-                {(
-                  [
-                    { id: "all", label: "All", count: visiblePages.length },
-                    {
-                      id: "shared",
-                      label: "Shared",
-                      count: visiblePages.filter((p) => p.section === "shared")
-                        .length,
-                    },
-                    {
-                      id: "private",
-                      label: "Private",
-                      count: visiblePages.filter((p) => p.section === "private")
-                        .length,
-                    },
-                    {
-                      id: "favorites",
-                      label: "Starred",
-                      count: favoritePages.filter((p) => !p.isDatabaseRecord)
-                        .length,
-                    },
-                    {
-                      id: "trash",
-                      label: "Trash",
-                      count: trashedPages.filter((p) => !p.isDatabaseRecord)
-                        .length,
-                    },
-                  ] as const
-                ).map((item) => {
-                  const active = pageTab === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      role="tab"
-                      type="button"
-                      aria-selected={active}
-                      onClick={() => setPageTab(item.id)}
-                      className={`inline-flex items-center gap-1.5 h-[32px] px-3.5 rounded-full text-[13px] font-medium cursor-pointer transition-colors duration-150 border ${
-                        active
-                          ? "bg-[var(--ds-btn-secondary-bg)] text-[var(--ds-text-active)] border-[#008751]/25"
-                          : "bg-transparent text-[var(--ds-text-muted)] border-transparent hover:bg-[var(--ds-bg-hover)] hover:text-[var(--ds-text-primary)]"
-                      }`}
-                    >
-                      <span>{item.label}</span>
-                      <span className="tabular-nums text-[12px] opacity-80">
-                        {item.count}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] overflow-hidden">
-                {filteredPages.length === 0 ? (
-                  <div className="px-6 py-12 text-center space-y-3">
-                    <p className="m-0 text-[15px] font-medium text-[var(--ds-text-primary)]">
-                      {searchQuery.trim()
-                        ? `No pages match "${searchQuery.trim()}"`
-                        : pageTab === "trash"
-                          ? "Trash is empty"
-                          : "No pages here yet"}
-                    </p>
-                    <p className="m-0 text-[14px] text-[var(--ds-text-muted)]">
-                      {searchQuery.trim()
-                        ? "Try a different word or clear your search."
-                        : "Create a new page to write notes, meeting plans, or updates."}
-                    </p>
-                    <div className="pt-2 flex items-center justify-center gap-2">
-                      {searchQuery.trim() ? (
-                        <button
-                          type="button"
-                          onClick={() => setSearchQuery("")}
-                          className={getButtonClasses({
-                            variant: "secondary",
-                            size: "md",
-                          })}
-                          style={{ borderRadius: "var(--ds-btn-radius)" }}
-                        >
-                          Clear search
-                        </button>
-                      ) : pageTab !== "trash" ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void handleCreatePage(
-                              pageTab === "shared" ? "shared" : "private"
-                            )
-                          }
-                          className={getButtonClasses({
-                            variant: "primary",
-                            size: "md",
-                          })}
-                          style={{ borderRadius: "var(--ds-btn-radius)" }}
-                        >
-                          <Plus size={15} />
-                          <span>New page</span>
-                        </button>
-                      ) : null}
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <div className="hidden md:block">
-                      <table className="w-full table-fixed border-collapse text-left">
-                        <thead>
-                          <tr className="border-b border-[var(--ds-border-hairline)] bg-[var(--ds-bg-secondary)]/60 text-[12px] font-medium text-[var(--ds-text-muted)]">
-                            <th className="py-3 px-4 font-medium w-[44%]">
-                              Page
-                            </th>
-                            <th className="py-3 px-3 font-medium w-[18%]">
-                              Who can see it
-                            </th>
-                            <th className="py-3 px-3 font-medium w-[18%]">
-                              Updated
-                            </th>
-                            <th className="py-3 px-4 text-right font-medium w-[20%]">
-                              Action
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[var(--ds-border-hairline)] text-[14px]">
-                          {filteredPages.map((page) => (
-                            <tr
-                              key={page.id}
-                              className="hover:bg-[var(--ds-bg-secondary)]/50 transition-colors"
-                            >
-                              <td className="py-3 px-4">
-                                <div className="flex items-center gap-3 min-w-0">
-                                  <span className="w-8 h-8 rounded-[10px] bg-[var(--ds-bg-secondary)] text-[var(--ds-text-active)] flex items-center justify-center shrink-0">
-                                    <PageIcon
-                                      name={page.icon}
-                                      size={16}
-                                      strokeWidth={1.75}
-                                    />
-                                  </span>
-                                  {pageTab === "trash" ? (
-                                    <span className="font-medium text-[var(--ds-text-muted)] truncate">
-                                      {page.title || "Untitled"}
-                                    </span>
-                                  ) : (
-                                    <Link
-                                      href={`/workspace/${page.id}`}
-                                      className="font-medium text-[var(--ds-text-primary)] hover:text-[var(--ds-text-active)] truncate no-underline"
-                                    >
-                                      {page.title || "Untitled"}
-                                    </Link>
-                                  )}
-                                </div>
-                              </td>
-                              <td className="py-3 px-3 whitespace-nowrap">
-                                <span
-                                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-medium ${
-                                    page.section === "shared"
-                                      ? "bg-[#d0f4d8] text-[#0f6220]"
-                                      : "bg-[#f2f7f4] text-[#78736f]"
-                                  }`}
-                                >
-                                  {page.section === "shared"
-                                    ? "Shared"
-                                    : "Private"}
-                                </span>
-                              </td>
-                              <td className="py-3 px-3 whitespace-nowrap text-[13px] text-[var(--ds-text-muted)] tabular-nums">
-                                {formatRelativeDate(
-                                  page.lastVisitedAt ?? page.updatedAt
-                                )}
-                              </td>
-                              <td className="py-3 px-4 text-right whitespace-nowrap">
-                                {pageTab === "trash" ? (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      void restoreFromTrash(page.id)
-                                    }
-                                    className={getButtonClasses({
-                                      variant: "secondary",
-                                      size: "sm",
-                                      className: "px-3",
-                                    })}
-                                    style={{
-                                      borderRadius: "var(--ds-btn-radius)",
-                                    }}
-                                  >
-                                    Restore
-                                  </button>
-                                ) : (
-                                  <div className="inline-flex items-center gap-1">
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        void updatePage(page.id, {
-                                          isFavorite: !page.isFavorite,
-                                        })
-                                      }
-                                      aria-label={
-                                        page.isFavorite
-                                          ? "Remove from starred"
-                                          : "Add to starred"
-                                      }
-                                      className="w-8 h-8 rounded-full inline-flex items-center justify-center text-[var(--ds-text-muted)] hover:bg-[var(--ds-bg-hover)] hover:text-[var(--ds-text-active)] cursor-pointer border-0 bg-transparent transition-colors"
-                                    >
-                                      <Star
-                                        size={15}
-                                        className={
-                                          page.isFavorite
-                                            ? "fill-[#008751] text-[#008751]"
-                                            : ""
-                                        }
-                                      />
-                                    </button>
-                                    <Link
-                                      href={`/workspace/${page.id}`}
-                                      className={getButtonClasses({
-                                        variant: "ghost",
-                                        size: "sm",
-                                        className: "px-3",
-                                      })}
-                                      style={{
-                                        borderRadius: "var(--ds-btn-radius)",
-                                      }}
-                                    >
-                                      Open
-                                    </Link>
-                                  </div>
-                                )}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-
-                    <div className="md:hidden divide-y divide-[var(--ds-border-hairline)]">
-                      {filteredPages.map((page) => (
-                        <div key={page.id} className="p-4 space-y-2.5">
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <span className="w-8 h-8 rounded-[10px] bg-[var(--ds-bg-secondary)] text-[var(--ds-text-active)] flex items-center justify-center shrink-0">
-                                <PageIcon
-                                  name={page.icon}
-                                  size={16}
-                                  strokeWidth={1.75}
-                                />
-                              </span>
-                              {pageTab === "trash" ? (
-                                <span className="text-[14px] font-medium text-[var(--ds-text-muted)]">
-                                  {page.title || "Untitled"}
-                                </span>
-                              ) : (
-                                <Link
-                                  href={`/workspace/${page.id}`}
-                                  className="text-[14px] font-medium text-[var(--ds-text-primary)] no-underline hover:text-[var(--ds-text-active)]"
-                                >
-                                  {page.title || "Untitled"}
-                                </Link>
-                              )}
-                            </div>
-                            <span
-                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0 ${
-                                page.section === "shared"
-                                  ? "bg-[#d0f4d8] text-[#0f6220]"
-                                  : "bg-[#f2f7f4] text-[#78736f]"
-                              }`}
-                            >
-                              {page.section === "shared" ? "Shared" : "Private"}
-                            </span>
-                          </div>
-                          <div className="flex items-center justify-between gap-2 text-[12px] text-[var(--ds-text-muted)]">
-                            <span className="tabular-nums">
-                              Updated{" "}
-                              {formatRelativeDate(
-                                page.lastVisitedAt ?? page.updatedAt
-                              )}
-                            </span>
-                            {pageTab === "trash" ? (
-                              <button
-                                type="button"
-                                onClick={() => void restoreFromTrash(page.id)}
-                                className={getButtonClasses({
-                                  variant: "secondary",
-                                  size: "sm",
-                                  className: "px-3",
-                                })}
-                                style={{
-                                  borderRadius: "var(--ds-btn-radius)",
-                                }}
-                              >
-                                Restore
-                              </button>
-                            ) : (
-                              <Link
-                                href={`/workspace/${page.id}`}
-                                className={getButtonClasses({
-                                  variant: "secondary",
-                                  size: "sm",
-                                  className: "px-3",
-                                })}
-                                style={{
-                                  borderRadius: "var(--ds-btn-radius)",
-                                }}
-                              >
-                                Open
-                              </Link>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </>
-                )}
-              </div>
-
-              {trashedPages.length > 0 && pageTab !== "trash" ? (
-                <div className="mt-4">
-                  <button
-                    type="button"
-                    onClick={() => setPageTab("trash")}
-                    className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--ds-text-active)] hover:underline bg-transparent border-0 p-0 cursor-pointer"
-                  >
-                    <Trash2 size={14} />
-                    <span>
-                      View {trashedPages.length} item
-                      {trashedPages.length === 1 ? "" : "s"} in Trash
-                    </span>
-                  </button>
-                </div>
-              ) : null}
-            </section>
-          )}
+          ) : activeWorkspace?.id ? (
+            /* TAB 3: EXECUTIVE REPORTS */
+            <ExecutiveReportsTab
+              workspaceId={activeWorkspace.id}
+              onTotalChange={setReportsCount}
+            />
+          ) : null}
         </div>
       </main>
 

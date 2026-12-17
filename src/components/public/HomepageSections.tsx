@@ -168,13 +168,13 @@ function DualActionCtas({
 
 const ORBIT_ITEMS = [
   { id: "whatsapp", label: "WhatsApp", type: "mask" as const, src: "/assets/orbit/whatsapp.svg", color: "#25D366" },
-  { id: "telegram", label: "Telegram", type: "mask" as const, src: "/assets/orbit/telegram.svg", color: "#26A5E4" },
-  { id: "gmail", label: "Gmail", type: "mask" as const, src: "/assets/orbit/gmail.svg", color: "#EA4335" },
-  { id: "gdrive", label: "Google Drive", type: "mask" as const, src: "/assets/orbit/googledrive.svg", color: "#4285F4" },
-  { id: "gmaps", label: "Google Maps", type: "mask" as const, src: "/assets/orbit/googlemaps.svg", color: "#34A853" },
-  { id: "gclassroom", label: "Google Classroom", type: "mask" as const, src: "/assets/orbit/googleclassroom.svg", color: "#0F9D58" },
-  { id: "zoom", label: "Zoom", type: "mask" as const, src: "/assets/orbit/zoom.svg", color: "#0B5CFF" },
-  { id: "instagram", label: "Instagram", type: "mask" as const, src: "/assets/orbit/instagram.svg", color: "#E4405F" },
+  { id: "university", label: "University", type: "university" as const },
+  { id: "health", label: "Health and welfare", type: "health" as const },
+  { id: "housing", label: "Housing", type: "housing" as const },
+  { id: "passport", label: "Residency and visa", type: "passport" as const },
+  { id: "airport", label: "Airport pickup and arrivals", type: "airport" as const },
+  { id: "donations", label: "Donations", type: "donations" as const },
+  { id: "support", label: "Money and tuition support", type: "support" as const },
   { id: "nsue", label: "NSUE", type: "nsue" as const },
   { id: "nigeria", label: "Nigeria", type: "nigeria" as const },
   { id: "egypt", label: "Egypt", type: "egypt" as const },
@@ -284,19 +284,103 @@ function OrbitBadgeContent({ item }: { item: (typeof ORBIT_ITEMS)[number] }) {
       </svg>
     );
   }
+  if (item.type === "gradcap") {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#191918"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="w-[52%] h-[52%]"
+        aria-label="Graduation cap"
+      >
+        <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+        <path d="M6 12v5c3 3 9 3 12 0v-5" />
+      </svg>
+    );
+  }
+
+  const lineProps = {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "#008751",
+    strokeWidth: 1.8,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    className: "w-[52%] h-[52%]",
+    "aria-label": item.label,
+  };
+
+  if (item.type === "university") {
+    return (
+      <svg {...lineProps}>
+        <path d="M3 9l9-5 9 5" />
+        <path d="M4 9h16" />
+        <path d="M6 9v9" />
+        <path d="M10 9v9" />
+        <path d="M14 9v9" />
+        <path d="M18 9v9" />
+        <path d="M3 18h18" />
+        <path d="M2 21h20" />
+      </svg>
+    );
+  }
+  if (item.type === "health") {
+    return (
+      <svg {...lineProps}>
+        <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z" />
+      </svg>
+    );
+  }
+  if (item.type === "housing") {
+    return (
+      <svg {...lineProps}>
+        <path d="M3 10.5L12 3l9 7.5" />
+        <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+        <circle cx="12" cy="12.5" r="2" />
+        <path d="M12 14.5v4" />
+        <path d="M12 17h2" />
+      </svg>
+    );
+  }
+  if (item.type === "passport") {
+    return (
+      <svg {...lineProps}>
+        <rect x="5" y="3" width="14" height="18" rx="2" />
+        <circle cx="12" cy="10.5" r="3.5" />
+        <path d="M8.5 10.5h7" />
+        <path d="M12 7v7" />
+        <path d="M9 17h6" />
+      </svg>
+    );
+  }
+  if (item.type === "airport") {
+    return (
+      <svg {...lineProps}>
+        <path d="M21 3c-1.5-.3-3.5.3-4.8 1.6L13 7.8 5 5.8 3.5 7.3l6.2 3.8-2.9 2.9-2.8-.6-1.2 1.2 3.4 2 2 3.4 1.2-1.2-.6-2.8 2.9-2.9 3.8 6.2 1.5-1.5-2-8 3.2-3.2C20.7 6.5 21.3 4.5 21 3z" />
+      </svg>
+    );
+  }
+  if (item.type === "donations") {
+    return (
+      <svg {...lineProps}>
+        <path d="M13 11.5C13 11.5 8.5 8.8 8.5 5.8C8.5 4.2 9.8 3.2 11.1 3.2C12 3.2 12.6 3.7 13 4.3C13.4 3.7 14 3.2 14.9 3.2C16.2 3.2 17.5 4.2 17.5 5.8C17.5 8.8 13 11.5 13 11.5Z" />
+        <path d="M3 14h3v6H3" />
+        <path d="M6 14.5h4c1 0 1.8.6 2.2 1.5h4.3a1.5 1.5 0 0 1 0 3H10l-4-1" />
+      </svg>
+    );
+  }
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="#191918"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="w-[52%] h-[52%]"
-      aria-label="Graduation cap"
-    >
-      <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-      <path d="M6 12v5c3 3 9 3 12 0v-5" />
+    <svg {...lineProps}>
+      <circle cx="12" cy="12" r="10.2" />
+      <path d="M5.5 15V9l3.6 6V9" />
+      <path d="M4.8 12h5" />
+      <path d="M13.8 9h-2.5v6h2.5" />
+      <path d="M11.3 12h2" />
+      <path d="M18.3 10.2a1.5 1.5 0 0 0-2.7.9V15h2.9" />
+      <path d="M14.8 12.5h2.4" />
     </svg>
   );
 }
@@ -1164,7 +1248,7 @@ export function HomepageSections() {
       <section id="customers" className="w-full pt-[80px] md:pt-[180px]">
         <div className="mx-auto w-full px-[clamp(20px,4.74vw,90px)] flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-8">
           <h2
-            className="m-0 text-[rgba(0,0,0,0.95)] leading-[1.05]"
+            className="m-0 min-w-0 text-[rgba(0,0,0,0.95)] leading-[1.05]"
             style={{
               fontFamily: "var(--ds-font-display)",
               fontSize: "clamp(32px, 3.6vw, 68px)",
@@ -1176,8 +1260,8 @@ export function HomepageSections() {
           </h2>
           <Link
             href="/events"
-            className="self-start md:self-auto shrink-0 inline-flex items-center justify-center h-[48px] md:h-[61px] min-w-[176px] md:min-w-[208px] px-6 md:px-8 rounded-full bg-[#000000] text-[#ffffff] hover:bg-[#242424] text-[17px] md:text-[22px] font-semibold leading-[1.2] whitespace-nowrap select-none transition-colors duration-150"
-            style={{ fontFamily: "var(--ds-font-display)" }}
+            className="self-start md:self-auto shrink-0 inline-flex items-center justify-center h-[48px] md:h-[61px] min-w-[176px] md:min-w-[208px] px-6 md:px-8 rounded-full bg-[#000000] !text-[#ffffff] hover:bg-[#242424] text-[17px] md:text-[22px] font-semibold leading-[1.2] whitespace-nowrap select-none transition-colors duration-150"
+            style={{ fontFamily: "var(--ds-font-display)", color: "#ffffff" }}
           >
             See all events
           </Link>
@@ -1220,11 +1304,6 @@ export function HomepageSections() {
                           />
                           {ev.status}
                         </span>
-                        {ev.isSample ? (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-white/15 backdrop-blur-xs text-[10px] font-medium uppercase tracking-[0.04em] text-white/90">
-                            Sample
-                          </span>
-                        ) : null}
                       </div>
                     </div>
 

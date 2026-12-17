@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { PublicShell } from "@/components/public/PublicShell";
 import { getPostSlug } from "@/lib/public/site-data";
 import "@/styles/notion-events.css";
@@ -75,8 +76,7 @@ export default function BlogPage() {
               <div className="_1GwQ4W_container">
                 <div className="_1GwQ4W_grid">
                   {posts.map((post) => {
-                    const href = post.external_url || `/blog/${getPostSlug(post)}`;
-                    const isExternal = /^https?:\/\//i.test(href);
+                    const href = `/blog/${getPostSlug(post)}`;
                     const img =
                       post.media_type === "youtube" || !post.image_url
                         ? "/assets/events/nsue-orientation.svg"
@@ -84,15 +84,13 @@ export default function BlogPage() {
 
                     return (
                       <div key={post.id} className="uD7svG_card">
-                        <a
+                        <Link
                           href={href}
-                          target={isExternal ? "_blank" : "_self"}
-                          rel={isExternal ? "noreferrer" : undefined}
                           className="uD7svG_cardAnchor"
                           aria-label={post.title}
                         >
                           &nbsp;
-                        </a>
+                        </Link>
                         <div
                           className="uD7svG_cardMedia _50BQ0W_media"
                           style={{ "--aspect-ratio": "1.7777777777777777" } as React.CSSProperties}
