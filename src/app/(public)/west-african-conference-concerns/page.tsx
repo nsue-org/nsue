@@ -58,21 +58,27 @@ export default function WestAfricanConferenceConcernsPage() {
         className="mx-auto max-w-[760px] px-4 sm:px-6 py-12 md:py-16 space-y-6"
         style={{ fontFamily: "var(--ds-font-body)" }}
       >
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[var(--ds-bg-secondary)] px-3 py-1 text-[12px] font-medium text-[var(--ds-text-active)]">
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="inline-flex w-fit items-center gap-2 rounded-full bg-[var(--ds-bg-secondary)] px-3 py-1 text-[12px] font-medium text-[var(--ds-text-active)]">
               <span>West African Students&apos; Conference · 22 December 2026</span>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4 sm:gap-5">
               <img
                 src="/assets/website/nsue-logo.png"
                 alt="NSUE"
-                className="h-11 w-auto object-contain"
+                className="h-16 sm:h-20 md:h-24 w-auto max-w-[120px] sm:max-w-[140px] object-contain"
               />
+              <span
+                aria-hidden="true"
+                className="select-none text-[26px] sm:text-[30px] md:text-[34px] font-light leading-none text-[#78736f]"
+              >
+                &times;
+              </span>
               <img
                 src="/assets/website/Al-Azhar-logo.png"
                 alt="Al-Azhar"
-                className="h-11 w-auto object-contain"
+                className="h-16 sm:h-20 md:h-24 w-auto max-w-[120px] sm:max-w-[140px] object-contain"
               />
             </div>
           </div>

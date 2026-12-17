@@ -43,23 +43,33 @@ export default async function OpenGraphImage() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            gap: "48px",
+            gap: "44px",
           }}
         >
           <img
             src={nsueLogo}
             alt="NSUE"
             style={{
-              height: "190px",
+              height: "210px",
               width: "auto",
               objectFit: "contain",
             }}
           />
+          <span
+            style={{
+              fontSize: "64px",
+              fontWeight: 300,
+              color: "#78736f",
+              lineHeight: 1,
+            }}
+          >
+            ×
+          </span>
           <img
             src={azharLogo}
             alt="Al-Azhar"
             style={{
-              height: "190px",
+              height: "210px",
               width: "auto",
               objectFit: "contain",
             }}
