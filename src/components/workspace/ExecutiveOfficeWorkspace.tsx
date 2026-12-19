@@ -37,6 +37,10 @@ import {
   isUpcomingMeetingRow,
 } from "@/lib/workspace/notification-counts";
 import { AssignTaskModal } from "./AssignTaskModal";
+import {
+  CreateFormButton,
+  MyFormsNavLink,
+} from "@/features/forms/components/CreateFormButton";
 import { SettingsMembersModal } from "./SettingsMembersModal";
 import { ProPublishingStudio } from "./ProPublishingStudio";
 import { DonationPledgesPanel } from "./DonationPledgesPanel";
@@ -717,6 +721,9 @@ export function ExecutiveOfficeWorkspace({
               </button>
             ) : null}
 
+            <MyFormsNavLink />
+            <CreateFormButton variant="subtle" />
+
             {roleKey === "general_secretary" ? (
               <Link
                 href="/workspace/letters"
@@ -873,6 +880,7 @@ export function ExecutiveOfficeWorkspace({
                       ))}
                     </select>
                   ) : null}
+
                   {roleKey === "general_secretary" ? (
                     <>
                       <select
@@ -2948,7 +2956,8 @@ export function ExecutiveOfficeWorkspace({
                               {readField(m, "Location / Meeting Link")}
                             </div>
                           ) : null}
-                  {roleKey === "general_secretary" ? (
+
+                          {roleKey === "general_secretary" ? (
                             <div className="pt-2 border-t border-[var(--ds-border-hairline)] flex flex-wrap items-center justify-between gap-2">
                               <select
                                 aria-label="Meeting approval status"
@@ -3006,6 +3015,7 @@ export function ExecutiveOfficeWorkspace({
                   </div>
                 )}
               </div>
+
               {roleKey === "general_secretary" ? (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3">

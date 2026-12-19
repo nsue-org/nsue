@@ -43,6 +43,10 @@ import {
 import { deleteBlockFromSupabase } from "@/lib/workspace/content-repository";
 import { NSUE_COMMITTEES, NSUE_OFFICES } from "@/lib/workspace/nsue-offices";
 import { AssignTaskModal } from "./AssignTaskModal";
+import {
+  CreateFormButton,
+  MyFormsNavLink,
+} from "@/features/forms/components/CreateFormButton";
 import { PwaPushBanner } from "./PwaPushBanner";
 import { BulkTaskImportModal } from "./BulkTaskImportModal";
 import { SupportIntakeQueuePanel } from "./PhaseAOpsPanels";
@@ -645,6 +649,9 @@ export function PresidencyWorkspace({
               <Gavel size={15} />
               <span>New decision</span>
             </button>
+
+            <MyFormsNavLink />
+            <CreateFormButton variant="subtle" />
 
             <Link
               href="/workspace/letters"

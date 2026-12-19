@@ -19,6 +19,10 @@ import { SettingsMembersModal } from "@/components/workspace/SettingsMembersModa
 import { ExecutiveCreateModals } from "@/components/workspace/ExecutiveCreateModals";
 import { ExecutiveReportsTab } from "@/components/workspace/ExecutiveReportsTab";
 import {
+  CreateFormButton,
+  MyFormsNavLink,
+} from "@/features/forms/components/CreateFormButton";
+import {
   loadGeneralDashboardData,
   readField,
   type ExecutiveDataBundle,
@@ -406,6 +410,8 @@ export default function GeneralUnionDashboardPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <MyFormsNavLink />
+              <CreateFormButton />
               {oversightPage ? (
                 <Link
                   href={`/workspace/${oversightPage.id}`}
