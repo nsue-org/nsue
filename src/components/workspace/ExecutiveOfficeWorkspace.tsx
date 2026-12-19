@@ -721,8 +721,12 @@ export function ExecutiveOfficeWorkspace({
               </button>
             ) : null}
 
-            <MyFormsNavLink />
-            <CreateFormButton variant="subtle" />
+            {roleKey === "pro" ? (
+              <>
+                <MyFormsNavLink />
+                <CreateFormButton variant="subtle" />
+              </>
+            ) : null}
 
             {roleKey === "general_secretary" ? (
               <Link

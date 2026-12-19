@@ -1,5 +1,8 @@
 import { RESERVED_FORM_SLUGS } from "./constants";
 
+const MAIN_PUBLIC_ORIGIN = "https://nsue.org";
+const FORMS_SUBDOMAINS = new Set(["forms.nsue.org", "form.nsue.org"]);
+
 export function slugifyFormTitle(input: string): string {
   const normalized = input
     .toLowerCase()
@@ -42,19 +45,36 @@ export function validateFormSlug(rawSlug: string): {
 }
 
 export function getPublicFormUrl(slug: string, origin?: string): string {
-  const base =
-    origin ||
-    (typeof window !== "undefined" ? window.location.origin : process.env.NEXT_PUBLIC_SITE_URL) ||
-    "https://nsue.org";
-  const normalizedBase = base.replace(/\/+$/, "");
-  return `${normalizedBase}/${slug}`;
+  if (origin) {
+    return `${origin.replace(/\/+$/, "")}/${slug}`;
+  }
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname.toLowerCase();
+    // Always point public form links to the main nsue.org domain, never forms.nsue.org
+    if (FORMS_SUBDOMAINS.has(host)) {
+      return `${MAIN_PUBLIC_ORIGIN}/${slug}`;
+    }
+    return `${window.location.origin.replace(/\/+$/, "")}/${slug}`;
+  }
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || MAIN_PUBLIC_ORIGIN).replace(/\/+$/, "");
+  return `${base}/${slug}`;
+}
+
+export function getWorkspaceHomeUrl(): string {
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname.toLowerCase();
+    if (FORMS_SUBDOMAINS.has(host)) {
+      return `${MAIN_PUBLIC_ORIGIN}/workspace`;
+    }
+  }
+  return "/workspace";
 }
 
 export function getFormsStudioUrl(path = ""): string {
   const cleanPath = path.startsWith("/") ? path : path ? `/${path}` : "";
   if (typeof window !== "undefined") {
-    const host = window.location.hostname;
-    if (host === "forms.nsue.org" || host === "form.nsue.org") {
+    const host = window.location.hostname.toLowerCase();
+    if (FORMS_SUBDOMAINS.has(host)) {
       return cleanPath || "/";
     }
   }

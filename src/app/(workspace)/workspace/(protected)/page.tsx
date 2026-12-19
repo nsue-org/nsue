@@ -410,8 +410,11 @@ export default function GeneralUnionDashboardPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {/* Forms buttons temporarily restricted to the PRO Office dashboard only.
+                  Uncomment below to re-enable on the main dashboard:
               <MyFormsNavLink />
               <CreateFormButton />
+              */}
               {oversightPage ? (
                 <Link
                   href={`/workspace/${oversightPage.id}`}

@@ -39,6 +39,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { FormsMaterialProvider } from "./FormsMaterialProvider";
+import { FORMS_RADIUS } from "../theme";
 import { PublicFormRenderer } from "./PublicFormRenderer";
 import {
   FIELD_CATALOG,
@@ -249,11 +250,15 @@ export function FormBuilderStudio({
 
   const handleCopyUrl = async () => {
     if (!form) return;
-    const url = getPublicFormUrl(form.slug);
-    await navigator.clipboard.writeText(url);
-    setCopied(true);
-    setToast("Public link copied");
-    setTimeout(() => setCopied(false), 1800);
+    try {
+      const url = getPublicFormUrl(form.slug);
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setToast("Public link copied");
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setToast("Could not copy link — copy it from Share & Settings.");
+    }
   };
 
   if (loading) {
@@ -281,7 +286,7 @@ export function FormBuilderStudio({
     );
   }
 
-  const publicUrl = getPublicFormUrl(form.slug);
+  const publicUrl = getPublicFormUrl(slugDraft || form.slug);
   const accent = form.theme?.accent || "#0b57d0";
 
   return (
@@ -373,7 +378,7 @@ export function FormBuilderStudio({
                   <IconButton
                     size="small"
                     component="a"
-                    href={`/${form.slug}`}
+                    href={getPublicFormUrl(form.slug)}
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -445,12 +450,12 @@ export function FormBuilderStudio({
               <Paper
                 variant="outlined"
                 sx={{
-                  p: { xs: 2.5, sm: 3.5 },
-                  borderRadius: 4,
-                  borderTop: `6px solid ${accent}`,
+                  borderRadius: FORMS_RADIUS.card,
+                  overflow: "hidden",
                 }}
               >
-                <Stack spacing={2}>
+                <Box sx={{ height: 5, width: "100%", bgcolor: accent }} />
+                <Stack spacing={2} sx={{ p: { xs: 2.5, sm: 3.5 } }}>
                   <TextField
                     fullWidth
                     label="Form title"
@@ -477,7 +482,7 @@ export function FormBuilderStudio({
               {form.fields.length === 0 ? (
                 <Paper
                   variant="outlined"
-                  sx={{ p: 4, borderRadius: 4, textAlign: "center" }}
+                  sx={{ p: 4, borderRadius: FORMS_RADIUS.card, textAlign: "center" }}
                 >
                   <Typography variant="subtitle1" gutterBottom>
                     No questions yet
@@ -500,7 +505,7 @@ export function FormBuilderStudio({
                     <Paper
                       key={field.id}
                       variant="outlined"
-                      sx={{ p: { xs: 2, sm: 3 }, borderRadius: 4 }}
+                      sx={{ p: { xs: 2, sm: 3 }, borderRadius: FORMS_RADIUS.card }}
                     >
                       <Stack spacing={2}>
                         <Stack
@@ -663,7 +668,7 @@ export function FormBuilderStudio({
               )}
 
               {/* Add Question Bar */}
-              <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 4 }}>
+              <Paper variant="outlined" sx={{ p: 2.5, borderRadius: FORMS_RADIUS.card }}>
                 <Stack
                   direction={{ xs: "column", sm: "row" }}
                   spacing={1.5}
@@ -707,7 +712,7 @@ export function FormBuilderStudio({
 
           {tab === "settings" && (
             <Stack spacing={2.5}>
-              <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 3.5 }, borderRadius: 4 }}>
+              <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 3.5 }, borderRadius: FORMS_RADIUS.card }}>
                 <Typography variant="h6" gutterBottom>
                   Public link
                 </Typography>
@@ -738,7 +743,7 @@ export function FormBuilderStudio({
                 </Stack>
               </Paper>
 
-              <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 3.5 }, borderRadius: 4 }}>
+              <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 3.5 }, borderRadius: FORMS_RADIUS.card }}>
                 <Typography variant="h6" gutterBottom>
                   Appearance & experience
                 </Typography>
@@ -795,7 +800,7 @@ export function FormBuilderStudio({
                 </Stack>
               </Paper>
 
-              <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 3.5 }, borderRadius: 4 }}>
+              <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 3.5 }, borderRadius: FORMS_RADIUS.card }}>
                 <Typography variant="h6" gutterBottom>
                   Submission & confirmation
                 </Typography>

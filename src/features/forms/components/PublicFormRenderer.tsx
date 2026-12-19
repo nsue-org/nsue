@@ -23,6 +23,7 @@ import {
 } from "@mui/material";
 import { ArrowLeft, ArrowRight, CheckCircle2, Lock, RotateCcw } from "lucide-react";
 import { FormsMaterialProvider } from "./FormsMaterialProvider";
+import { FORMS_RADIUS } from "../theme";
 import { submitPublicForm } from "../repository";
 import { extractRespondentIdentity, validateFormAnswers } from "../validation";
 import type { FormAnswerValue, FormField, NsueFormRecord } from "../types";
@@ -329,7 +330,7 @@ export function PublicFormRenderer({
           variant="outlined"
           sx={{
             p: { xs: 3.5, sm: 5 },
-            borderRadius: 4,
+            borderRadius: FORMS_RADIUS.card,
             maxWidth: 680,
             mx: "auto",
             textAlign: "left",
@@ -371,7 +372,7 @@ export function PublicFormRenderer({
           variant="outlined"
           sx={{
             p: { xs: 3.5, sm: 5 },
-            borderRadius: 4,
+            borderRadius: FORMS_RADIUS.card,
             maxWidth: 680,
             mx: "auto",
           }}
@@ -394,28 +395,30 @@ export function PublicFormRenderer({
     <Paper
       variant="outlined"
       sx={{
-        p: { xs: 3, sm: 4 },
-        borderRadius: 4,
-        borderTop: `6px solid ${accent}`,
+        borderRadius: FORMS_RADIUS.card,
+        overflow: "hidden",
       }}
     >
-      <Typography variant="h4" sx={{ fontSize: { xs: "1.65rem", sm: "2rem" }, mb: 1 }}>
-        {form.title}
-      </Typography>
-      {form.description && (
-        <Typography
-          variant="body1"
-          color="text.secondary"
-          sx={{ whiteSpace: "pre-line", maxWidth: "65ch" }}
-        >
-          {form.description}
+      <Box sx={{ height: 5, width: "100%", bgcolor: accent }} />
+      <Box sx={{ p: { xs: 3, sm: 4 } }}>
+        <Typography variant="h4" sx={{ fontSize: { xs: "1.65rem", sm: "2rem" }, mb: 1 }}>
+          {form.title}
         </Typography>
-      )}
-      {form.owner_office && (
-        <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 2 }}>
-          Issued by {form.owner_office} · Nigerian Students Union in Egypt
-        </Typography>
-      )}
+        {form.description && (
+          <Typography
+            variant="body1"
+            color="text.secondary"
+            sx={{ whiteSpace: "pre-line", maxWidth: "65ch" }}
+          >
+            {form.description}
+          </Typography>
+        )}
+        {form.owner_office && (
+          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 2 }}>
+            Issued by {form.owner_office} · Nigerian Students Union in Egypt
+          </Typography>
+        )}
+      </Box>
     </Paper>
   );
 
@@ -445,13 +448,18 @@ export function PublicFormRenderer({
             <LinearProgress
               variant="determinate"
               value={progress}
-              sx={{ height: 6, borderRadius: 999, bgcolor: "#e8eaed" }}
+              sx={{ height: 6, borderRadius: FORMS_RADIUS.pill, bgcolor: "#e8eaed" }}
             />
           </Box>
 
           <Paper
             variant="outlined"
-            sx={{ p: { xs: 3, sm: 4 }, borderRadius: 4 }}
+            component="form"
+            onSubmit={(e: React.FormEvent) => {
+              e.preventDefault();
+              handleNextStep();
+            }}
+            sx={{ p: { xs: 3, sm: 4 }, borderRadius: FORMS_RADIUS.card }}
           >
             <Typography variant="h6" sx={{ mb: 0.5 }}>
               {currentField.label}
@@ -538,7 +546,7 @@ export function PublicFormRenderer({
                 variant="outlined"
                 sx={{
                   p: { xs: 2.5, sm: 3.5 },
-                  borderRadius: 4,
+                  borderRadius: FORMS_RADIUS.card,
                   borderColor: errors[field.id] ? "error.main" : "#e0e3e7",
                 }}
               >

@@ -36,6 +36,8 @@ import {
   X,
 } from "lucide-react";
 import { FormsMaterialProvider } from "./FormsMaterialProvider";
+import { FORMS_RADIUS } from "../theme";
+import { getPublicFormUrl } from "../slug";
 import { exportSubmissionsAsCsv, exportSubmissionsAsJson } from "../export";
 import {
   deleteFormSubmission,
@@ -239,7 +241,7 @@ export function FormResponsesView({ formId }: FormResponsesViewProps) {
               {form.status === "published" && (
                 <Button
                   component="a"
-                  href={`/${form.slug}`}
+                  href={getPublicFormUrl(form.slug)}
                   target="_blank"
                   rel="noreferrer"
                   variant="outlined"
@@ -269,7 +271,7 @@ export function FormResponsesView({ formId }: FormResponsesViewProps) {
             </Alert>
           )}
 
-          <Paper variant="outlined" sx={{ borderRadius: 4, mb: 2.5 }}>
+          <Paper variant="outlined" sx={{ borderRadius: FORMS_RADIUS.card, mb: 2.5 }}>
             <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ px: 2 }}>
               <Tab value="summary" label="Summary & Statistics" />
               <Tab
@@ -282,7 +284,7 @@ export function FormResponsesView({ formId }: FormResponsesViewProps) {
           {submissions.length === 0 ? (
             <Paper
               variant="outlined"
-              sx={{ p: 6, borderRadius: 4, textAlign: "center" }}
+              sx={{ p: 6, borderRadius: FORMS_RADIUS.card, textAlign: "center" }}
             >
               <Typography variant="h6" gutterBottom>
                 Waiting for first response
@@ -298,7 +300,7 @@ export function FormResponsesView({ formId }: FormResponsesViewProps) {
                 <Paper
                   key={stat.fieldId}
                   variant="outlined"
-                  sx={{ p: { xs: 2.5, sm: 3.5 }, borderRadius: 4 }}
+                  sx={{ p: { xs: 2.5, sm: 3.5 }, borderRadius: FORMS_RADIUS.card }}
                 >
                   <Stack
                     direction="row"
@@ -342,7 +344,7 @@ export function FormResponsesView({ formId }: FormResponsesViewProps) {
                           <LinearProgress
                             variant="determinate"
                             value={row.percent}
-                            sx={{ height: 8, borderRadius: 999, bgcolor: "#eef0f2" }}
+                            sx={{ height: 8, borderRadius: FORMS_RADIUS.pill, bgcolor: "#eef0f2" }}
                           />
                         </Box>
                       ))}
@@ -354,7 +356,7 @@ export function FormResponsesView({ formId }: FormResponsesViewProps) {
                           key={`${stat.fieldId}-${idx}`}
                           sx={{
                             p: 1.5,
-                            borderRadius: 2,
+                            borderRadius: FORMS_RADIUS.control,
                             bgcolor: "#f8f9fa",
                             fontSize: 14,
                           }}
@@ -368,7 +370,7 @@ export function FormResponsesView({ formId }: FormResponsesViewProps) {
               ))}
             </Stack>
           ) : (
-            <Paper variant="outlined" sx={{ borderRadius: 4, overflow: "hidden" }}>
+            <Paper variant="outlined" sx={{ borderRadius: FORMS_RADIUS.card, overflow: "hidden" }}>
               <Box sx={{ p: 2, borderBottom: "1px solid #e0e3e7" }}>
                 <TextField
                   fullWidth

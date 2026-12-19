@@ -43,12 +43,18 @@ import {
   Trash2,
 } from "lucide-react";
 import { FormsMaterialProvider } from "./FormsMaterialProvider";
+import { FORMS_RADIUS } from "../theme";
 import {
   createNsueForm,
   deleteNsueForm,
   listExecutiveForms,
 } from "../repository";
-import { getPublicFormUrl, slugifyFormTitle, validateFormSlug } from "../slug";
+import {
+  getPublicFormUrl,
+  getWorkspaceHomeUrl,
+  slugifyFormTitle,
+  validateFormSlug,
+} from "../slug";
 import type { FormPresentationMode, FormStatus, NsueFormRecord } from "../types";
 import { useWorkspace } from "@/components/workspace/WorkspaceProvider";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -64,16 +70,21 @@ export function MyFormsDashboard({
   const searchParams = useSearchParams();
   const { activeWorkspace, currentExecutive } = useWorkspace();
   const [authUserId, setAuthUserId] = useState<string | null>(null);
+  const [authResolved, setAuthResolved] = useState(false);
 
   useEffect(() => {
     let active = true;
     createSupabaseBrowserClient()
       .auth.getUser()
       .then(({ data }) => {
-        if (active) setAuthUserId(data.user?.id ?? null);
+        if (!active) return;
+        setAuthUserId(data.user?.id ?? null);
+        setAuthResolved(true);
       })
       .catch(() => {
-        if (active) setAuthUserId(null);
+        if (!active) return;
+        setAuthUserId(null);
+        setAuthResolved(true);
       });
     return () => {
       active = false;
@@ -111,7 +122,12 @@ export function MyFormsDashboard({
   const [createError, setCreateError] = useState<string | null>(null);
 
   const loadForms = useCallback(async () => {
-    if (scope === "mine" && !authUserId) return;
+    if (!authResolved) return;
+    if (scope === "mine" && !authUserId) {
+      setLoading(false);
+      setError("Please sign in to view your forms.");
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -122,7 +138,7 @@ export function MyFormsDashboard({
     } finally {
       setLoading(false);
     }
-  }, [scope, authUserId]);
+  }, [scope, authUserId, authResolved]);
 
   useEffect(() => {
     void loadForms();
@@ -196,11 +212,15 @@ export function MyFormsDashboard({
   };
 
   const handleCopy = async (form: NsueFormRecord) => {
-    const url = getPublicFormUrl(form.slug);
-    await navigator.clipboard.writeText(url);
-    setCopiedId(form.id);
-    setToast(`Copied ${url}`);
-    setTimeout(() => setCopiedId(null), 1800);
+    try {
+      const url = getPublicFormUrl(form.slug);
+      await navigator.clipboard.writeText(url);
+      setCopiedId(form.id);
+      setToast(`Copied ${url}`);
+      setTimeout(() => setCopiedId(null), 1800);
+    } catch {
+      setToast("Unable to copy automatically. Open the form to copy its URL.");
+    }
   };
 
   const handleDelete = async (form: NsueFormRecord) => {
@@ -233,8 +253,8 @@ export function MyFormsDashboard({
             <Box>
               {showBackToWorkspace && (
                 <Button
-                  component={Link}
-                  href="/workspace"
+                  component="a"
+                  href={getWorkspaceHomeUrl()}
                   size="small"
                   startIcon={<ArrowLeft size={15} />}
                   sx={{ mb: 1, pl: 0 }}
@@ -266,7 +286,7 @@ export function MyFormsDashboard({
           )}
 
           {/* Filters */}
-          <Paper variant="outlined" sx={{ p: 2, borderRadius: 4, mb: 2.5 }}>
+          <Paper variant="outlined" sx={{ p: 2, borderRadius: FORMS_RADIUS.card, mb: 2.5 }}>
             <Stack
               direction={{ xs: "column", md: "row" }}
               spacing={1.5}
@@ -316,7 +336,7 @@ export function MyFormsDashboard({
           </Paper>
 
           {/* Table */}
-          <Paper variant="outlined" sx={{ borderRadius: 4, overflow: "hidden" }}>
+          <Paper variant="outlined" sx={{ borderRadius: FORMS_RADIUS.card, overflow: "hidden" }}>
             {loading ? (
               <Box sx={{ p: 5, textAlign: "center" }}>
                 <Typography color="text.secondary">Loading your forms...</Typography>
@@ -422,7 +442,7 @@ export function MyFormsDashboard({
                                   <IconButton
                                     size="small"
                                     component="a"
-                                    href={`/${form.slug}`}
+                                    href={getPublicFormUrl(form.slug)}
                                     target="_blank"
                                     rel="noreferrer"
                                   >
@@ -522,7 +542,7 @@ export function MyFormsDashboard({
                   setSlugTouched(true);
                   setSlug(e.target.value.toLowerCase());
                 }}
-                helperText={`Public link: nsue.org/${slug || "your-form-link"}`}
+                helperText={`Public link: nsue.org/${slug ? slugifyFormTitle(slug) : "your-form-link"}`}
               />
               <TextField
                 fullWidth

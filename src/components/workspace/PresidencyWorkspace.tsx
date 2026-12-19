@@ -650,8 +650,11 @@ export function PresidencyWorkspace({
               <span>New decision</span>
             </button>
 
+            {/* Forms buttons temporarily restricted to the PRO Office dashboard only.
+                Uncomment below to re-enable on the Presidency dashboard:
             <MyFormsNavLink />
             <CreateFormButton variant="subtle" />
+            */}
 
             <Link
               href="/workspace/letters"

@@ -2,6 +2,18 @@
 
 import { createTheme } from "@mui/material/styles";
 
+/**
+ * Concentric radius scale for the NSUE Forms Material Design 3 system.
+ * Outer container radius = inner radius + container padding (within tight bounds),
+ * so nested cards, inputs, alerts, and rows always align cleanly.
+ */
+export const FORMS_RADIUS = {
+  card: "12px", // Outer surfaces, cards, dialogs
+  control: "8px", // Inputs, selects, nested option rows, inner cards
+  micro: "6px", // Tiny chips, answer snippets, badges
+  pill: "9999px", // Buttons, filter chips, progress tracks
+} as const;
+
 export function createFormsMaterialTheme(accentHex = "#0b57d0") {
   return createTheme({
     palette: {
@@ -26,7 +38,8 @@ export function createFormsMaterialTheme(accentHex = "#0b57d0") {
       divider: "#e0e3e7",
     },
     shape: {
-      borderRadius: 12,
+      // Base unit kept conservative so MUI components default cleanly to 8px
+      borderRadius: 8,
     },
     typography: {
       fontFamily: "var(--font-inter), 'Inter', 'Roboto', system-ui, sans-serif",
@@ -54,7 +67,7 @@ export function createFormsMaterialTheme(accentHex = "#0b57d0") {
         },
         styleOverrides: {
           root: {
-            borderRadius: 999,
+            borderRadius: FORMS_RADIUS.pill,
             paddingLeft: 18,
             paddingRight: 18,
           },
@@ -65,8 +78,33 @@ export function createFormsMaterialTheme(accentHex = "#0b57d0") {
           elevation: 0,
         },
         styleOverrides: {
+          root: {
+            borderRadius: FORMS_RADIUS.card,
+          },
           outlined: {
             borderColor: "#e0e3e7",
+          },
+        },
+      },
+      MuiDialog: {
+        styleOverrides: {
+          paper: {
+            borderRadius: FORMS_RADIUS.card,
+            border: "1px solid #e0e3e7",
+          },
+        },
+      },
+      MuiAlert: {
+        styleOverrides: {
+          root: {
+            borderRadius: FORMS_RADIUS.control,
+          },
+        },
+      },
+      MuiOutlinedInput: {
+        styleOverrides: {
+          root: {
+            borderRadius: FORMS_RADIUS.control,
           },
         },
       },
@@ -80,6 +118,7 @@ export function createFormsMaterialTheme(accentHex = "#0b57d0") {
         styleOverrides: {
           root: {
             fontWeight: 500,
+            borderRadius: FORMS_RADIUS.pill,
           },
         },
       },
