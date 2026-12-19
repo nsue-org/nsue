@@ -29,6 +29,7 @@ import {
 } from "@/lib/workspace/executive-repository";
 import {
   isActiveProjectRow,
+  isCompletedTaskRow,
   isOpenTaskRow,
   isPendingDecisionRow,
   isTaskAssignedToOffice,
@@ -193,9 +194,23 @@ export default function GeneralUnionDashboardPage() {
       ),
     [allOngoingTasks, currentExecutive?.officeName]
   );
-  const ongoingTasks = useMemo(
-    () => (taskOfficeOnly && currentExecutive?.officeName ? myOfficeOngoingTasks : allOngoingTasks),
-    [allOngoingTasks, myOfficeOngoingTasks, taskOfficeOnly, currentExecutive?.officeName]
+  const allCompletedTasks = useMemo(
+    () => allTasks.filter(isCompletedTaskRow),
+    [allTasks]
+  );
+  const myOfficeCompletedTasks = useMemo(
+    () =>
+      allCompletedTasks.filter((t) =>
+        isTaskAssignedToOffice(t, currentExecutive?.officeName)
+      ),
+    [allCompletedTasks, currentExecutive?.officeName]
+  );
+  const completedTasks = useMemo(
+    () =>
+      taskOfficeOnly && currentExecutive?.officeName
+        ? myOfficeCompletedTasks
+        : allCompletedTasks,
+    [allCompletedTasks, myOfficeCompletedTasks, taskOfficeOnly, currentExecutive?.officeName]
   );
 
   const upcomingMeetings = useMemo(
@@ -542,20 +557,20 @@ export default function GeneralUnionDashboardPage() {
 
                 <div className="relative p-4 sm:p-5 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)]">
                   <NotificationBadge
-                    count={loadingUnionData ? 0 : allOngoingTasks.length}
-                    label={`${allOngoingTasks.length} ongoing tasks`}
+                    count={loadingUnionData ? 0 : allCompletedTasks.length}
+                    label={`${allCompletedTasks.length} completed tasks`}
                   />
                   <div className="text-[13px] font-medium text-[var(--ds-text-muted)]">
-                    Ongoing Tasks
+                    Completed Tasks
                   </div>
                   <div
                     className="mt-2 text-[24px] sm:text-[30px] font-medium leading-none tabular-nums text-[var(--ds-text-primary)]"
                     style={{ fontFamily: "var(--ds-font-display)" }}
                   >
-                    {loadingUnionData ? "—" : allOngoingTasks.length}
+                    {loadingUnionData ? "—" : allCompletedTasks.length}
                   </div>
                   <div className="mt-1.5 text-[12px] text-[var(--ds-text-muted)]">
-                    Active across union offices
+                    Finished across union offices
                   </div>
                 </div>
 
@@ -600,9 +615,9 @@ export default function GeneralUnionDashboardPage() {
 
               {/* Main 2-Column Bento Body */}
               <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-8 items-start">
-                {/* Left Column: Ongoing Tasks + Events & Preparations */}
+                {/* Left Column: Completed Tasks + Events & Preparations */}
                 <div className="space-y-8 min-w-0">
-                  {/* Ongoing Tasks Across All Offices */}
+                  {/* Completed Tasks Across All Offices */}
                   <section className="rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] p-5 space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
@@ -611,15 +626,15 @@ export default function GeneralUnionDashboardPage() {
                             className="m-0 text-[20px] font-medium"
                             style={{ fontFamily: "var(--ds-font-display)" }}
                           >
-                            Ongoing Union Tasks
+                            Completed Union Tasks
                           </h2>
                           <NotificationBadge
                             placement="inline"
-                            count={loadingUnionData ? 0 : allOngoingTasks.length}
+                            count={loadingUnionData ? 0 : allCompletedTasks.length}
                           />
                         </div>
                         <p className="m-0 mt-0.5 text-[13px] text-[var(--ds-text-muted)]">
-                          Current work in progress across the Executive Council.
+                          Tasks completed across executive offices. Unfinished and deferred tasks remain private inside each office.
                         </p>
                       </div>
                       {currentExecutive ? (
@@ -648,7 +663,7 @@ export default function GeneralUnionDashboardPage() {
                             <NotificationBadge
                               placement="inline"
                               count={
-                                loadingUnionData ? 0 : myOfficeOngoingTasks.length
+                                loadingUnionData ? 0 : myOfficeCompletedTasks.length
                               }
                             />
                           </button>
@@ -665,9 +680,9 @@ export default function GeneralUnionDashboardPage() {
                           />
                         ))}
                       </div>
-                    ) : ongoingTasks.length === 0 ? (
+                    ) : completedTasks.length === 0 ? (
                       <div className="py-6 text-[13px] text-[var(--ds-text-muted)]">
-                        No ongoing tasks right now.
+                        No completed tasks yet. Once an office marks a task as completed, it will appear here for everyone to see.
                         {officePage ? (
                           <>
                             {" "}
@@ -677,20 +692,20 @@ export default function GeneralUnionDashboardPage() {
                             >
                               Go to your office
                             </Link>{" "}
-                            to view completed work.
+                            to manage your private tasks.
                           </>
                         ) : null}
                       </div>
                     ) : (
                       <ul className="m-0 p-0 list-none divide-y divide-[var(--ds-border-hairline)]">
-                        {ongoingTasks.slice(0, 8).map((t) => {
+                        {completedTasks.slice(0, 12).map((t) => {
                           const owner =
                             unionData.relationNamesByKey[
                               `${t.id}:Responsible Executive`
                             ]?.join(", ") ?? "";
-                          const status = readField(t, "Status") || "In Progress";
+                          const status = readField(t, "Status") || "Completed";
                           const priority = readField(t, "Priority") || "Medium";
-                          const due = readField(t, "Due Date");
+                          const completedDate = t.updatedAt ? t.updatedAt.slice(0, 10) : "";
                           return (
                             <li
                               key={t.id}
@@ -710,9 +725,9 @@ export default function GeneralUnionDashboardPage() {
                                       · <User size={11} /> {owner}
                                     </span>
                                   ) : null}
-                                  {due ? (
+                                  {completedDate ? (
                                     <span className="tabular-nums">
-                                      · Due {due}
+                                      · Updated {completedDate}
                                     </span>
                                   ) : null}
                                 </div>

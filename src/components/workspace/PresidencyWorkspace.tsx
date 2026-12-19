@@ -110,6 +110,7 @@ function normalizeTaskStatus(raw: string): string {
   if (s === "in progress") return "In Progress";
   if (s === "waiting") return "Waiting";
   if (s === "blocked") return "Blocked";
+  if (s === "deferred") return "Deferred";
   if (s === "completed" || s === "done") return "Completed";
   if (s === "cancelled") return "Cancelled";
   return raw;
@@ -1356,6 +1357,7 @@ export function PresidencyWorkspace({
                             <option value="In Progress">In Progress</option>
                             <option value="Waiting">Waiting</option>
                             <option value="Blocked">Blocked</option>
+                            <option value="Deferred">Deferred</option>
                             <option value="Completed">Completed</option>
                           </select>
                           <span className="text-[12px] text-[var(--ds-text-muted)] tabular-nums">

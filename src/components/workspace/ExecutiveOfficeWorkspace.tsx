@@ -34,6 +34,7 @@ import {
   isPendingMediaForProRow,
   isPendingReportRow,
   isPendingTransactionRow,
+  isTaskAssignedToOffice,
   isUpcomingMeetingRow,
 } from "@/lib/workspace/notification-counts";
 import { AssignTaskModal } from "./AssignTaskModal";
@@ -279,6 +280,9 @@ function pillColor(val: string): string {
   if (s.includes("new") || s.includes("draft") || s.includes("received")) {
     return "bg-[#e6f3fe] text-[#005bab]";
   }
+  if (s.includes("defer")) {
+    return "bg-[#efeafd] text-[#4b32a8]";
+  }
   return "bg-[#f2f7f4] text-[#78736f]";
 }
 
@@ -288,6 +292,7 @@ function normStatus(raw: string): string {
   if (s === "in progress") return "In Progress";
   if (s === "waiting") return "Waiting";
   if (s === "blocked") return "Blocked";
+  if (s === "deferred") return "Deferred";
   if (s === "completed" || s === "done") return "Completed";
   return raw;
 }
@@ -398,10 +403,7 @@ export function ExecutiveOfficeWorkspace({
   const officeTasks = useMemo(
     () =>
       meta.deptFilter
-        ? allTasks.filter((t) => {
-            const d = readField(t, "Department / Office");
-            return !d || d.toLowerCase().includes(meta.deptFilter!.toLowerCase());
-          })
+        ? allTasks.filter((t) => isTaskAssignedToOffice(t, meta.deptFilter!))
         : allTasks,
     [allTasks, meta.deptFilter]
   );
@@ -923,6 +925,7 @@ export function ExecutiveOfficeWorkspace({
                         <option value="OPEN">Open tasks</option>
                         <option value="OVERDUE">Overdue</option>
                         <option value="Blocked">Blocked</option>
+                        <option value="Deferred">Deferred</option>
                         <option value="Completed">Completed</option>
                       </select>
                       <button
@@ -1028,6 +1031,7 @@ export function ExecutiveOfficeWorkspace({
                             <option value="In Progress">In Progress</option>
                             <option value="Waiting">Waiting</option>
                             <option value="Blocked">Blocked</option>
+                            <option value="Deferred">Deferred</option>
                             <option value="Completed">Completed</option>
                           </select>
                           <span className="text-[12px] text-[var(--ds-text-muted)] tabular-nums">

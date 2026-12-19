@@ -20,9 +20,14 @@ function localTodayIso(): string {
   return `${y}-${m}-${d}`;
 }
 
+export function isCompletedTaskRow(row: DatabaseRowRecord): boolean {
+  const s = readCellText(row, "Status").toLowerCase();
+  return s === "completed" || s === "done";
+}
+
 export function isOpenTaskRow(row: DatabaseRowRecord): boolean {
   const s = readCellText(row, "Status").toLowerCase();
-  return s !== "completed" && s !== "done" && s !== "cancelled";
+  return s !== "completed" && s !== "done" && s !== "cancelled" && s !== "deferred";
 }
 
 export function isUpcomingMeetingRow(row: DatabaseRowRecord): boolean {
@@ -98,15 +103,37 @@ export function isTaskAssignedToOffice(
   officeName: string | null | undefined
 ): boolean {
   if (!officeName) return false;
-  const officeShort = officeName
-    .replace("Office of the ", "")
-    .replace(" Secretary", "")
-    .replace(" (PRO)", "")
-    .toLowerCase();
+  const officeLower = officeName.toLowerCase();
   const dept = readCellText(row, "Department / Office").toLowerCase();
-  return (
-    dept.includes(officeShort) ||
-    (officeShort.includes("pro") && dept.includes("public")) ||
-    (officeShort.includes("financial") && dept.includes("finance"))
-  );
+  if (!dept) return false;
+  if (
+    (officeLower.includes("presidency") || officeLower.includes("president")) &&
+    (dept.includes("presidency") || dept.includes("president"))
+  ) {
+    return true;
+  }
+  if (
+    officeLower.includes("general secretar") &&
+    dept.includes("general secretar")
+  ) {
+    return true;
+  }
+  if (
+    (officeLower.includes("financial") || officeLower.includes("finance") || officeLower.includes("treasurer")) &&
+    (dept.includes("finance") || dept.includes("financial") || dept.includes("treasurer"))
+  ) {
+    return true;
+  }
+  if (
+    (officeLower.includes("public relations") || /\bpro\b/.test(officeLower)) &&
+    (dept.includes("public relations") || /\bpro\b/.test(dept))
+  ) {
+    return true;
+  }
+  const officeShort = officeLower
+    .replace("office of the ", "")
+    .replace(" secretary", "")
+    .replace(" (pro)", "")
+    .trim();
+  return Boolean(officeShort && dept.includes(officeShort));
 }
