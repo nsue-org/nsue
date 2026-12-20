@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { PublicPost } from "@/lib/public/site-data";
+import { getPublicPosts } from "@/lib/public/server-data";
 
-export const dynamic = "force-dynamic";
+const CACHE_HEADERS = {
+  "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+};
 
 export async function GET(req: NextRequest) {
   try {
@@ -18,48 +19,16 @@ export async function GET(req: NextRequest) {
     };
 
     if (!url || !key) {
-      return NextResponse.json({ hero, releases: [] });
+      return NextResponse.json({ hero, releases: [] }, { headers: CACHE_HEADERS });
     }
 
     const kindParam = req.nextUrl.searchParams.get("kind");
-    const supabase = await createSupabaseServerClient();
+    const kinds: Array<"news" | "blog"> =
+      kindParam === "news" || kindParam === "blog" ? [kindParam] : ["news", "blog"];
 
-    let query = supabase
-      .from("public_posts")
-      .select("*")
-      .eq("is_published", true)
-      .order("published_at", { ascending: false });
+    const releases = await getPublicPosts(kinds);
 
-    if (kindParam === "news" || kindParam === "blog") {
-      query = query.eq("kind", kindParam);
-    } else {
-      query = query.in("kind", ["news", "blog"]);
-    }
-
-    const { data, error } = await query;
-
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
-
-    const now = Date.now();
-    const releases = ((data ?? []) as PublicPost[]).filter((p) => {
-      if (p.is_archived) return false;
-      if (p.scheduled_for) {
-        const ts = new Date(p.scheduled_for).getTime();
-        if (!Number.isNaN(ts) && ts > now) return false;
-      }
-      return true;
-    });
-
-    return NextResponse.json(
-      { hero, releases },
-      {
-        headers: {
-          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
-        },
-      }
-    );
+    return NextResponse.json({ hero, releases }, { headers: CACHE_HEADERS });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to load news" },

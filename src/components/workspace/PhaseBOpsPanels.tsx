@@ -223,7 +223,7 @@ export function IdCardManagementPanel({ workspaceId }: { workspaceId: string }) 
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search student, ref code, university..."
-          className="h-[36px] w-[220px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+          className="h-[36px] w-full sm:w-[220px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
         />
         <select
           aria-label="Filter ID cards by payment status"

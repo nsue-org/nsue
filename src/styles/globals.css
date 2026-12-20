@@ -7,6 +7,7 @@
 @import "./orbit-section.css";
 @import "./community-hub.css";
 @import "./events-carousel.css";
+@import "./workspace-responsive.css";
 
 @font-face {
   font-family: "NotionInter";

@@ -239,7 +239,7 @@ export function MyFormsDashboard({
 
   return (
     <FormsMaterialProvider>
-      <Box sx={{ minHeight: "100vh", bgcolor: "#f8f9fa", py: 4, px: { xs: 2, sm: 3.5 } }}>
+      <Box sx={{ minHeight: "100dvh", bgcolor: "#f8f9fa", py: { xs: 2.5, sm: 4 }, px: { xs: 2, sm: 3.5 }, pb: "max(2rem, env(safe-area-inset-bottom, 0px))" }}>
         <Box sx={{ maxWidth: 1120, mx: "auto" }}>
           <Stack
             direction={{ xs: "column", sm: "row" }}
@@ -359,7 +359,12 @@ export function MyFormsDashboard({
                 </Button>
               </Box>
             ) : (
-              <TableContainer>
+              <TableContainer
+                tabIndex={0}
+                role="region"
+                aria-label="Forms list"
+                sx={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}
+              >
                 <Table>
                   <TableHead>
                     <TableRow sx={{ bgcolor: "#f8f9fa" }}>

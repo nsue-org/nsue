@@ -162,8 +162,13 @@ function CleanBlockRow({
 
   if (block.type === "table" && Array.isArray(block.content.rows)) {
     return (
-      <div className="my-4 rounded-[12px] border border-[var(--ds-border-hairline)] overflow-hidden">
-        <table className="w-full table-fixed border-collapse text-left text-[13px]">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="Document table"
+        className="ws-table-region my-4 rounded-[12px] border border-[var(--ds-border-hairline)] overflow-x-auto"
+      >
+        <table className="w-full min-w-[420px] sm:min-w-0 sm:table-fixed border-collapse text-left text-[13px]">
           <tbody className="divide-y divide-[var(--ds-border-hairline)]">
             {block.content.rows.map((r, rIdx) => (
               <tr
@@ -569,11 +574,12 @@ export function CleanDocumentView({
   return (
     <div
       data-design-system="notion-neue"
-      className="min-h-screen flex flex-col bg-[var(--ds-bg-canvas)] text-[var(--ds-text-primary)] selection:bg-[#d0f4d8] selection:text-[#006837]"
+      data-ws-root
+      className="ws-shell min-h-screen flex flex-col bg-[var(--ds-bg-canvas)] text-[var(--ds-text-primary)] selection:bg-[#d0f4d8] selection:text-[#006837]"
       style={{ fontFamily: "var(--ds-font-body)" }}
     >
       {/* Clean Topbar — matches Presidency & Office apps */}
-      <header className="sticky top-0 z-30 h-[64px] w-full bg-[var(--ds-bg-canvas)] border-b border-[var(--ds-border-hairline)]">
+      <header className="ws-sticky-header ws-header-safe sticky top-0 z-30 h-[64px] w-full bg-[var(--ds-bg-canvas)] border-b border-[var(--ds-border-hairline)]">
         <div className="mx-auto max-w-[1040px] h-full px-4 sm:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <Link

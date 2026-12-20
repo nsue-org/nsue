@@ -1,15 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { getPostSlug, type PublicPost } from "@/lib/public/site-data";
+import { getPublicPosts } from "@/lib/public/server-data";
+import { getPostSlug } from "@/lib/public/site-data";
 
-export const dynamic = "force-dynamic";
+const CACHE_HEADERS = {
+  "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+};
 
 export async function GET(req: NextRequest) {
   try {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!url || !key) {
-      return NextResponse.json({ posts: [] });
+      return NextResponse.json({ posts: [] }, { headers: CACHE_HEADERS });
     }
 
     const kind = req.nextUrl.searchParams.get("kind");
@@ -17,34 +19,16 @@ export async function GET(req: NextRequest) {
     const category = req.nextUrl.searchParams.get("category");
     const q = req.nextUrl.searchParams.get("q")?.trim().toLowerCase();
 
-    const supabase = await createSupabaseServerClient();
-    let query = supabase
-      .from("public_posts")
-      .select("*")
-      .eq("is_published", true)
-      .order("published_at", { ascending: false });
+    const kinds =
+      kind && ["news", "blog", "event", "help"].includes(kind)
+        ? [kind as "news" | "blog" | "event" | "help"]
+        : undefined;
 
-    if (kind && ["news", "blog", "event", "help"].includes(kind)) {
-      query = query.eq("kind", kind);
-    }
+    let posts = await getPublicPosts(kinds);
+
     if (category) {
-      query = query.eq("category", category);
+      posts = posts.filter((p) => p.category === category);
     }
-
-    const { data, error } = await query;
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
-
-    const now = Date.now();
-    let posts = ((data ?? []) as PublicPost[]).filter((p) => {
-      if (p.is_archived) return false;
-      if (p.scheduled_for) {
-        const ts = new Date(p.scheduled_for).getTime();
-        if (!Number.isNaN(ts) && ts > now) return false;
-      }
-      return true;
-    });
 
     if (q) {
       posts = posts.filter(
@@ -63,17 +47,10 @@ export async function GET(req: NextRequest) {
       if (!match) {
         return NextResponse.json({ error: "Post not found" }, { status: 404 });
       }
-      return NextResponse.json({ post: match });
+      return NextResponse.json({ post: match }, { headers: CACHE_HEADERS });
     }
 
-    return NextResponse.json(
-      { posts },
-      {
-        headers: {
-          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
-        },
-      }
-    );
+    return NextResponse.json({ posts }, { headers: CACHE_HEADERS });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to load posts" },

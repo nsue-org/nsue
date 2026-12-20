@@ -49,7 +49,10 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#ffffff] text-[#2c2c2b] flex flex-col items-center justify-center px-4">
+    <main
+      data-ws-root
+      className="min-h-dvh bg-[#ffffff] text-[#2c2c2b] flex flex-col items-center justify-center px-5 py-8 ws-main-safe ws-safe-bottom"
+    >
       <div className="w-full max-w-[340px] space-y-6">
         <div className="space-y-1">
           <div className="text-[24px] font-bold tracking-[-0.02em]">

@@ -14,6 +14,9 @@ import {
   User,
 } from "lucide-react";
 import { Modal, getButtonClasses, useToast } from "@/components/ui";
+import { useAuthenticatedUserId } from "@/components/workspace/QueryProvider";
+import { CACHE_TIMES, nsueQueryKeys } from "@/lib/cache/query-keys";
+import { usePersistedQuery } from "@/lib/cache/use-persisted-query";
 import { NotificationBadge } from "@/components/workspace/NotificationBadge";
 import {
   createTypedRecord,
@@ -314,9 +317,32 @@ export function ExecutiveOfficeWorkspace({
 }) {
   const meta = OFFICE_META[roleKey];
   const { showToast } = useToast();
+  const userId = useAuthenticatedUserId();
+  const includeFinance = roleKey === "finance";
 
   const [tab, setTab] = useState(initialTab || meta.tabs[0].id);
-  const [loading, setLoading] = useState(true);
+
+  const officeQuery = usePersistedQuery<ExecutiveDataBundle>({
+    queryKey: nsueQueryKeys.executiveOfficeData(workspaceId, includeFinance),
+    queryFn: () => loadExecutiveWorkspaceData(workspaceId, includeFinance),
+    userId,
+    persistKey: `office-data:${workspaceId}:${includeFinance ? "finance" : "standard"}`,
+    staleTime: CACHE_TIMES.DASHBOARD_STALE_MS,
+    enabled: Boolean(workspaceId),
+  });
+
+  const bundle = useMemo<ExecutiveDataBundle>(
+    () =>
+      officeQuery.data ?? {
+        schemasByTitle: {},
+        rowsByDbTitle: {},
+        relationNamesByKey: {},
+        financeSummary: [],
+        pledgesSummary: { count: 0, totalEgp: 0, pendingCount: 0 },
+      },
+    [officeQuery.data]
+  );
+  const loading = officeQuery.isLoading && !officeQuery.data;
   const [search, setSearch] = useState("");
   const [taskOfficeFilter, setTaskOfficeFilter] = useState("ALL");
   const [taskCommitteeFilter, setTaskCommitteeFilter] = useState("ALL");
@@ -340,13 +366,6 @@ export function ExecutiveOfficeWorkspace({
     "pledges" | "debts" | "id_cards"
   >("pledges");
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [bundle, setBundle] = useState<ExecutiveDataBundle>({
-    schemasByTitle: {},
-    rowsByDbTitle: {},
-    relationNamesByKey: {},
-    financeSummary: [],
-    pledgesSummary: { count: 0, totalEgp: 0, pendingCount: 0 },
-  });
 
   const [createKind, setCreateKind] = useState<CreateModalKind>(null);
   const [assignOpen, setAssignOpen] = useState(false);
@@ -363,19 +382,12 @@ export function ExecutiveOfficeWorkspace({
   } | null>(null);
 
   const refresh = useCallback(async () => {
-    setLoading(true);
     try {
-      const data = await loadExecutiveWorkspaceData(
-        workspaceId,
-        roleKey === "finance"
-      );
-      setBundle(data);
+      await officeQuery.refetch();
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Could not load data");
-    } finally {
-      setLoading(false);
     }
-  }, [workspaceId, roleKey, showToast]);
+  }, [officeQuery, showToast]);
 
   useEffect(() => {
     setTab(initialTab || meta.tabs[0].id);
@@ -384,10 +396,6 @@ export function ExecutiveOfficeWorkspace({
     setTaskCommitteeFilter("ALL");
     setTaskStatusFilter("ALL");
   }, [roleKey, meta.tabs, initialTab]);
-
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
 
   const relName = useCallback(
     (rowId: string, propName: string) =>
@@ -666,29 +674,30 @@ export function ExecutiveOfficeWorkspace({
   return (
     <div
       data-design-system="notion-neue"
-      className="min-h-screen flex flex-col bg-[var(--ds-bg-canvas)] text-[var(--ds-text-primary)] selection:bg-[#d0f4d8] selection:text-[#006837]"
+      data-ws-root
+      className="ws-shell min-h-screen flex flex-col bg-[var(--ds-bg-canvas)] text-[var(--ds-text-primary)] selection:bg-[#d0f4d8] selection:text-[#006837]"
       style={{ fontFamily: "var(--ds-font-body)" }}
     >
       {/* Clean Header */}
-      <header className="sticky top-0 z-30 h-[64px] w-full bg-[var(--ds-bg-canvas)] border-b border-[var(--ds-border-hairline)]">
-        <div className="mx-auto max-w-[1252px] h-full px-4 sm:px-6 xl:px-8 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+      <header className="ws-sticky-header ws-header-safe sticky top-0 z-30 h-[64px] w-full bg-[var(--ds-bg-canvas)] border-b border-[var(--ds-border-hairline)]">
+        <div className="mx-auto max-w-[1252px] h-full px-4 sm:px-6 xl:px-8 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
               href="/workspace"
-              className="inline-flex items-center gap-1.5 h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] hover:bg-[var(--ds-bg-secondary)] text-[13px] font-medium text-[var(--ds-text-primary)] no-underline shrink-0 transition-colors"
+              className="inline-flex items-center gap-1.5 h-[36px] px-2.5 sm:px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] hover:bg-[var(--ds-bg-secondary)] text-[13px] font-medium text-[var(--ds-text-primary)] no-underline shrink-0 transition-colors"
             >
               <ArrowLeft size={15} />
               <span className="hidden sm:inline">Workspace</span>
             </Link>
             <span
-              className="text-[16px] sm:text-[18px] font-medium tracking-[-0.015em] text-[var(--ds-text-primary)] truncate"
+              className="text-[15px] sm:text-[18px] font-medium tracking-[-0.015em] text-[var(--ds-text-primary)] truncate"
               style={{ fontFamily: "var(--ds-font-display)" }}
             >
               {pageTitle}
             </span>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <div className="hidden sm:inline-flex">
               <PwaPushBanner workspaceId={workspaceId} />
             </div>
@@ -724,10 +733,10 @@ export function ExecutiveOfficeWorkspace({
             ) : null}
 
             {roleKey === "pro" ? (
-              <>
+              <div className="hidden sm:flex items-center gap-2">
                 <MyFormsNavLink />
                 <CreateFormButton variant="subtle" />
-              </>
+              </div>
             ) : null}
 
             {roleKey === "general_secretary" ? (
@@ -736,6 +745,7 @@ export function ExecutiveOfficeWorkspace({
                 className={getButtonClasses({
                   variant: "secondary",
                   size: "md",
+                  className: "hidden sm:inline-flex",
                 })}
                 style={{ borderRadius: "var(--ds-btn-radius)" }}
               >
@@ -750,27 +760,28 @@ export function ExecutiveOfficeWorkspace({
               className={getButtonClasses({
                 variant: "primary",
                 size: "md",
+                className: "px-3 sm:px-4 whitespace-nowrap",
               })}
               style={{ borderRadius: "var(--ds-btn-radius)" }}
             >
               <Plus size={16} />
-              <span>{meta.primaryCta.label}</span>
+              <span className="max-w-[110px] sm:max-w-none truncate">{meta.primaryCta.label}</span>
             </button>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 w-full">
-        <div className="mx-auto max-w-[1252px] px-4 sm:px-6 xl:px-8 pt-8 pb-20 space-y-8">
+      <main className="ws-main-safe flex-1 w-full">
+        <div className="ws-main-container mx-auto max-w-[1252px] px-4 sm:px-6 xl:px-8 pt-8 pb-20 space-y-8">
           {/* Office Heading */}
           <section className="space-y-2.5">
             <h1
-              className="m-0 text-[30px] sm:text-[38px] font-medium leading-[1.12] tracking-[-0.025em]"
+              className="m-0 text-[26px] sm:text-[38px] font-medium leading-[1.14] tracking-[-0.025em]"
               style={{ fontFamily: "var(--ds-font-display)" }}
             >
               {meta.title}
             </h1>
-            <p className="m-0 text-[15px] text-[var(--ds-text-muted)] max-w-[70ch]">
+            <p className="m-0 text-[14px] sm:text-[15px] text-[var(--ds-text-muted)] max-w-[70ch]">
               {meta.subtitle}
             </p>
             {/* Mobile quick actions bar so team management, alerts, and reports are reachable on phones */}
@@ -792,6 +803,26 @@ export function ExecutiveOfficeWorkspace({
                   <span>Manage team</span>
                 </button>
               ) : null}
+              {roleKey === "general_secretary" ? (
+                <Link
+                  href="/workspace/letters"
+                  className={getButtonClasses({
+                    variant: "secondary",
+                    size: "sm",
+                    className: "sm:hidden",
+                  })}
+                  style={{ borderRadius: "var(--ds-btn-radius)" }}
+                >
+                  <ClipboardCheck size={14} />
+                  <span>Official Letters</span>
+                </Link>
+              ) : null}
+              {roleKey === "pro" ? (
+                <div className="flex flex-wrap items-center gap-2 sm:hidden">
+                  <MyFormsNavLink />
+                  <CreateFormButton variant="subtle" />
+                </div>
+              ) : null}
               {roleKey !== "student_support" ? (
                 <button
                   type="button"
@@ -812,7 +843,7 @@ export function ExecutiveOfficeWorkspace({
           {/* Navigation Pills */}
           <nav
             aria-label="Office sections"
-            className="pt-2 flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-[var(--ds-border-hairline)] pb-4"
+            className="ws-tabs-strip pt-2 flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-[var(--ds-border-hairline)] pb-4"
           >
             {meta.tabs.map((t) => (
               <button
@@ -864,7 +895,7 @@ export function ExecutiveOfficeWorkspace({
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       placeholder="Find a task..."
-                      className="h-[36px] w-[190px] pl-8 pr-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                      className="h-[36px] w-full sm:w-[190px] pl-8 pr-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
                     />
                   </div>
                   {roleKey === "education" ||
@@ -1296,7 +1327,7 @@ export function ExecutiveOfficeWorkspace({
                   value={projectSearch}
                   onChange={(e) => setProjectSearch(e.target.value)}
                   placeholder="Search event or programme..."
-                  className="h-[36px] w-[205px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                  className="h-[36px] w-full sm:w-[205px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
                 />
                 <select
                   aria-label="Filter programmes by status"
@@ -1622,7 +1653,7 @@ export function ExecutiveOfficeWorkspace({
                   value={univSearch}
                   onChange={(e) => setUnivSearch(e.target.value)}
                   placeholder="Search university or rep..."
-                  className="h-[36px] w-[210px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                  className="h-[36px] w-full sm:w-[210px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
                 />
                 <select
                   aria-label="Filter universities by city"
@@ -2169,7 +2200,7 @@ export function ExecutiveOfficeWorkspace({
                   value={contactSearch}
                   onChange={(e) => setContactSearch(e.target.value)}
                   placeholder="Search org or contact..."
-                  className="h-[36px] w-[195px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                  className="h-[36px] w-full sm:w-[195px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
                 />
                 <select
                   aria-label="Filter by organisation type"
@@ -2438,7 +2469,7 @@ export function ExecutiveOfficeWorkspace({
                   value={caseSearch}
                   onChange={(e) => setCaseSearch(e.target.value)}
                   placeholder="Search case or summary..."
-                  className="h-[36px] w-[205px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                  className="h-[36px] w-full sm:w-[205px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
                 />
                 <select
                   aria-label="Filter cases by status"

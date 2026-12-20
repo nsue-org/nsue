@@ -13,7 +13,7 @@ import {
   User,
   Wallet,
 } from "lucide-react";
-import { Avatar, PageIcon, getButtonClasses } from "@/components/ui";
+import { Avatar, Modal, PageIcon, getButtonClasses } from "@/components/ui";
 import { NotificationBadge } from "@/components/workspace/NotificationBadge";
 import { SettingsMembersModal } from "@/components/workspace/SettingsMembersModal";
 import { ExecutiveCreateModals } from "@/components/workspace/ExecutiveCreateModals";
@@ -119,6 +119,10 @@ export default function GeneralUnionDashboardPage() {
   const [creating, setCreating] = useState(false);
   const [teamOpen, setTeamOpen] = useState(false);
   const [meetingModalOpen, setMeetingModalOpen] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState<
+    ExecutiveDataBundle["rowsByDbTitle"][string][number] | null
+  >(null);
+  const [showAllEvents, setShowAllEvents] = useState(false);
   const [taskOfficeOnly, setTaskOfficeOnly] = useState(false);
   const [loadingUnionData, setLoadingUnionData] = useState(true);
 
@@ -297,13 +301,14 @@ export default function GeneralUnionDashboardPage() {
   return (
     <div
       data-design-system="notion-neue"
-      className="min-h-screen flex flex-col bg-[var(--ds-bg-canvas)] text-[var(--ds-text-primary)] selection:bg-[#d0f4d8] selection:text-[#006837]"
+      data-ws-root
+      className="ws-shell min-h-screen flex flex-col bg-[var(--ds-bg-canvas)] text-[var(--ds-text-primary)] selection:bg-[#d0f4d8] selection:text-[#006837]"
       style={{ fontFamily: "var(--ds-font-body)" }}
     >
       {/* Top Navigation */}
-      <header className="sticky top-0 z-30 w-full h-[64px] bg-[var(--ds-bg-canvas)] border-b border-[var(--ds-border-hairline)]">
-        <div className="mx-auto max-w-[1252px] h-full px-4 sm:px-6 xl:px-8 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
+      <header className="ws-sticky-header ws-header-safe sticky top-0 z-30 w-full h-[64px] bg-[var(--ds-bg-canvas)] border-b border-[var(--ds-border-hairline)]">
+        <div className="mx-auto max-w-[1252px] h-full px-4 sm:px-6 xl:px-8 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
             <Link
               href="/"
               className="inline-flex items-center gap-2 no-underline text-inherit shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008751]"
@@ -319,26 +324,28 @@ export default function GeneralUnionDashboardPage() {
               />
             </Link>
             <span
-              className="text-[15px] font-medium tracking-[-0.01em] text-[var(--ds-text-primary)] truncate"
+              className="text-[14px] sm:text-[15px] font-medium tracking-[-0.01em] text-[var(--ds-text-primary)] truncate"
               style={{ fontFamily: "var(--ds-font-display)" }}
             >
-              NSUE General Dashboard
+              <span className="sm:hidden">NSUE Dashboard</span>
+              <span className="hidden sm:inline">NSUE General Dashboard</span>
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {officePage ? (
               <Link
                 href={`/workspace/${officePage.id}`}
                 className={getButtonClasses({
                   variant: "primary",
                   size: "md",
-                  className: "relative px-3.5 sm:px-4",
+                  className: "relative px-3 sm:px-4 whitespace-nowrap",
                 })}
                 style={{ borderRadius: "var(--ds-btn-radius)" }}
               >
                 <PageIcon name={officePage.icon} size={15} />
-                <span>Open My Office</span>
+                <span className="sm:hidden">My Office</span>
+                <span className="hidden sm:inline">Open My Office</span>
                 <NotificationBadge
                   count={loadingUnionData ? 0 : myOfficeAttentionCount}
                   label={`${myOfficeAttentionCount} items waiting in your office`}
@@ -394,8 +401,8 @@ export default function GeneralUnionDashboardPage() {
         </div>
       </header>
 
-      <main className="flex-1 w-full">
-        <div className="mx-auto max-w-[1252px] px-4 sm:px-6 xl:px-8 pt-8 pb-20 space-y-8">
+      <main className="ws-main-safe flex-1 w-full">
+        <div className="ws-main-container mx-auto max-w-[1252px] px-4 sm:px-6 xl:px-8 pt-8 pb-20 space-y-8">
           {error ? (
             <div
               role="alert"
@@ -406,10 +413,10 @@ export default function GeneralUnionDashboardPage() {
           ) : null}
 
           {/* Greeting & Primary Executive Actions */}
-          <section className="flex flex-col md:flex-row md:items-end justify-between gap-5">
-            <div className="space-y-1.5 max-w-[68ch]">
+          <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-5">
+            <div className="space-y-1.5 max-w-[68ch] min-w-0">
               <h1
-                className="m-0 text-[32px] sm:text-[40px] font-medium leading-[1.12] tracking-[-0.025em] text-[var(--ds-text-primary)]"
+                className="m-0 text-[26px] sm:text-[40px] font-medium leading-[1.14] tracking-[-0.025em] text-[var(--ds-text-primary)]"
                 style={{ fontFamily: "var(--ds-font-display)" }}
               >
                 {getGreeting()}
@@ -417,7 +424,7 @@ export default function GeneralUnionDashboardPage() {
                   ? `, ${currentExecutive.fullName}`
                   : ""}
               </h1>
-              <p className="m-0 text-[15px] leading-[23px] text-[var(--ds-text-muted)]">
+              <p className="m-0 text-[14px] sm:text-[15px] leading-[22px] sm:leading-[23px] text-[var(--ds-text-muted)]">
                 {currentExecutive
                   ? `${currentExecutive.positionTitle} · ${currentExecutive.officeName}`
                   : "See everything happening across NSUE before stepping into your office."}
@@ -425,6 +432,19 @@ export default function GeneralUnionDashboardPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setMeetingModalOpen(true)}
+                className={getButtonClasses({
+                  variant: "secondary",
+                  size: "md",
+                  className: "sm:hidden",
+                })}
+                style={{ borderRadius: "var(--ds-btn-radius)" }}
+              >
+                <Calendar size={15} />
+                <span>Schedule meeting</span>
+              </button>
               {/* Forms buttons temporarily restricted to the PRO Office dashboard only.
                   Uncomment below to re-enable on the main dashboard:
               <MyFormsNavLink />
@@ -478,7 +498,7 @@ export default function GeneralUnionDashboardPage() {
           {/* Main Dashboard Navigation Tabs */}
           <nav
             aria-label="Dashboard sections"
-            className="pt-2 flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-[var(--ds-border-hairline)] pb-4"
+            className="ws-tabs-strip pt-2 flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-[var(--ds-border-hairline)] pb-4"
           >
             {(
               [
@@ -536,7 +556,7 @@ export default function GeneralUnionDashboardPage() {
           {mainTab === "overview" ? (
             <div className="space-y-8">
               {/* 4-Card Live Union Snapshot */}
-              <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <section className="ws-kpi-grid grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <div className="p-4 sm:p-5 rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-secondary)]">
                   <div className="text-[13px] font-medium text-[var(--ds-text-muted)]">
                     Union Balance
@@ -783,31 +803,60 @@ export default function GeneralUnionDashboardPage() {
                         No upcoming programmes or events added yet.
                       </div>
                     ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {upcomingEvents.slice(0, 6).map((ev) => (
-                          <div
-                            key={ev.id}
-                            className="p-4 rounded-[12px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-secondary)]/40 space-y-1.5"
-                          >
-                            <div className="flex items-center justify-between gap-2 text-[11px]">
-                              <span className="font-medium text-[var(--ds-text-active)]">
-                                {readField(ev, "Project Category") || "Event"}
-                              </span>
-                              <span className="text-[var(--ds-text-muted)] tabular-nums">
-                                {readField(ev, "Start Date") || "Date TBD"}
-                              </span>
-                            </div>
-                            <div className="text-[14px] font-medium text-[var(--ds-text-primary)]">
-                              {readField(ev, "Project / Event Name") ||
-                                "Union Programme"}
-                            </div>
-                            {readField(ev, "Description") ? (
-                              <p className="m-0 text-[12px] text-[var(--ds-text-muted)] line-clamp-2">
-                                {readField(ev, "Description")}
-                              </p>
-                            ) : null}
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {(showAllEvents
+                            ? upcomingEvents
+                            : upcomingEvents.slice(0, 6)
+                          ).map((ev) => (
+                            <button
+                              key={ev.id}
+                              type="button"
+                              onClick={() => setSelectedEvent(ev)}
+                              className="group w-full text-left p-4 rounded-[12px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-secondary)]/40 hover:border-[var(--ds-text-active)]/40 hover:bg-[var(--ds-bg-secondary)]/80 transition-colors cursor-pointer space-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008751]"
+                            >
+                              <div className="flex items-center justify-between gap-2 text-[11px]">
+                                <span className="font-medium text-[var(--ds-text-active)]">
+                                  {readField(ev, "Project Category") || "Event"}
+                                </span>
+                                <span className="text-[var(--ds-text-muted)] tabular-nums">
+                                  {readField(ev, "Start Date") || "Date TBD"}
+                                </span>
+                              </div>
+                              <div className="text-[14px] font-medium text-[var(--ds-text-primary)] group-hover:text-[var(--ds-text-active)] transition-colors">
+                                {readField(ev, "Project / Event Name") ||
+                                  "Union Programme"}
+                              </div>
+                              {readField(ev, "Description") ? (
+                                <p className="m-0 text-[12px] text-[var(--ds-text-muted)] line-clamp-2">
+                                  {readField(ev, "Description")}
+                                </p>
+                              ) : null}
+                              <div className="pt-1 flex items-center gap-1 text-[11px] font-medium text-[var(--ds-text-muted)] group-hover:text-[var(--ds-text-active)] transition-colors">
+                                <span>View details</span>
+                                <ArrowUpRight size={12} />
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                        {upcomingEvents.length > 6 ? (
+                          <div className="pt-1">
+                            <button
+                              type="button"
+                              onClick={() => setShowAllEvents((prev) => !prev)}
+                              className={getButtonClasses({
+                                variant: "secondary",
+                                size: "sm",
+                                className: "h-[30px] px-3",
+                              })}
+                              style={{ borderRadius: "var(--ds-btn-radius)" }}
+                            >
+                              {showAllEvents
+                                ? "Show fewer"
+                                : `View all ${upcomingEvents.length} events`}
+                            </button>
                           </div>
-                        ))}
+                        ) : null}
                       </div>
                     )}
                   </section>
@@ -1127,6 +1176,75 @@ export default function GeneralUnionDashboardPage() {
           ) : null}
         </div>
       </main>
+
+      <Modal
+        open={Boolean(selectedEvent)}
+        onClose={() => setSelectedEvent(null)}
+        title={
+          selectedEvent
+            ? readField(selectedEvent, "Project / Event Name") ||
+              "Programme / Event Details"
+            : "Programme / Event Details"
+        }
+        maxWidth="560px"
+      >
+        {selectedEvent ? (
+          <div className="space-y-4">
+            <div className="space-y-2 text-[13px] max-h-[60vh] overflow-y-auto pr-1">
+              {(() => {
+                const props =
+                  unionData.schemasByTitle["Projects, Programmes and Events"]
+                    ?.properties ?? [];
+                const rendered = props
+                  .filter((p) => !p.name.toLowerCase().includes("flag"))
+                  .map((prop) => {
+                    const val =
+                      prop.type === "relation"
+                        ? (
+                            unionData.relationNamesByKey[
+                              `${selectedEvent.id}:${prop.name}`
+                            ] ?? []
+                          ).join(", ")
+                        : readField(selectedEvent, prop.name);
+                    if (!val) return null;
+                    return (
+                      <div
+                        key={prop.id}
+                        className="py-2 border-b border-[var(--ds-border-hairline)] last:border-b-0"
+                      >
+                        <div className="text-[11px] font-medium text-[var(--ds-text-muted)]">
+                          {prop.name}
+                        </div>
+                        <div className="mt-0.5 text-[14px] text-[var(--ds-text-primary)] whitespace-pre-wrap">
+                          {val}
+                        </div>
+                      </div>
+                    );
+                  })
+                  .filter(Boolean);
+
+                if (rendered.length > 0) return rendered;
+
+                return (
+                  <div className="py-4 text-[13px] text-[var(--ds-text-muted)]">
+                    No additional details recorded for this event yet.
+                  </div>
+                );
+              })()}
+            </div>
+            <div className="pt-3 border-t border-[var(--ds-border-hairline)] flex justify-end">
+              <button
+                type="button"
+                onClick={() => setSelectedEvent(null)}
+                className={getButtonClasses({ variant: "secondary", size: "sm" })}
+                style={{ borderRadius: "var(--ds-btn-radius)" }}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </Modal>
 
       <SettingsMembersModal
         open={teamOpen}

@@ -217,20 +217,23 @@ export function OfficialCorrespondenceHub() {
   return (
     <div
       data-design-system="notion-neue"
-      className="min-h-screen bg-[var(--ds-bg-canvas)] text-[var(--ds-text-primary)]"
+      data-ws-root
+      className="ws-shell min-h-screen bg-[var(--ds-bg-canvas)] text-[var(--ds-text-primary)]"
     >
-      <header className="h-[64px] border-b border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)]">
-        <div className="mx-auto max-w-[1252px] h-full px-5 xl:px-8 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+      <header className="ws-sticky-header ws-header-safe sticky top-0 z-30 h-[64px] border-b border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)]">
+        <div className="mx-auto max-w-[1252px] h-full px-4 sm:px-6 xl:px-8 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
               href="/workspace"
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--ds-text-muted)] hover:text-[var(--ds-text-primary)]"
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--ds-text-muted)] hover:text-[var(--ds-text-primary)] shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
-              Workspace
+              <span className="hidden sm:inline">Workspace</span>
             </Link>
-            <span className="text-[var(--ds-border-hairline)]">/</span>
-            <h1 className="text-[15px] font-semibold">Official Correspondence</h1>
+            <span className="hidden sm:inline text-[var(--ds-border-hairline)]">/</span>
+            <h1 className="m-0 text-[15px] font-semibold truncate">
+              Official Correspondence
+            </h1>
           </div>
 
           {canCreate && (
@@ -238,16 +241,23 @@ export function OfficialCorrespondenceHub() {
               type="button"
               onClick={() => void handleCreateLetter()}
               disabled={creating}
-              className={getButtonClasses({ variant: "primary", size: "sm" })}
+              className={getButtonClasses({
+                variant: "primary",
+                size: "sm",
+                className: "shrink-0 whitespace-nowrap",
+              })}
             >
-              <Plus className="w-4 h-4 mr-1.5" />
-              {creating ? "Opening Letterhead..." : "Create New Letter"}
+              <Plus className="w-4 h-4 sm:mr-1.5" />
+              <span className="hidden sm:inline">
+                {creating ? "Opening Letterhead..." : "Create New Letter"}
+              </span>
+              <span className="sm:hidden">{creating ? "Opening..." : "New"}</span>
             </button>
           )}
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1252px] px-5 xl:px-8 py-8 space-y-6">
+      <main className="ws-main-safe ws-main-container mx-auto max-w-[1252px] px-4 sm:px-6 xl:px-8 py-8 space-y-6">
         <div className="space-y-1">
           <h2
             className="text-[28px] font-medium tracking-tight"
@@ -263,7 +273,7 @@ export function OfficialCorrespondenceHub() {
         </div>
 
         {/* Summary Strip */}
-        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <section className="ws-kpi-grid grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <div className="p-4 rounded-[14px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-secondary)]">
             <div className="text-[12px] font-medium text-[var(--ds-text-muted)]">
               Awaiting Approval
@@ -300,7 +310,7 @@ export function OfficialCorrespondenceHub() {
 
         {/* Tabs & Search */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[var(--ds-border-hairline)] pb-4">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="ws-tabs-strip flex flex-wrap items-center gap-2">
             {(
               [
                 { id: "all", label: "All Letters", badge: 0 },
@@ -327,7 +337,7 @@ export function OfficialCorrespondenceHub() {
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="ws-filter-bar flex flex-wrap items-center gap-2">
             <div className="relative">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ds-text-muted)]" />
               <input
@@ -335,7 +345,7 @@ export function OfficialCorrespondenceHub() {
                 placeholder="Search ref #, subject, recipient..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-9 pl-9 pr-3 w-[230px] rounded-[8px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                className="h-9 pl-9 pr-3 w-full sm:w-[230px] rounded-[8px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
               />
             </div>
             <input
@@ -385,8 +395,13 @@ export function OfficialCorrespondenceHub() {
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-[14px] border border-[var(--ds-border-hairline)]">
-            <table className="w-full text-left border-collapse text-[13px]">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Official correspondence register"
+            className="ws-table-region rounded-[14px] border border-[var(--ds-border-hairline)]"
+          >
+            <table className="ws-table-stacked w-full text-left border-collapse text-[13px]">
               <thead className="bg-[var(--ds-bg-secondary)] text-[var(--ds-text-muted)] border-b border-[var(--ds-border-hairline)]">
                 <tr>
                   <th className="py-3 px-4 font-medium">Ref No.</th>
@@ -404,7 +419,10 @@ export function OfficialCorrespondenceHub() {
                     key={l.id}
                     className="hover:bg-[var(--ds-bg-secondary)]/40 transition-colors"
                   >
-                    <td className="py-3 px-4 font-mono font-semibold whitespace-nowrap">
+                    <td
+                      data-label="Ref No."
+                      className="py-3 px-4 font-mono font-semibold whitespace-nowrap"
+                    >
                       <Link
                         href={`/workspace/letters/${l.id}`}
                         className="hover:underline"
@@ -417,7 +435,11 @@ export function OfficialCorrespondenceHub() {
                         </span>
                       )}
                     </td>
-                    <td className="py-3 px-4 max-w-[280px] truncate font-medium">
+                    <td
+                      data-label="Subject"
+                      data-label-hidden="true"
+                      className="py-3 px-4 max-w-[280px] truncate font-medium"
+                    >
                       <Link
                         href={`/workspace/letters/${l.id}`}
                         className="hover:underline"
@@ -425,13 +447,22 @@ export function OfficialCorrespondenceHub() {
                         {l.subject || "(Untitled Official Letter)"}
                       </Link>
                     </td>
-                    <td className="py-3 px-4 max-w-[220px] truncate text-[var(--ds-text-muted)]">
+                    <td
+                      data-label="Recipient"
+                      className="py-3 px-4 max-w-[220px] truncate text-[var(--ds-text-muted)]"
+                    >
                       {stripHtml(l.recipientName) || "—"}
                     </td>
-                    <td className="py-3 px-4 whitespace-nowrap text-[var(--ds-text-muted)]">
+                    <td
+                      data-label="Date"
+                      className="py-3 px-4 whitespace-nowrap text-[var(--ds-text-muted)]"
+                    >
                       {formatOfficialLetterDate(l.letterDate)}
                     </td>
-                    <td className="py-3 px-4 whitespace-nowrap text-[12px]">
+                    <td
+                      data-label="Approvals"
+                      className="py-3 px-4 whitespace-nowrap text-[12px]"
+                    >
                       <div className="flex items-center gap-2">
                         <span
                           className={
@@ -453,7 +484,10 @@ export function OfficialCorrespondenceHub() {
                         </span>
                       </div>
                     </td>
-                    <td className="py-3 px-4 whitespace-nowrap">
+                    <td
+                      data-label="Status"
+                      className="py-3 px-4 whitespace-nowrap"
+                    >
                       {l.status === "approved" ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#d0f4d8] text-[#0f6220]">
                           <Lock className="w-3 h-3" /> Approved
@@ -472,7 +506,10 @@ export function OfficialCorrespondenceHub() {
                         </span>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-right whitespace-nowrap space-x-2">
+                    <td
+                      data-label="Actions"
+                      className="ws-td-actions py-3 px-4 text-right whitespace-nowrap space-x-2"
+                    >
                       <Link
                         href={`/workspace/letters/${l.id}`}
                         className="inline-flex items-center px-2.5 py-1 rounded-[6px] border border-[var(--ds-border-hairline)] text-[12px] font-medium hover:bg-[var(--ds-bg-secondary)]"

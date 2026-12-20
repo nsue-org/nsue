@@ -21,7 +21,12 @@ import {
   Wallet,
   XCircle,
 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Modal, getButtonClasses, useToast } from "@/components/ui";
+import { useAuthenticatedUserId } from "@/components/workspace/QueryProvider";
+import { CACHE_TIMES, nsueQueryKeys } from "@/lib/cache/query-keys";
+import { writePersistedEntry } from "@/lib/cache/query-persistence";
+import { usePersistedQuery } from "@/lib/cache/use-persisted-query";
 import { NotificationBadge } from "@/components/workspace/NotificationBadge";
 import {
   createPresidencyDecision,
@@ -116,6 +121,17 @@ function normalizeTaskStatus(raw: string): string {
   return raw;
 }
 
+const EMPTY_PRESIDENCY_BUNDLE: PresidencyDataBundle = {
+  schemasByTitle: {},
+  rowsByDbTitle: {},
+  priorityNotes: [],
+  relationNamesByKey: {},
+  financeSummary: [],
+  pledgesSummary: { count: 0, totalEgp: 0, pendingCount: 0 },
+  debtSummary: { count: 0, totalEgp: 0, paidEgp: 0, remainingEgp: 0 },
+  intakeSummary: { openCount: 0, urgentArrestCount: 0 },
+};
+
 export function PresidencyWorkspace({
   workspaceId,
   pageTitle,
@@ -130,18 +146,45 @@ export function PresidencyWorkspace({
   initialTab?: PresidencyTab;
 }) {
   const { showToast } = useToast();
+  const queryClient = useQueryClient();
+  const userId = useAuthenticatedUserId();
   const [tab, setTab] = useState<PresidencyTab>(initialTab);
-  const [loading, setLoading] = useState(true);
-  const [bundle, setBundle] = useState<PresidencyDataBundle>({
-    schemasByTitle: {},
-    rowsByDbTitle: {},
-    priorityNotes: [],
-    relationNamesByKey: {},
-    financeSummary: [],
-    pledgesSummary: { count: 0, totalEgp: 0, pendingCount: 0 },
-    debtSummary: { count: 0, totalEgp: 0, paidEgp: 0, remainingEgp: 0 },
-    intakeSummary: { openCount: 0, urgentArrestCount: 0 },
+
+  const presidencyQueryKey = useMemo(
+    () => nsueQueryKeys.presidencyData(workspaceId, officePageId),
+    [workspaceId, officePageId]
+  );
+  const presidencyPersistKey = `presidency-data:${workspaceId}:${officePageId}`;
+
+  const presidencyQuery = usePersistedQuery<PresidencyDataBundle>({
+    queryKey: presidencyQueryKey,
+    queryFn: () => loadPresidencyData(workspaceId, officePageId),
+    userId,
+    persistKey: presidencyPersistKey,
+    staleTime: CACHE_TIMES.DASHBOARD_STALE_MS,
+    enabled: Boolean(workspaceId),
   });
+
+  const bundle = presidencyQuery.data ?? EMPTY_PRESIDENCY_BUNDLE;
+  const loading = presidencyQuery.isLoading && !presidencyQuery.data;
+
+  const setBundle = useCallback(
+    (updater: (prev: PresidencyDataBundle) => PresidencyDataBundle) => {
+      queryClient.setQueryData<PresidencyDataBundle>(presidencyQueryKey, (old) => {
+        const next = updater(old ?? EMPTY_PRESIDENCY_BUNDLE);
+        if (userId) {
+          void writePersistedEntry(
+            userId,
+            presidencyPersistKey,
+            next,
+            CACHE_TIMES.IDB_MAX_AGE_MS
+          );
+        }
+        return next;
+      });
+    },
+    [queryClient, presidencyQueryKey, presidencyPersistKey, userId]
+  );
 
   // Modals & Filters
   const [assignTaskOpen, setAssignTaskOpen] = useState(false);
@@ -178,22 +221,14 @@ export function PresidencyWorkspace({
   const [mtgAgenda, setMtgAgenda] = useState("");
 
   const refresh = useCallback(async () => {
-    setLoading(true);
     try {
-      const data = await loadPresidencyData(workspaceId, officePageId);
-      setBundle(data);
+      await presidencyQuery.refetch();
     } catch (err) {
       showToast(
         err instanceof Error ? err.message : "Could not load presidency data"
       );
-    } finally {
-      setLoading(false);
     }
-  }, [workspaceId, officePageId, showToast]);
-
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  }, [presidencyQuery, showToast]);
 
   const getRelName = useCallback(
     (rowId: string, propName: string): string => {
@@ -611,29 +646,30 @@ export function PresidencyWorkspace({
   return (
     <div
       data-design-system="notion-neue"
-      className="min-h-screen flex flex-col bg-[var(--ds-bg-canvas)] text-[var(--ds-text-primary)] selection:bg-[#d0f4d8] selection:text-[#006837]"
+      data-ws-root
+      className="ws-shell min-h-screen flex flex-col bg-[var(--ds-bg-canvas)] text-[var(--ds-text-primary)] selection:bg-[#d0f4d8] selection:text-[#006837]"
       style={{ fontFamily: "var(--ds-font-body)" }}
     >
       {/* Clean App Header */}
-      <header className="sticky top-0 z-30 h-[64px] w-full bg-[var(--ds-bg-canvas)] border-b border-[var(--ds-border-hairline)]">
-        <div className="mx-auto max-w-[1252px] h-full px-4 sm:px-6 xl:px-8 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+      <header className="ws-sticky-header ws-header-safe sticky top-0 z-30 h-[64px] w-full bg-[var(--ds-bg-canvas)] border-b border-[var(--ds-border-hairline)]">
+        <div className="mx-auto max-w-[1252px] h-full px-4 sm:px-6 xl:px-8 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
               href="/workspace"
-              className="inline-flex items-center gap-1.5 h-[36px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] hover:bg-[var(--ds-bg-secondary)] text-[13px] font-medium text-[var(--ds-text-primary)] no-underline shrink-0 transition-colors"
+              className="inline-flex items-center gap-1.5 h-[36px] px-2.5 sm:px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] hover:bg-[var(--ds-bg-secondary)] text-[13px] font-medium text-[var(--ds-text-primary)] no-underline shrink-0 transition-colors"
             >
               <ArrowLeft size={15} />
               <span className="hidden sm:inline">Workspace</span>
             </Link>
             <span
-              className="text-[16px] sm:text-[18px] font-medium tracking-[-0.015em] text-[var(--ds-text-primary)] truncate"
+              className="text-[15px] sm:text-[18px] font-medium tracking-[-0.015em] text-[var(--ds-text-primary)] truncate"
               style={{ fontFamily: "var(--ds-font-display)" }}
             >
               {pageTitle}
             </span>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <div className="hidden sm:inline-flex">
               <PwaPushBanner workspaceId={workspaceId} />
             </div>
@@ -662,6 +698,7 @@ export function PresidencyWorkspace({
               className={getButtonClasses({
                 variant: "secondary",
                 size: "md",
+                className: "hidden sm:inline-flex",
               })}
               style={{ borderRadius: "var(--ds-btn-radius)" }}
             >
@@ -675,39 +712,68 @@ export function PresidencyWorkspace({
               className={getButtonClasses({
                 variant: "primary",
                 size: "md",
+                className: "px-3 sm:px-4 whitespace-nowrap",
               })}
               style={{ borderRadius: "var(--ds-btn-radius)" }}
             >
               <Plus size={16} />
-              <span>Assign task</span>
+              <span className="sm:hidden">Assign</span>
+              <span className="hidden sm:inline">Assign task</span>
             </button>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 w-full">
-        <div className="mx-auto max-w-[1252px] px-4 sm:px-6 xl:px-8 pt-8 pb-20 space-y-8">
+      <main className="ws-main-safe flex-1 w-full">
+        <div className="ws-main-container mx-auto max-w-[1252px] px-4 sm:px-6 xl:px-8 pt-8 pb-20 space-y-8">
           {/* Welcome Header */}
           <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 min-w-0">
               <h1
-                className="m-0 text-[30px] sm:text-[38px] font-medium leading-[1.12] tracking-[-0.025em]"
+                className="m-0 text-[26px] sm:text-[38px] font-medium leading-[1.14] tracking-[-0.025em]"
                 style={{ fontFamily: "var(--ds-font-display)" }}
               >
                 {isOfficeView
                   ? "Office of the Presidency"
                   : "Union Oversight & Approvals"}
               </h1>
-              <p className="m-0 text-[15px] text-[var(--ds-text-muted)]">
+              <p className="m-0 text-[14px] sm:text-[15px] text-[var(--ds-text-muted)]">
                 {isOfficeView
                   ? "Coordinate council meetings, weekly priorities, and Presidential directives with the Vice President."
                   : "Approve union decisions, check executive tasks, review office updates, and track union finances."}
               </p>
+              {/* Mobile quick actions bar */}
+              <div className="flex flex-wrap items-center gap-2 pt-2 sm:hidden">
+                <PwaPushBanner workspaceId={workspaceId} />
+                <button
+                  type="button"
+                  onClick={() => setNewDecisionOpen(true)}
+                  className={getButtonClasses({
+                    variant: "secondary",
+                    size: "sm",
+                  })}
+                  style={{ borderRadius: "var(--ds-btn-radius)" }}
+                >
+                  <Gavel size={14} />
+                  <span>New decision</span>
+                </button>
+                <Link
+                  href="/workspace/letters"
+                  className={getButtonClasses({
+                    variant: "secondary",
+                    size: "sm",
+                  })}
+                  style={{ borderRadius: "var(--ds-btn-radius)" }}
+                >
+                  <FileText size={14} />
+                  <span>Official Letters</span>
+                </Link>
+              </div>
             </div>
           </section>
 
           {/* 4-Card Bento Summary Strip */}
-          <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <section className="ws-kpi-grid grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {[
               {
                 id: "approvals" as const,
@@ -813,7 +879,7 @@ export function PresidencyWorkspace({
           {/* Section Navigation Pills */}
           <nav
             aria-label="Presidency sections"
-            className="pt-2 flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-[var(--ds-border-hairline)] pb-4"
+            className="ws-tabs-strip pt-2 flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-[var(--ds-border-hairline)] pb-4"
           >
             {(
               [
@@ -1056,7 +1122,7 @@ export function PresidencyWorkspace({
                       value={decisionSearch}
                       onChange={(e) => setDecisionSearch(e.target.value)}
                       placeholder="Find a decision..."
-                      className="h-[36px] w-[190px] pl-8 pr-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                      className="h-[36px] w-full sm:w-[190px] pl-8 pr-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
                     />
                   </div>
                   <button
@@ -1223,7 +1289,7 @@ export function PresidencyWorkspace({
                       value={taskSearch}
                       onChange={(e) => setTaskSearch(e.target.value)}
                       placeholder="Find task or executive..."
-                      className="h-[36px] w-[190px] pl-8 pr-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+                      className="h-[36px] w-full sm:w-[190px] pl-8 pr-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
                     />
                   </div>
                   <select
@@ -1817,8 +1883,13 @@ export function PresidencyWorkspace({
                   </div>
                 </div>
               ) : (
-                <div className="rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] overflow-hidden">
-                  <table className="w-full table-fixed border-collapse text-left text-[13px]">
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Union financial summary by category"
+                  className="ws-table-region rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] overflow-hidden"
+                >
+                  <table className="ws-table-stacked w-full sm:table-fixed border-collapse text-left text-[13px]">
                     <thead>
                       <tr className="border-b border-[var(--ds-border-hairline)] bg-[var(--ds-bg-secondary)]/50 text-[12px] text-[var(--ds-text-muted)]">
                         <th className="py-3 px-4 font-medium w-[40%]">
@@ -1838,16 +1909,29 @@ export function PresidencyWorkspace({
                     <tbody className="divide-y divide-[var(--ds-border-hairline)] tabular-nums">
                       {bundle.financeSummary.map((row) => (
                         <tr key={row.category}>
-                          <td className="py-3 px-4 font-medium truncate">
+                          <td
+                            data-label="Category"
+                            data-label-hidden="true"
+                            className="py-3 px-4 font-medium truncate"
+                          >
                             {row.category}
                           </td>
-                          <td className="py-3 px-4 text-right text-[#0f6220]">
+                          <td
+                            data-label="Income"
+                            className="py-3 px-4 text-right text-[#0f6220]"
+                          >
                             {row.totalIncome.toLocaleString()}
                           </td>
-                          <td className="py-3 px-4 text-right text-[#b01601]">
+                          <td
+                            data-label="Spent"
+                            className="py-3 px-4 text-right text-[#b01601]"
+                          >
                             {row.totalSpent.toLocaleString()}
                           </td>
-                          <td className="py-3 px-4 text-right text-[var(--ds-text-muted)]">
+                          <td
+                            data-label="Items"
+                            className="py-3 px-4 text-right text-[var(--ds-text-muted)]"
+                          >
                             {row.transactionCount}
                           </td>
                         </tr>

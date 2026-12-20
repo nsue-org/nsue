@@ -9,7 +9,17 @@ import React, {
   useState,
 } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/components/ui";
+import { useAuthenticatedUserId } from "@/components/workspace/QueryProvider";
+import { CACHE_TIMES, nsueQueryKeys } from "@/lib/cache/query-keys";
+import {
+  clearPersistedCacheForUser,
+  readPersistedEntry,
+  writePersistedEntry,
+} from "@/lib/cache/query-persistence";
+import { usePersistedQuery } from "@/lib/cache/use-persisted-query";
+import { useWorkspaceRealtimeInvalidation } from "@/lib/cache/use-workspace-realtime";
 import type { WorkspaceDesignSystem } from "@/lib/theme/theme-registry";
 import { getWorkspaceRepository } from "@/lib/workspace/repository";
 import {
@@ -66,6 +76,8 @@ const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { showToast } = useToast();
+  const queryClient = useQueryClient();
+  const userId = useAuthenticatedUserId();
   const repo = useMemo(() => getWorkspaceRepository(), []);
 
   const [workspaces, setWorkspaces] = useState<WorkspaceSummary[]>([]);
@@ -78,9 +90,6 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [themePreference, setThemePreference] = useState<ThemePreference>("light");
   const [systemDark, setSystemDark] = useState(false);
-  const [currentExecutive, setCurrentExecutive] =
-    useState<CurrentExecutiveProfile | null>(null);
-  const [officeDirectory, setOfficeDirectory] = useState<OfficeDirectoryEntry[]>([]);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -99,51 +108,127 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     setThemePreference((prev) => (prev === "dark" ? "light" : "dark"));
   }, []);
 
+  const applySnapshot = useCallback(
+    (snap: { workspaces: WorkspaceSummary[]; pages: PageRecord[]; backendMode: "supabase" | "dev-server-store" }, wsId?: string) => {
+      setWorkspaces(snap.workspaces);
+      setPages(snap.pages);
+      setBackendMode(snap.backendMode);
+      setActiveWorkspaceId((curr) => {
+        if (wsId && snap.workspaces.some((w) => w.id === wsId)) return wsId;
+        if (curr && snap.workspaces.some((w) => w.id === curr)) return curr;
+        return snap.workspaces[0]?.id ?? "";
+      });
+      setError(null);
+      setLoading(false);
+    },
+    []
+  );
+
   const refresh = useCallback(
     async (wsId?: string) => {
       try {
         const snap = await repo.getSnapshot();
-        setWorkspaces(snap.workspaces);
-        setPages(snap.pages);
-        setBackendMode(snap.backendMode);
-        setActiveWorkspaceId((curr) => {
-          if (wsId && snap.workspaces.some((w) => w.id === wsId)) return wsId;
-          if (curr && snap.workspaces.some((w) => w.id === curr)) return curr;
-          return snap.workspaces[0]?.id ?? "";
-        });
-        setError(null);
+        applySnapshot(snap, wsId);
+        queryClient.setQueryData(nsueQueryKeys.workspaceSnapshot(), snap);
+        if (userId) {
+          void writePersistedEntry(
+            userId,
+            "workspace-snapshot",
+            snap,
+            CACHE_TIMES.IDB_MAX_AGE_MS
+          );
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to load workspace");
       } finally {
         setLoading(false);
       }
     },
-    [repo]
+    [repo, applySnapshot, queryClient, userId]
   );
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    let cancelled = false;
+    // 1. Hydrate immediately from user-scoped IndexedDB for instant reload UX
+    if (userId) {
+      void readPersistedEntry<{
+        workspaces: WorkspaceSummary[];
+        pages: PageRecord[];
+        backendMode: "supabase" | "dev-server-store";
+      }>(userId, "workspace-snapshot").then((entry) => {
+        if (cancelled || !entry) return;
+        applySnapshot(entry.data);
+        queryClient.setQueryData(nsueQueryKeys.workspaceSnapshot(), entry.data, {
+          updatedAt: entry.savedAt,
+        });
+        // Skip network fetch if cached snapshot is still fresh
+        if (Date.now() - entry.savedAt < CACHE_TIMES.WORKSPACE_STALE_MS) {
+          return;
+        }
+        void refresh();
+      });
+    }
+    // 2. Always fetch on cold start if no fresh cache is in memory
+    const cached = queryClient.getQueryState(nsueQueryKeys.workspaceSnapshot());
+    if (
+      !cached?.data ||
+      Date.now() - (cached.dataUpdatedAt ?? 0) >= CACHE_TIMES.WORKSPACE_STALE_MS
+    ) {
+      void refresh();
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, applySnapshot, queryClient, refresh]);
 
   const activeWorkspace = useMemo(
     () => workspaces.find((w) => w.id === activeWorkspaceId) ?? workspaces[0] ?? null,
     [workspaces, activeWorkspaceId]
   );
 
-  useEffect(() => {
-    if (!activeWorkspace?.id) return;
-    void loadCurrentExecutive(activeWorkspace.id).then(setCurrentExecutive);
-    void loadOfficeDirectory(activeWorkspace.id).then(setOfficeDirectory);
-  }, [activeWorkspace?.id]);
+  useWorkspaceRealtimeInvalidation(
+    activeWorkspace?.id,
+    useCallback(() => {
+      void refresh(activeWorkspace?.id);
+    }, [refresh, activeWorkspace?.id])
+  );
+
+  const { data: currentExecutive = null } = usePersistedQuery<CurrentExecutiveProfile | null>({
+    queryKey: nsueQueryKeys.currentExecutive(activeWorkspace?.id ?? ""),
+    queryFn: () => loadCurrentExecutive(activeWorkspace!.id),
+    enabled: Boolean(activeWorkspace?.id),
+    userId,
+    persistKey: `current-executive:${activeWorkspace?.id ?? ""}`,
+    staleTime: CACHE_TIMES.PROFILE_STALE_MS,
+  });
+
+  const { data: officeDirectory = [] } = usePersistedQuery<OfficeDirectoryEntry[]>({
+    queryKey: nsueQueryKeys.officeDirectory(activeWorkspace?.id ?? ""),
+    queryFn: () => loadOfficeDirectory(activeWorkspace!.id),
+    enabled: Boolean(activeWorkspace?.id),
+    userId,
+    persistKey: `office-directory:${activeWorkspace?.id ?? ""}`,
+    staleTime: CACHE_TIMES.WORKSPACE_STALE_MS,
+  });
 
   const signOut = useCallback(async () => {
+    // Immediately clear all in-memory and persisted browser caches on sign-out
+    queryClient.clear();
+    await clearPersistedCacheForUser(userId);
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.removeItem("nsue_last_auth_uid");
+      } catch {
+        // Ignore storage errors
+      }
+    }
     if (isSupabaseConfigured()) {
       const supabase = createSupabaseBrowserClient();
       await supabase.auth.signOut();
     }
     router.push("/workspace/login");
     router.refresh();
-  }, [router]);
+  }, [queryClient, userId, router]);
 
   const wsPages = useMemo(
     () => pages.filter((p) => p.workspaceId === activeWorkspace?.id),

@@ -470,7 +470,7 @@ export function ExecutiveReportsTab({
       {/* Full Report Modal */}
       {selectedReport ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+          className="ws-modal-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/45 p-0 sm:p-4"
           onClick={() => setSelectedReport(null)}
         >
           <div
@@ -478,7 +478,7 @@ export function ExecutiveReportsTab({
             aria-modal="true"
             aria-labelledby="report-modal-title"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-[20px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] shadow-xl"
+            className="ws-modal-sheet w-full max-w-2xl max-h-[92dvh] sm:max-h-[85vh] overflow-y-auto overscroll-contain rounded-t-[18px] sm:rounded-[20px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] shadow-xl"
           >
             <div className="sticky top-0 z-10 flex items-start justify-between gap-4 px-6 py-4 border-b border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)]">
               <div className="min-w-0 space-y-1">

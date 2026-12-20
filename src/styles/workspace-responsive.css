@@ -1,0 +1,241 @@
+/* ============================================================================
+   Executive Workspace — Responsive Mobile & Tablet Architecture
+   STRICT DESKTOP PRESERVATION:
+   All rules below apply exclusively to smaller viewports (< 768px / < 640px)
+   or coarse-pointer touch devices. Desktop (>= 768px, pointer: fine) renders
+   identically to the existing design.
+   ============================================================================ */
+
+/* Safe-area & dynamic viewport helpers (apply cleanly everywhere; zero visual change on desktop where insets are 0) */
+.ws-shell {
+  min-block-size: 100dvh;
+}
+
+.ws-header-safe {
+  padding-inline-start: env(safe-area-inset-left, 0px);
+  padding-inline-end: env(safe-area-inset-right, 0px);
+  padding-block-start: env(safe-area-inset-top, 0px);
+}
+
+.ws-main-safe {
+  padding-inline-start: env(safe-area-inset-left, 0px);
+  padding-inline-end: env(safe-area-inset-right, 0px);
+}
+
+.ws-safe-bottom {
+  padding-block-end: max(0.75rem, env(safe-area-inset-bottom, 0px));
+}
+
+/* Balanced headings & clean body text wrapping inside workspace */
+[data-ws-root] :where(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+[data-ws-root] :where(p, li) {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+/* Prevent focusable elements from scrolling behind the 64px sticky workspace header */
+html:has([data-ws-root]) {
+  scroll-padding-top: calc(76px + env(safe-area-inset-top, 0px));
+}
+
+/* Responsive table wrapper (container-query driven) */
+.ws-table-region {
+  container-type: inline-size;
+  overflow-x: auto;
+  max-inline-size: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Stacked card layout when table container is narrower than 640px */
+@container (inline-size < 640px) {
+  .ws-table-stacked,
+  .ws-table-stacked thead,
+  .ws-table-stacked tbody,
+  .ws-table-stacked tr,
+  .ws-table-stacked th,
+  .ws-table-stacked td {
+    display: block;
+    inline-size: 100%;
+  }
+
+  .ws-table-stacked thead {
+    display: none;
+  }
+
+  .ws-table-stacked tbody tr {
+    padding: 0.875rem 1rem;
+    border-block-end: 1px solid var(--ds-border-hairline);
+  }
+
+  .ws-table-stacked tbody tr:last-child {
+    border-block-end: 0;
+  }
+
+  .ws-table-stacked tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.3rem 0 !important;
+    max-inline-size: none !important;
+    white-space: normal !important;
+    text-align: end !important;
+    border: 0 !important;
+  }
+
+  .ws-table-stacked tbody td::before {
+    content: attr(data-label);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ds-text-muted);
+    text-align: start;
+    flex-shrink: 0;
+  }
+
+  .ws-table-stacked tbody td[data-label-hidden="true"]::before {
+    display: none;
+  }
+
+  .ws-table-stacked tbody td[data-label-hidden="true"] {
+    justify-content: flex-start;
+    text-align: start !important;
+    padding-block-end: 0.45rem !important;
+  }
+
+  .ws-table-stacked tbody td.ws-td-actions {
+    justify-content: flex-end;
+    padding-block-start: 0.5rem !important;
+    margin-block-start: 0.25rem;
+    border-block-start: 1px dashed var(--ds-border-hairline) !important;
+  }
+
+  .ws-table-stacked tbody td.ws-td-actions::before {
+    margin-inline-end: auto;
+  }
+}
+
+/* Mobile-only horizontal scrollable pill/tab strip (desktop keeps exact flex-wrap) */
+@media (max-width: 767px) {
+  .ws-tabs-strip {
+    display: flex;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    padding-block-start: 0.5rem;
+    padding-block-end: 0.625rem !important;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    gap: 0.5rem !important;
+  }
+
+  .ws-tabs-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ws-tabs-strip > button,
+  .ws-tabs-strip > a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+
+  /* Compact header height & safe spacing on phones */
+  [data-ws-root] header.ws-sticky-header {
+    height: auto;
+    min-block-size: 56px;
+    padding-block: 0.5rem;
+  }
+
+  /* Comfortable bottom clearance on mobile */
+  [data-ws-root] .ws-main-container {
+    padding-block-start: 1.25rem !important;
+    padding-block-end: max(4rem, env(safe-area-inset-bottom, 0px) + 2.5rem) !important;
+    gap: 1.25rem;
+  }
+
+  /* Make modals behave like native bottom sheets with safe area padding */
+  .ws-modal-overlay {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+
+  .ws-modal-sheet {
+    max-block-size: 92dvh !important;
+    border-end-start-radius: 0 !important;
+    border-end-end-radius: 0 !important;
+    border-start-start-radius: 18px !important;
+    border-start-end-radius: 18px !important;
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Ensure form controls don't overflow flex rows on phones */
+  [data-ws-root] .ws-filter-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  [data-ws-root] .ws-filter-bar > * {
+    inline-size: 100% !important;
+    min-inline-size: 0 !important;
+  }
+
+  [data-ws-root] .ws-filter-bar input,
+  [data-ws-root] .ws-filter-bar select {
+    inline-size: 100% !important;
+  }
+}
+
+/* Prevent very tight 2-column KPI cards on ultra-small phones (< 375px) */
+@media (max-width: 374px) {
+  [data-ws-root] .ws-kpi-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* Tablet refinements (640px – 767px filter rows can be 2 columns) */
+@media (min-width: 520px) and (max-width: 767px) {
+  [data-ws-root] .ws-filter-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-ws-root] .ws-filter-bar > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Touch devices: 44px minimum target height & 16px input font (prevents iOS zoom on focus) */
+@media (pointer: coarse) and (max-width: 1023px) {
+  [data-ws-root] :where(
+    button:not(.ws-compact-chip),
+    select,
+    textarea,
+    input:not([type="checkbox"], [type="radio"]),
+    nav a
+  ) {
+    min-block-size: 44px;
+  }
+
+  [data-ws-root] :where(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+    font-size: 16px !important;
+  }
+}
+
+/* Ultra-small phone login & card padding tweaks */
+@media (max-width: 480px) {
+  [data-ws-root] .ws-card-pad {
+    padding: 1rem !important;
+  }
+}
+
+/* Keep smooth touch scrolling inside nested horizontal tables/strips without chaining */
+.ws-scroll-x {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}

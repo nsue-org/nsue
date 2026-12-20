@@ -401,11 +401,12 @@ export function LetterEditorView({ letterId }: { letterId: string }) {
   return (
     <div
       data-design-system="notion-neue"
-      className="min-h-screen bg-[var(--ds-bg-canvas)] text-[var(--ds-text-primary)]"
+      data-ws-root
+      className="ws-shell min-h-screen bg-[var(--ds-bg-canvas)] text-[var(--ds-text-primary)]"
     >
       {/* Top Action Header (hidden when printing) */}
-      <header className="print:hidden sticky top-0 z-30 border-b border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)]/95 backdrop-blur">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 h-[64px] flex items-center justify-between gap-3">
+      <header className="ws-sticky-header ws-header-safe print:hidden sticky top-0 z-30 border-b border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)]/95 backdrop-blur">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 min-h-[64px] py-2 sm:py-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <Link
               href="/workspace/letters"

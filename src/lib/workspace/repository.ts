@@ -164,11 +164,33 @@ class SupabaseWorkspaceRepository implements WorkspaceRepository {
 
   async getSnapshot(workspaceId?: string): Promise<WorkspaceSnapshot> {
     const supabase = createSupabaseBrowserClient();
-    const { data: wsRows, error: wsErr } = await supabase
-      .from("workspaces")
-      .select("id,name,icon,slug,plan_tier,created_by,created_at")
-      .is("deleted_at", null);
+
+    const PAGE_COLUMNS =
+      "id,workspace_id,parent_id,teamspace_id,database_id,section,title,icon,cover,appearance,is_locked,is_archived,position,created_by,created_at,updated_at,deleted_at";
+
+    let pagesQuery = supabase.from("pages").select(PAGE_COLUMNS);
+    if (workspaceId) pagesQuery = pagesQuery.eq("workspace_id", workspaceId);
+
+    const [
+      { data: wsRows, error: wsErr },
+      { data: pageRows, error: pErr },
+      { data: favRows },
+      { data: dbRecRows },
+    ] = await Promise.all([
+      supabase
+        .from("workspaces")
+        .select("id,name,icon,slug,plan_tier,created_by,created_at")
+        .is("deleted_at", null),
+      pagesQuery,
+      supabase.from("page_favorites").select("page_id"),
+      supabase
+        .from("database_records")
+        .select("page_id")
+        .is("deleted_at", null),
+    ]);
+
     if (wsErr) throw toError(wsErr, "Failed to load workspaces");
+    if (pErr) throw toError(pErr, "Failed to load pages");
 
     const workspaces: WorkspaceSummary[] = (wsRows ?? []).map((w) => ({
       id: w.id,
@@ -180,27 +202,14 @@ class SupabaseWorkspaceRepository implements WorkspaceRepository {
       createdAt: w.created_at,
     }));
 
-    let pagesQuery = supabase.from("pages").select("*");
-    if (workspaceId) pagesQuery = pagesQuery.eq("workspace_id", workspaceId);
-    const { data: pageRows, error: pErr } = await pagesQuery;
-    if (pErr) throw toError(pErr, "Failed to load pages");
-
-    const { data: favRows } = await supabase
-      .from("page_favorites")
-      .select("page_id");
     const favIds = new Set((favRows ?? []).map((f) => String(f.page_id)));
-
-    const { data: dbRecRows } = await supabase
-      .from("database_records")
-      .select("page_id")
-      .is("deleted_at", null);
     const dbRecordPageIds = new Set(
       (dbRecRows ?? []).map((r) => String(r.page_id))
     );
 
     return {
       workspaces,
-      pages: (pageRows ?? []).map((r) => this.mapRow(r, favIds, dbRecordPageIds)),
+      pages: (pageRows ?? []).map((r) => this.mapRow(r as unknown as Record<string, unknown>, favIds, dbRecordPageIds)),
       backendMode: "supabase",
     };
   }

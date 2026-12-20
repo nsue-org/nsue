@@ -2,6 +2,7 @@ import React from "react";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { WorkspaceProvider } from "@/components/workspace/WorkspaceProvider";
+import { WorkspaceQueryProvider } from "@/components/workspace/QueryProvider";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,7 @@ export default async function WorkspaceLayout({
 }) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  let userId: string | null = null;
 
   if (url && key) {
     const supabase = await createSupabaseServerClient();
@@ -22,10 +24,26 @@ export default async function WorkspaceLayout({
     if (!user) {
       redirect("/workspace/login");
     }
+    userId = user.id;
 
-    // Automatically link invited/listed NSUE executives to their office & NSUE HQ on login
-    await supabase.rpc("claim_executive_assignment");
+    // Only run the claim RPC if this user does not yet have an active assignment row.
+    // Avoids invoking a write/SECURITY DEFINER RPC on every protected route navigation.
+    const { data: existingAssignment } = await supabase
+      .from("executive_assignments")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("is_active", true)
+      .limit(1)
+      .maybeSingle();
+
+    if (!existingAssignment) {
+      await supabase.rpc("claim_executive_assignment");
+    }
   }
 
-  return <WorkspaceProvider>{children}</WorkspaceProvider>;
+  return (
+    <WorkspaceQueryProvider initialUserId={userId}>
+      <WorkspaceProvider>{children}</WorkspaceProvider>
+    </WorkspaceQueryProvider>
+  );
 }

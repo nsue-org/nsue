@@ -272,7 +272,14 @@ export function FormResponsesView({ formId }: FormResponsesViewProps) {
           )}
 
           <Paper variant="outlined" sx={{ borderRadius: FORMS_RADIUS.card, mb: 2.5 }}>
-            <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ px: 2 }}>
+            <Tabs
+              value={tab}
+              onChange={(_, v) => setTab(v)}
+              variant="scrollable"
+              scrollButtons="auto"
+              allowScrollButtonsMobile
+              sx={{ px: { xs: 1, sm: 2 } }}
+            >
               <Tab value="summary" label="Summary & Statistics" />
               <Tab
                 value="individual"
@@ -388,7 +395,12 @@ export function FormResponsesView({ formId }: FormResponsesViewProps) {
                   }}
                 />
               </Box>
-              <TableContainer>
+              <TableContainer
+                tabIndex={0}
+                role="region"
+                aria-label="Form responses table"
+                sx={{ overflowX: "auto", WebkitOverflowScrolling: "touch" }}
+              >
                 <Table>
                   <TableHead>
                     <TableRow sx={{ bgcolor: "#f8f9fa" }}>

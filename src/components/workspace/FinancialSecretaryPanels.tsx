@@ -217,8 +217,13 @@ export function FinanceLedgerPanel({
 
       {/* Collapsible Category Breakdown */}
       {showBreakdown && financeSummary.length > 0 ? (
-        <div className="rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] overflow-hidden">
-          <table className="w-full table-fixed border-collapse text-left text-[13px]">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Financial breakdown by category"
+          className="ws-table-region rounded-[16px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-surface)] overflow-hidden"
+        >
+          <table className="ws-table-stacked w-full sm:table-fixed border-collapse text-left text-[13px]">
             <thead>
               <tr className="border-b border-[var(--ds-border-hairline)] bg-[var(--ds-bg-secondary)]/50 text-[12px] text-[var(--ds-text-muted)]">
                 <th className="py-2.5 px-4 font-medium w-[40%]">Category</th>
@@ -236,16 +241,29 @@ export function FinanceLedgerPanel({
             <tbody className="divide-y divide-[var(--ds-border-hairline)] tabular-nums">
               {financeSummary.map((row) => (
                 <tr key={row.category}>
-                  <td className="py-2.5 px-4 font-medium truncate">
+                  <td
+                    data-label="Category"
+                    data-label-hidden="true"
+                    className="py-2.5 px-4 font-medium truncate"
+                  >
                     {row.category}
                   </td>
-                  <td className="py-2.5 px-4 text-right text-[#0f6220]">
+                  <td
+                    data-label="Income"
+                    className="py-2.5 px-4 text-right text-[#0f6220]"
+                  >
                     {row.totalIncome.toLocaleString()}
                   </td>
-                  <td className="py-2.5 px-4 text-right text-[#b01601]">
+                  <td
+                    data-label="Spent"
+                    className="py-2.5 px-4 text-right text-[#b01601]"
+                  >
                     {row.totalSpent.toLocaleString()}
                   </td>
-                  <td className="py-2.5 px-4 text-right text-[var(--ds-text-muted)]">
+                  <td
+                    data-label="Items"
+                    className="py-2.5 px-4 text-right text-[var(--ds-text-muted)]"
+                  >
                     {row.transactionCount}
                   </td>
                 </tr>
@@ -256,13 +274,13 @@ export function FinanceLedgerPanel({
       ) : null}
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="ws-filter-bar flex flex-wrap items-center gap-2">
         <input
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search description, source, or notes..."
-          className="h-[36px] w-[240px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
+          className="h-[36px] w-full sm:w-[240px] px-3.5 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px]"
         />
         <select
           aria-label="Filter by income or expenditure"

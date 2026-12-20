@@ -144,7 +144,7 @@ export async function loadCurrentExecutive(
 
   const { data } = await supabase
     .from("executive_assignments")
-    .select("*")
+    .select("id,email,full_name,office_name,position_title,role,office_page_id")
     .eq("workspace_id", workspaceId)
     .eq("user_id", user.id)
     .eq("is_active", true)
