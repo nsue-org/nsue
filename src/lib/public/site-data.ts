@@ -75,6 +75,7 @@ export interface PublicPost {
   seo_description?: string | null;
   seo_image_url?: string | null;
   published_at: string;
+  updated_at?: string;
 }
 
 export const DEFAULT_HOMEPAGE_CONFIG: HomepageConfig = {
@@ -217,5 +218,7 @@ export interface PublicPostRecord {
   scheduled_for?: string | null;
   seo_title?: string | null;
   seo_description?: string | null;
+  seo_image_url?: string | null;
   published_at: string;
+  updated_at?: string;
 }

@@ -6,7 +6,9 @@ import { HomepageSections } from "@/components/public/HomepageSections";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "NSUE — Nigerian Students' Union in Egypt | Official Portal & Welfare Hub",
+  title: {
+    absolute: "NSUE — Nigerian Students' Union in Egypt",
+  },
   description:
     "A helping hand for every Nigerian student in Egypt. Access NSUE welfare support, academic guidance, campus chapters, student events, and union updates.",
   alternates: {

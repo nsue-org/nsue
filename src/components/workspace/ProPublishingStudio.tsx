@@ -5,6 +5,7 @@ import {
   Archive,
   Copy,
   Edit3,
+  ExternalLink,
   Eye,
   Megaphone,
   Plus,
@@ -19,6 +20,7 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/client";
 import {
+  getPostSlug,
   slugifyTitle,
   type PublicBannerSettings,
   type PublicPostRecord,
@@ -71,6 +73,8 @@ export function ProPublishingStudio({
   const [ctaLabel, setCtaLabel] = useState("");
   const [ctaUrl, setCtaUrl] = useState("");
   const [scheduledFor, setScheduledFor] = useState("");
+  const [seoTitle, setSeoTitle] = useState("");
+  const [seoDescription, setSeoDescription] = useState("");
   const [isFeatured, setIsFeatured] = useState(false);
   const [uploadingImg, setUploadingImg] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -138,6 +142,8 @@ export function ProPublishingStudio({
     setCtaLabel("");
     setCtaUrl("");
     setScheduledFor("");
+    setSeoTitle("");
+    setSeoDescription("");
     setIsFeatured(false);
   };
 
@@ -215,6 +221,8 @@ export function ProPublishingStudio({
         is_published: publishNow,
         is_archived: false,
         scheduled_for: scheduledFor ? new Date(scheduledFor).toISOString() : null,
+        seo_title: seoTitle.trim() || null,
+        seo_description: seoDescription.trim() || null,
         published_at: new Date().toISOString(),
       };
 
@@ -236,7 +244,13 @@ export function ProPublishingStudio({
       resetForm();
       await loadData();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Failed to save post");
+      const msg =
+        err instanceof Error
+          ? err.message
+          : typeof err === "object" && err !== null && "message" in err
+            ? String((err as { message: unknown }).message)
+            : "Failed to save post";
+      showToast(msg);
     } finally {
       setSaving(false);
     }
@@ -257,6 +271,8 @@ export function ProPublishingStudio({
     setCtaUrl(p.cta_url || "");
     setIsFeatured(Boolean(p.is_featured));
     setScheduledFor(p.scheduled_for ? p.scheduled_for.slice(0, 16) : "");
+    setSeoTitle(p.seo_title || "");
+    setSeoDescription(p.seo_description || "");
   };
 
   const toggleArchive = async (p: PublicPostRecord) => {
@@ -539,15 +555,38 @@ export function ProPublishingStudio({
                 <span>Featured post</span>
               </label>
               <div className="flex items-center gap-2">
-                <span className="text-[var(--ds-text-muted)]">Schedule:</span>
+                <span className="text-[var(--ds-text-muted)]">Publish at (optional):</span>
                 <input
                   type="datetime-local"
                   value={scheduledFor}
                   onChange={(e) => setScheduledFor(e.target.value)}
+                  title="Leave blank to publish immediately. Only set this if you want to delay when the post becomes visible on the website."
                   className="h-[30px] px-2 rounded-[6px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[12px]"
                 />
               </div>
             </div>
+
+            <details className="rounded-[12px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-secondary)]/30 px-3 py-2 text-[12px]">
+              <summary className="cursor-pointer font-medium text-[var(--ds-text-muted)] select-none">
+                SEO &amp; Google preview (optional)
+              </summary>
+              <div className="mt-2.5 space-y-2">
+                <input
+                  type="text"
+                  value={seoTitle}
+                  onChange={(e) => setSeoTitle(e.target.value)}
+                  placeholder="Custom Google title (defaults to post title)"
+                  className="w-full h-[34px] px-3 rounded-full border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[12px]"
+                />
+                <textarea
+                  rows={2}
+                  value={seoDescription}
+                  onChange={(e) => setSeoDescription(e.target.value)}
+                  placeholder="Custom Google search description (max ~160 chars, defaults to tagline/body)"
+                  className="w-full p-2.5 rounded-[10px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[12px] resize-none"
+                />
+              </div>
+            </details>
 
             <div className="flex flex-wrap gap-2">
               <button
@@ -612,6 +651,25 @@ export function ProPublishingStudio({
                       </div>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
+                      {p.is_published && !p.is_archived ? (
+                        <a
+                          href={`${
+                            p.kind === "event"
+                              ? "/events"
+                              : p.kind === "blog"
+                                ? "/blog"
+                                : p.kind === "help"
+                                  ? "/help"
+                                  : "/news"
+                          }/${getPostSlug(p)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Open live page"
+                          className="w-7 h-7 rounded-full inline-flex items-center justify-center border-0 bg-transparent text-[var(--ds-text-muted)] hover:bg-[var(--ds-bg-secondary)]"
+                        >
+                          <ExternalLink size={13} />
+                        </a>
+                      ) : null}
                       <button
                         type="button"
                         onClick={() => startEdit(p)}

@@ -30,7 +30,18 @@ export const metadata: Metadata = {
     template: "%s | NSUE",
   },
   description:
-    "Official website, student portal, welfare support, academic guides, events, and news for the Nigerian Students' Union in Egypt (NSUE).",
+    "Official website of NSUE (Nigerian Students' Union in Egypt). Student welfare support, academic guides, upcoming events, news, and campus chapters across Egypt.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon-48x48.png", type: "image/png", sizes: "48x48" },
+      { url: "/icon-96x96.png", type: "image/png", sizes: "96x96" },
+      { url: "/assets/website/nsue-logo-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/assets/website/nsue-logo.png", type: "image/png", sizes: "512x512" },
+    ],
+    shortcut: [{ url: "/favicon.ico" }],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   keywords: [
     "NSUE",
     "Nigerian Students' Union in Egypt",
@@ -97,7 +108,13 @@ const STRUCTURED_DATA_JSON_LD = [
     name: "Nigerian Students' Union in Egypt (NSUE)",
     alternateName: ["NSUE", "NSUE Egypt"],
     url: SITE_URL,
-    logo: absoluteUrl("/assets/website/nsue-logo.png"),
+    logo: {
+      "@type": "ImageObject",
+      url: absoluteUrl("/assets/website/nsue-logo.png"),
+      width: 512,
+      height: 512,
+    },
+    image: absoluteUrl("/assets/website/nsue-logo.png"),
     email: "nsue.secretariat@gmail.com",
     description:
       "The official representative union for Nigerian students across universities and chapters in Egypt.",

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import React from "react";
 import { PublicArticleView } from "@/components/public/PublicArticleView";
 import { getPublicPostBySlug } from "@/lib/public/server-data";
+import { buildArticleJsonLd, buildBreadcrumbJsonLd } from "@/lib/public/seo";
+import { getPostSlug } from "@/lib/public/site-data";
 import { absoluteUrl } from "@/lib/public/site-url";
 
 export const revalidate = 60;
@@ -55,12 +57,31 @@ export default async function BlogDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const post = await getPublicPostBySlug(slug, "blog");
+  const jsonLd = post
+    ? [
+        buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Blog", path: "/blog" },
+          { name: post.title, path: `/blog/${getPostSlug(post)}` },
+        ]),
+        buildArticleJsonLd(post, "blog"),
+      ]
+    : null;
   return (
-    <PublicArticleView
-      slug={slug}
-      kind="blog"
-      backHref="/blog"
-      backLabel="Back to Blog & Stories"
-    />
+    <>
+      {jsonLd ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      ) : null}
+      <PublicArticleView
+        slug={slug}
+        kind="blog"
+        backHref="/blog"
+        backLabel="Back to Blog & Stories"
+      />
+    </>
   );
 }

@@ -47,7 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   try {
-    const posts = await getPublicPosts(["news", "blog", "help"]);
+    const posts = await getPublicPosts(["news", "blog", "event", "help"]);
     for (const row of posts) {
       const slug = getPostSlug(row);
       const prefix =
@@ -55,17 +55,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           ? "/news"
           : row.kind === "blog"
             ? "/blog"
-            : row.kind === "help"
-              ? "/help"
-              : null;
+            : row.kind === "event"
+              ? "/events"
+              : row.kind === "help"
+                ? "/help"
+                : null;
       if (!prefix) continue;
       const route = `${prefix}/${slug}`;
       if (isPublicRoute(route) && !entries.some((entry) => entry.url === `${SITE_URL}${route}`)) {
         entries.push({
           url: `${SITE_URL}${route}`,
-          lastModified: new Date(row.published_at),
-          changeFrequency: "weekly",
-          priority: 0.7,
+          lastModified: new Date(row.updated_at || row.published_at),
+          changeFrequency: row.kind === "event" ? "daily" : "weekly",
+          priority: row.kind === "event" ? 0.85 : 0.7,
         });
       }
     }
