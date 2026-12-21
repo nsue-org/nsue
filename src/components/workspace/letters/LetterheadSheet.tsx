@@ -58,101 +58,12 @@ function splitHtmlIntoBlocks(html: string): string[] {
 
 export function OfficialNsueStamp({ className = "" }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 120 120"
-      className={className}
-      aria-label="Official NSUE General Secretariat Stamp"
-    >
-      <g transform="rotate(-11 60 60)" opacity="0.84">
-        <circle
-          cx="60"
-          cy="60"
-          r="54"
-          fill="none"
-          stroke="#0f6220"
-          strokeWidth="2.5"
-        />
-        <circle
-          cx="60"
-          cy="60"
-          r="48"
-          fill="none"
-          stroke="#0f6220"
-          strokeWidth="1"
-          strokeDasharray="2 2"
-        />
-        <circle
-          cx="60"
-          cy="60"
-          r="33"
-          fill="none"
-          stroke="#0f6220"
-          strokeWidth="1.2"
-        />
-        <defs>
-          <path
-            id="nsueStampTopArc"
-            d="M 19,60 A 41,41 0 1,1 101,60"
-          />
-          <path
-            id="nsueStampBottomArc"
-            d="M 101,60 A 41,41 0 1,1 19,60"
-          />
-        </defs>
-        <text
-          fill="#0f6220"
-          fontSize="6.4"
-          fontWeight="700"
-          letterSpacing="1.1"
-        >
-          <textPath href="#nsueStampTopArc" startOffset="50%" textAnchor="middle">
-            NIGERIAN STUDENTS&apos; UNION IN EGYPT
-          </textPath>
-        </text>
-        <text
-          fill="#0f6220"
-          fontSize="5.8"
-          fontWeight="700"
-          letterSpacing="1"
-        >
-          <textPath href="#nsueStampBottomArc" startOffset="50%" textAnchor="middle">
-            OFFICE OF THE GENERAL SECRETARY
-          </textPath>
-        </text>
-        <text
-          x="60"
-          y="56"
-          textAnchor="middle"
-          fill="#0f6220"
-          fontSize="10.5"
-          fontWeight="800"
-          letterSpacing="1.2"
-        >
-          NSUE
-        </text>
-        <text
-          x="60"
-          y="67"
-          textAnchor="middle"
-          fill="#0f6220"
-          fontSize="5.4"
-          fontWeight="700"
-          letterSpacing="0.8"
-        >
-          OFFICIAL SEAL
-        </text>
-        <text
-          x="60"
-          y="76"
-          textAnchor="middle"
-          fill="#0f6220"
-          fontSize="4.6"
-          fontWeight="600"
-        >
-          CAIRO · EGYPT
-        </text>
-      </g>
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/Letterhead/stamp.svg"
+      alt="Official NSUE General Secretariat Stamp"
+      className={`object-contain ${className}`.trim()}
+    />
   );
 }
 
@@ -381,12 +292,12 @@ export function LetterheadSheet({
                     {/* Official NSUE Stamp */}
                     {letter.includeStamp && (
                       <div
-                        className="absolute pointer-events-none select-none"
+                        className="absolute pointer-events-none select-none flex items-center justify-center"
                         style={{
-                          left: "188px",
-                          top: "588px",
-                          width: "88px",
-                          height: "88px",
+                          left: "180px",
+                          top: "598px",
+                          width: "104px",
+                          height: "67px",
                         }}
                       >
                         <OfficialNsueStamp className="w-full h-full" />

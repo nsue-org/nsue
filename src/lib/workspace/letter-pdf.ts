@@ -228,38 +228,22 @@ function drawRunsLine(
   }
 }
 
-function drawStampOnCanvas(ctx: CanvasRenderingContext2D, cx: number, cy: number) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate((-11 * Math.PI) / 180);
-  ctx.globalAlpha = 0.84;
-  ctx.strokeStyle = "#0f6220";
-  ctx.fillStyle = "#0f6220";
-
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(0, 0, 40, 0, Math.PI * 2);
-  ctx.stroke();
-
-  ctx.lineWidth = 1;
-  ctx.setLineDash([2, 2]);
-  ctx.beginPath();
-  ctx.arc(0, 0, 35, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  ctx.beginPath();
-  ctx.arc(0, 0, 24, 0, Math.PI * 2);
-  ctx.stroke();
-
-  ctx.textAlign = "center";
-  ctx.font = "700 8.5px Inter, Arial, sans-serif";
-  ctx.fillText("NSUE", 0, -2);
-  ctx.font = "700 4.8px Inter, Arial, sans-serif";
-  ctx.fillText("OFFICIAL SEAL", 0, 7);
-  ctx.font = "600 4.2px Inter, Arial, sans-serif";
-  ctx.fillText("GENERAL SECRETARY", 0, 14);
-  ctx.restore();
+function drawStampImageCentered(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  boxX: number,
+  boxY: number,
+  boxW: number,
+  boxH: number
+) {
+  const natW = img.naturalWidth || 101;
+  const natH = img.naturalHeight || 65;
+  const scale = Math.min(boxW / natW, boxH / natH);
+  const drawW = natW * scale;
+  const drawH = natH * scale;
+  const drawX = boxX + (boxW - drawW) / 2;
+  const drawY = boxY + (boxH - drawH) / 2;
+  ctx.drawImage(img, drawX, drawY, drawW, drawH);
 }
 
 export async function generateOfficialLetterPdfBlob(
@@ -280,6 +264,9 @@ export async function generateOfficialLetterPdfBlob(
     ? await loadImageElement(
         "/Letterhead/General%20secretary%20signature.svg"
       ).catch(() => null)
+    : null;
+  const stampImg = letter.includeStamp
+    ? await loadImageElement("/Letterhead/stamp.svg").catch(() => null)
     : null;
 
   const paragraphs = extractBodyParagraphs(letter.bodyHtml);
@@ -431,8 +418,8 @@ export async function generateOfficialLetterPdfBlob(
 
     // Signatures & Stamp on final page (exact match to LetterheadSheet.tsx)
     if (pIdx === totalPages - 1) {
-      if (letter.includeStamp) {
-        drawStampOnCanvas(ctx, 232, 632);
+      if (letter.includeStamp && stampImg) {
+        drawStampImageCentered(ctx, stampImg, 180, 598, 104, 67);
       }
       if (presSigImg) {
         drawContainedBottomCentered(ctx, presSigImg, 76, 596, 90, 70);
