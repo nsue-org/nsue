@@ -1,6 +1,7 @@
 import React from "react";
 import { PublicShell } from "@/components/public/PublicShell";
-import { DonatePageClient, DONATE_FAQS } from "@/components/public/DonatePageClient";
+import { DonatePageClient } from "@/components/public/DonatePageClient";
+import { DONATE_FAQS } from "@/lib/public/donate-faqs";
 import { buildBreadcrumbJsonLd } from "@/lib/public/seo";
 import { SITE_URL, absoluteUrl } from "@/lib/public/site-url";
 
