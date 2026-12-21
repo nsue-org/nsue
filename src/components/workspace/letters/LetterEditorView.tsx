@@ -320,16 +320,6 @@ export function LetterEditorView({ letterId }: { letterId: string }) {
     if (!letter) return;
     setExportingPdf(true);
     try {
-      if (letter.pdfStoragePath) {
-        const res = await fetch(`/api/workspace/letters/${letter.id}/pdf`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data.url) {
-            window.open(data.url, "_blank", "noopener,noreferrer");
-            return;
-          }
-        }
-      }
       const blob = await generateOfficialLetterPdfBlob(letter);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -337,6 +327,12 @@ export function LetterEditorView({ letterId }: { letterId: string }) {
       a.download = `${letter.referenceNumber.replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`;
       a.click();
       URL.revokeObjectURL(url);
+
+      if (letter.status === "approved") {
+        void fetch(`/api/workspace/letters/${letter.id}/pdf?logOnly=1`).catch(
+          () => {}
+        );
+      }
     } catch (err) {
       showToast(err instanceof Error ? err.message : "PDF export failed");
     } finally {

@@ -5,11 +5,12 @@ import {
 } from "@/lib/workspace/letters-server";
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await context.params;
+    const logOnly = req.nextUrl.searchParams.get("logOnly") === "1";
     const { createSupabaseServerClient } = await import("@/lib/supabase/server");
     const supabase = await createSupabaseServerClient();
 
@@ -26,6 +27,17 @@ export async function GET(
     const ctx = await getCallerExecutiveContext(String(letter.workspace_id));
     if (!ctx.caller || (!ctx.caller.isPresident && !ctx.caller.isGeneralSecretary)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    if (logOnly) {
+      await appendLetterAuditLog(supabase, {
+        letterId: id,
+        workspaceId: String(letter.workspace_id),
+        caller: ctx.caller,
+        action: "pdf_downloaded",
+        details: { referenceNumber: letter.reference_number },
+      });
+      return NextResponse.json({ logged: true });
     }
 
     if (!letter.pdf_storage_path) {
