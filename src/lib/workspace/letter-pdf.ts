@@ -255,6 +255,9 @@ export async function generateOfficialLetterPdfBlob(
   }
 
   const bgImg = await loadImageElement("/Letterhead/Blank%20lettehead.svg");
+  const bgNoSigImg = await loadImageElement(
+    "/Letterhead/Blank%20lettehead%20no%20signatures.svg"
+  );
   const presSigImg = letter.presidentApprovedAt
     ? await loadImageElement("/Letterhead/President%20Signature.svg").catch(
         () => null
@@ -361,7 +364,8 @@ export async function generateOfficialLetterPdfBlob(
 
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, A4_WIDTH, A4_HEIGHT);
-    ctx.drawImage(bgImg, 0, 0, A4_WIDTH, A4_HEIGHT);
+    const isLastPage = pIdx === totalPages - 1;
+    ctx.drawImage(isLastPage ? bgImg : bgNoSigImg, 0, 0, A4_WIDTH, A4_HEIGHT);
 
     // Ref & Date (matches CSS top: 126px)
     ctx.fillStyle = "#141414";

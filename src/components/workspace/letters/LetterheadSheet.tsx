@@ -189,10 +189,14 @@ export function LetterheadSheet({
                   fontFamily: "var(--font-inter), 'Inter', Arial, sans-serif",
                 }}
               >
-                {/* Exact Figma Blank Letterhead SVG */}
+                {/* Exact Figma Blank Letterhead SVG (signature lines & labels only on final page) */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/Letterhead/Blank%20lettehead.svg"
+                  src={
+                    isLast
+                      ? "/Letterhead/Blank%20lettehead.svg"
+                      : "/Letterhead/Blank%20lettehead%20no%20signatures.svg"
+                  }
                   alt="NSUE Official Letterhead"
                   className="absolute inset-0 w-full h-full object-fill pointer-events-none select-none"
                 />
