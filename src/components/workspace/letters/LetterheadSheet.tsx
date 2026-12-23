@@ -56,6 +56,86 @@ function splitHtmlIntoBlocks(html: string): string[] {
   return blocks.length > 0 ? blocks : [trimmed];
 }
 
+function getTableBorderStyle(table: HTMLTableElement): "bordered" | "borderless" {
+  const explicit = table.getAttribute("data-table-style");
+  if (explicit === "bordered" || explicit === "borderless") return explicit;
+  const borderAttr = table.getAttribute("border");
+  if (borderAttr && Number(borderAttr) > 0) return "bordered";
+  return "borderless";
+}
+
+function buildTableRowChunks(
+  blocks: string[],
+  measurer: HTMLDivElement
+): { html: string; height: number }[] {
+  const chunks: { html: string; height: number }[] = [];
+  measurer.innerHTML = "";
+
+  for (const block of blocks) {
+    const temp = document.createElement("div");
+    temp.innerHTML = block;
+    const onlyChild = temp.firstElementChild;
+
+    if (onlyChild && onlyChild.tagName.toLowerCase() === "table" && temp.children.length === 1) {
+      const tableEl = onlyChild as HTMLTableElement;
+      const rows = Array.from(tableEl.querySelectorAll("tr"));
+      if (rows.length > 0) {
+        const styleAttr = tableEl.getAttribute("style") || "";
+        const classAttr = tableEl.getAttribute("class") || "";
+        const tableStyle = getTableBorderStyle(tableEl);
+        const colgroup = tableEl.querySelector("colgroup")?.outerHTML || "";
+
+        // Measure the whole table first to preserve exact column widths
+        const cloneWrap = document.createElement("div");
+        cloneWrap.appendChild(tableEl.cloneNode(true));
+        measurer.appendChild(cloneWrap);
+        const liveRows = Array.from(cloneWrap.querySelectorAll("tr"));
+        const colCount = Math.max(
+          ...rows.map((r) =>
+            Array.from(r.children).reduce(
+              (sum, c) => sum + (Number(c.getAttribute("colspan")) || 1),
+              0
+            )
+          ),
+          1
+        );
+
+        // Estimate percentage widths from rendered first non-colspan cells
+        let widthCols = "";
+        const sampleRow = liveRows.find((r) => r.children.length === colCount);
+        if (sampleRow) {
+          const tableW = cloneWrap.querySelector("table")?.getBoundingClientRect().width || 516;
+          if (tableW > 0) {
+            const cols = Array.from(sampleRow.children).map((cell) => {
+              const w = cell.getBoundingClientRect().width;
+              return `<col style="width:${((w / tableW) * 100).toFixed(2)}%" />`;
+            });
+            widthCols = `<colgroup>${cols.join("")}</colgroup>`;
+          }
+        }
+
+        liveRows.forEach((lr, idx) => {
+          const rowH = lr.getBoundingClientRect().height || 16;
+          const isFirst = idx === 0;
+          const isLast = idx === liveRows.length - 1;
+          const mb = isLast ? "margin-bottom:9px;" : "margin-bottom:0;";
+          const mt = isFirst ? "margin-top:4px;" : "margin-top:0;";
+          const rowHtml = `<table data-table-style="${tableStyle}" class="${classAttr}" style="${styleAttr};${mt}${mb}">${colgroup || widthCols}<tbody>${rows[idx].outerHTML}</tbody></table>`;
+          chunks.push({ html: rowHtml, height: rowH + (isFirst ? 4 : 0) + (isLast ? 9 : 0) });
+        });
+        measurer.removeChild(cloneWrap);
+        continue;
+      }
+    }
+
+    measurer.appendChild(temp);
+    chunks.push({ html: block, height: temp.getBoundingClientRect().height });
+    measurer.removeChild(temp);
+  }
+
+  return chunks;
+}
+
 export function OfficialNsueStamp({ className = "" }: { className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
@@ -94,16 +174,8 @@ export function LetterheadSheet({
     const NEXT_PAGE_MAX_WITH_SIG = 415; // y: 170..585
     const NEXT_PAGE_MAX_NO_SIG = 520; // y: 170..690
 
-    const heights: number[] = [];
-    measurer.innerHTML = "";
-    for (const block of blocks) {
-      const div = document.createElement("div");
-      div.innerHTML = block;
-      measurer.appendChild(div);
-      heights.push(div.getBoundingClientRect().height);
-    }
-
-    const totalHeight = heights.reduce((a, b) => a + b, 0);
+    const chunks = buildTableRowChunks(blocks, measurer);
+    const totalHeight = chunks.reduce((a, b) => a + b.height, 0);
     if (totalHeight <= FIRST_PAGE_MAX_WITH_SIG) {
       setPages([blocks.join("")]);
       return;
@@ -114,16 +186,16 @@ export function LetterheadSheet({
     let currentHeight = 0;
     let pageIndex = 0;
 
-    for (let i = 0; i < blocks.length; i++) {
-      const h = heights[i];
+    for (let i = 0; i < chunks.length; i++) {
+      const h = chunks[i].height;
       const limit = pageIndex === 0 ? FIRST_PAGE_MAX_NO_SIG : NEXT_PAGE_MAX_NO_SIG;
       if (currentBlocks.length > 0 && currentHeight + h > limit) {
         result.push(currentBlocks.join(""));
-        currentBlocks = [blocks[i]];
+        currentBlocks = [chunks[i].html];
         currentHeight = h;
         pageIndex += 1;
       } else {
-        currentBlocks.push(blocks[i]);
+        currentBlocks.push(chunks[i].html);
         currentHeight += h;
       }
     }
@@ -439,6 +511,57 @@ export function LetterheadSheet({
         .nsue-letter-body b {
           font-weight: 700;
           color: #111111;
+        }
+        .nsue-letter-body table {
+          width: 100%;
+          border-collapse: collapse;
+          margin: 4px 0 9px 0;
+          table-layout: auto;
+        }
+        .nsue-letter-body table th,
+        .nsue-letter-body table td {
+          vertical-align: top;
+          text-align: left;
+          padding: 1.5px 8px 1.5px 0;
+          word-break: break-word;
+        }
+        .nsue-letter-body table th {
+          font-weight: 700;
+          color: #111111;
+        }
+        .nsue-letter-body table[data-table-style="bordered"] th,
+        .nsue-letter-body table[data-table-style="bordered"] td {
+          border: 0.75px solid #d0d0cb;
+          padding: 3.5px 6px;
+        }
+        .nsue-letter-body table[data-table-style="bordered"] th {
+          background-color: #f4f5f2;
+        }
+        .nsue-letter-editor table {
+          width: 100%;
+          border-collapse: collapse;
+          margin: 6px 0;
+          table-layout: auto;
+        }
+        .nsue-letter-editor table th,
+        .nsue-letter-editor table td {
+          vertical-align: top;
+          text-align: left;
+          padding: 4px 6px;
+          min-width: 36px;
+          border: 1px dashed #d6d6d2;
+          word-break: break-word;
+        }
+        .nsue-letter-editor table th {
+          font-weight: 700;
+          color: #111111;
+        }
+        .nsue-letter-editor table[data-table-style="bordered"] th,
+        .nsue-letter-editor table[data-table-style="bordered"] td {
+          border: 1px solid #9ca39b;
+        }
+        .nsue-letter-editor table[data-table-style="bordered"] th {
+          background-color: #f4f5f2;
         }
         @media print {
           @page {

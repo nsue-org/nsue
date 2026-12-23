@@ -20,6 +20,8 @@ import {
   Send,
   ShieldCheck,
   Stamp,
+  Table2,
+  Trash2,
   Underline,
   XCircle,
 } from "lucide-react";
@@ -99,6 +101,17 @@ export function LetterEditorView({ letterId }: { letterId: string }) {
   const [rejectModalOpen, setRejectModalOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
   const [previewScale, setPreviewScale] = useState(1.05);
+  const [tableMenuOpen, setTableMenuOpen] = useState(false);
+  const [newTableRows, setNewTableRows] = useState(3);
+  const [newTableCols, setNewTableCols] = useState(2);
+  const [newTableStyle, setNewTableStyle] = useState<"borderless" | "bordered">(
+    "borderless"
+  );
+  const [activeTable, setActiveTable] = useState<HTMLTableElement | null>(null);
+  const [activeTableStyle, setActiveTableStyle] = useState<
+    "borderless" | "bordered"
+  >("borderless");
+  const savedRangeRef = useRef<Range | null>(null);
 
   const [letter, setLetter] = useState<OfficialLetterRecord | null>(null);
   const [auditLogs, setAuditLogs] = useState<LetterAuditLogRecord[]>([]);
@@ -176,6 +189,181 @@ export function LetterEditorView({ letterId }: { letterId: string }) {
     if (editorRef.current) {
       updateField("bodyHtml", editorRef.current.innerHTML);
     }
+  };
+
+  const syncActiveTable = useCallback(() => {
+    const editor = editorRef.current;
+    const sel = window.getSelection();
+    if (!editor || !sel || sel.rangeCount === 0) {
+      setActiveTable(null);
+      return;
+    }
+    let node: Node | null = sel.anchorNode;
+    while (node && node !== editor) {
+      if (
+        node.nodeType === Node.ELEMENT_NODE &&
+        (node as HTMLElement).tagName.toLowerCase() === "table"
+      ) {
+        const tbl = node as HTMLTableElement;
+        const explicit = tbl.getAttribute("data-table-style");
+        const style: "borderless" | "bordered" =
+          explicit === "bordered"
+            ? "bordered"
+            : explicit === "borderless"
+              ? "borderless"
+              : Number(tbl.getAttribute("border") || 0) > 0
+                ? "bordered"
+                : "borderless";
+        setActiveTable(tbl);
+        setActiveTableStyle(style);
+        return;
+      }
+      node = node.parentNode;
+    }
+    setActiveTable(null);
+  }, []);
+
+  const syncBodyHtmlFromEditor = () => {
+    if (editorRef.current) {
+      updateField("bodyHtml", editorRef.current.innerHTML);
+    }
+  };
+
+  const insertTableAtSelection = () => {
+    const editor = editorRef.current;
+    if (!editor) return;
+
+    const rows = Math.max(1, Math.min(30, newTableRows));
+    const cols = Math.max(1, Math.min(6, newTableCols));
+
+    const table = document.createElement("table");
+    table.setAttribute("data-table-style", newTableStyle);
+    const tbody = document.createElement("tbody");
+
+    for (let r = 0; r < rows; r++) {
+      const tr = document.createElement("tr");
+      for (let c = 0; c < cols; c++) {
+        const cell = document.createElement(
+          newTableStyle === "bordered" && r === 0 ? "th" : "td"
+        );
+        cell.innerHTML = "<br>";
+        tr.appendChild(cell);
+      }
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+
+    const trailingPara = document.createElement("p");
+    trailingPara.innerHTML = "<br>";
+
+    editor.focus();
+    const sel = window.getSelection();
+    let inserted = false;
+    if (savedRangeRef.current && editor.contains(savedRangeRef.current.commonAncestorContainer)) {
+      const range = savedRangeRef.current;
+      range.deleteContents();
+      range.insertNode(trailingPara);
+      range.insertNode(table);
+      inserted = true;
+    } else if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) {
+      const range = sel.getRangeAt(0);
+      range.deleteContents();
+      range.insertNode(trailingPara);
+      range.insertNode(table);
+      inserted = true;
+    }
+
+    if (!inserted) {
+      editor.appendChild(table);
+      editor.appendChild(trailingPara);
+    }
+
+    // Place cursor in the first cell
+    const firstCell = table.querySelector("th, td");
+    if (firstCell && sel) {
+      const range = document.createRange();
+      range.setStart(firstCell, 0);
+      range.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+
+    setTableMenuOpen(false);
+    savedRangeRef.current = null;
+    syncBodyHtmlFromEditor();
+    syncActiveTable();
+  };
+
+  const toggleActiveTableStyle = (nextStyle: "borderless" | "bordered") => {
+    if (!activeTable) return;
+    activeTable.setAttribute("data-table-style", nextStyle);
+    if (nextStyle === "borderless") {
+      activeTable.removeAttribute("border");
+    }
+    setActiveTableStyle(nextStyle);
+    syncBodyHtmlFromEditor();
+  };
+
+  const addTableRow = () => {
+    if (!activeTable) return;
+    const tbody = activeTable.querySelector("tbody") || activeTable;
+    const rows = Array.from(activeTable.querySelectorAll("tr"));
+    const colCount = rows[0]?.children.length || 2;
+    const newTr = document.createElement("tr");
+    for (let i = 0; i < colCount; i++) {
+      const td = document.createElement("td");
+      td.innerHTML = "<br>";
+      newTr.appendChild(td);
+    }
+    tbody.appendChild(newTr);
+    syncBodyHtmlFromEditor();
+  };
+
+  const removeLastTableRow = () => {
+    if (!activeTable) return;
+    const rows = Array.from(activeTable.querySelectorAll("tr"));
+    if (rows.length <= 1) {
+      activeTable.remove();
+      setActiveTable(null);
+    } else {
+      rows[rows.length - 1].remove();
+    }
+    syncBodyHtmlFromEditor();
+  };
+
+  const addTableCol = () => {
+    if (!activeTable) return;
+    const rows = Array.from(activeTable.querySelectorAll("tr"));
+    rows.forEach((tr) => {
+      const tag =
+        tr.firstElementChild?.tagName.toLowerCase() === "th" ? "th" : "td";
+      const cell = document.createElement(tag);
+      cell.innerHTML = "<br>";
+      tr.appendChild(cell);
+    });
+    syncBodyHtmlFromEditor();
+  };
+
+  const removeLastTableCol = () => {
+    if (!activeTable) return;
+    const rows = Array.from(activeTable.querySelectorAll("tr"));
+    const colCount = rows[0]?.children.length || 1;
+    if (colCount <= 1) {
+      activeTable.remove();
+      setActiveTable(null);
+    } else {
+      rows.forEach((tr) => {
+        if (tr.lastElementChild) tr.lastElementChild.remove();
+      });
+    }
+    syncBodyHtmlFromEditor();
+  };
+
+  const deleteActiveTable = () => {
+    if (!activeTable) return;
+    activeTable.remove();
+    setActiveTable(null);
+    syncBodyHtmlFromEditor();
   };
 
   const handleSave = async (silent = false): Promise<OfficialLetterRecord | null> => {
@@ -632,7 +820,7 @@ export function LetterEditorView({ letterId }: { letterId: string }) {
                   <label className="block text-[12px] font-medium text-[var(--ds-text-muted)]">
                     Letter Content (Live Preview)
                   </label>
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-0.5 relative">
                     {[
                       { cmd: "bold", icon: Bold, label: "Bold" },
                       { cmd: "italic", icon: Italic, label: "Italic" },
@@ -657,16 +845,191 @@ export function LetterEditorView({ letterId }: { letterId: string }) {
                         <Icon className="w-3.5 h-3.5" />
                       </button>
                     ))}
+                    <button
+                      type="button"
+                      title="Insert Table"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        const sel = window.getSelection();
+                        if (
+                          sel &&
+                          sel.rangeCount > 0 &&
+                          editorRef.current?.contains(sel.anchorNode)
+                        ) {
+                          savedRangeRef.current = sel.getRangeAt(0).cloneRange();
+                        }
+                        setTableMenuOpen((prev) => !prev);
+                      }}
+                      className={`p-1.5 rounded transition-colors ${
+                        tableMenuOpen || activeTable
+                          ? "bg-[var(--ds-bg-secondary)] text-[var(--ds-text-primary)]"
+                          : "text-[var(--ds-text-muted)] hover:bg-[var(--ds-bg-secondary)] hover:text-[var(--ds-text-primary)]"
+                      }`}
+                    >
+                      <Table2 className="w-3.5 h-3.5" />
+                    </button>
+
+                    {tableMenuOpen && (
+                      <div className="absolute right-0 top-full mt-1.5 z-30 w-[236px] rounded-[10px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] shadow-lg p-3 space-y-2.5">
+                        <div className="text-[12px] font-semibold text-[var(--ds-text-primary)]">
+                          Insert Table
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <label className="text-[11px] text-[var(--ds-text-muted)] space-y-1">
+                            <span>Rows</span>
+                            <input
+                              type="number"
+                              min={1}
+                              max={30}
+                              value={newTableRows}
+                              onChange={(e) =>
+                                setNewTableRows(Number(e.target.value) || 1)
+                              }
+                              className="w-full h-8 px-2 rounded-[6px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[12px] text-[var(--ds-text-primary)]"
+                            />
+                          </label>
+                          <label className="text-[11px] text-[var(--ds-text-muted)] space-y-1">
+                            <span>Columns</span>
+                            <input
+                              type="number"
+                              min={1}
+                              max={6}
+                              value={newTableCols}
+                              onChange={(e) =>
+                                setNewTableCols(Number(e.target.value) || 1)
+                              }
+                              className="w-full h-8 px-2 rounded-[6px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[12px] text-[var(--ds-text-primary)]"
+                            />
+                          </label>
+                        </div>
+                        <div className="space-y-1">
+                          <div className="text-[11px] text-[var(--ds-text-muted)]">
+                            Style
+                          </div>
+                          <div className="grid grid-cols-2 gap-1 p-0.5 rounded-[7px] bg-[var(--ds-bg-secondary)] border border-[var(--ds-border-hairline)]">
+                            {(["borderless", "bordered"] as const).map((st) => (
+                              <button
+                                key={st}
+                                type="button"
+                                onClick={() => setNewTableStyle(st)}
+                                className={`h-7 rounded-[5px] text-[11px] font-medium capitalize transition-colors ${
+                                  newTableStyle === st
+                                    ? "bg-[var(--ds-bg-canvas)] text-[var(--ds-text-primary)] shadow-sm"
+                                    : "text-[var(--ds-text-muted)] hover:text-[var(--ds-text-primary)]"
+                                }`}
+                              >
+                                {st}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-end gap-1.5 pt-0.5">
+                          <button
+                            type="button"
+                            onClick={() => setTableMenuOpen(false)}
+                            className="h-7 px-2.5 rounded-[6px] text-[11px] text-[var(--ds-text-muted)] hover:bg-[var(--ds-bg-secondary)]"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            onClick={insertTableAtSelection}
+                            className="h-7 px-3 rounded-[6px] text-[11px] font-medium bg-[#0f6220] text-white hover:bg-[#0c511a]"
+                          >
+                            Insert
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
+
+                {activeTable && (
+                  <div className="mb-1.5 flex flex-wrap items-center gap-1 rounded-[7px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-secondary)]/70 px-2 py-1 text-[11px]">
+                    <div className="flex items-center rounded-[5px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] p-0.5 mr-1">
+                      {(["borderless", "bordered"] as const).map((st) => (
+                        <button
+                          key={st}
+                          type="button"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            toggleActiveTableStyle(st);
+                          }}
+                          className={`px-1.5 py-0.5 rounded-[4px] capitalize font-medium ${
+                            activeTableStyle === st
+                              ? "bg-[#0f6220] text-white"
+                              : "text-[var(--ds-text-muted)] hover:text-[var(--ds-text-primary)]"
+                          }`}
+                        >
+                          {st}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        addTableRow();
+                      }}
+                      className="px-1.5 py-0.5 rounded hover:bg-[var(--ds-bg-canvas)] text-[var(--ds-text-primary)]"
+                    >
+                      +Row
+                    </button>
+                    <button
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        removeLastTableRow();
+                      }}
+                      className="px-1.5 py-0.5 rounded hover:bg-[var(--ds-bg-canvas)] text-[var(--ds-text-muted)]"
+                    >
+                      −Row
+                    </button>
+                    <button
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        addTableCol();
+                      }}
+                      className="px-1.5 py-0.5 rounded hover:bg-[var(--ds-bg-canvas)] text-[var(--ds-text-primary)]"
+                    >
+                      +Col
+                    </button>
+                    <button
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        removeLastTableCol();
+                      }}
+                      className="px-1.5 py-0.5 rounded hover:bg-[var(--ds-bg-canvas)] text-[var(--ds-text-muted)]"
+                    >
+                      −Col
+                    </button>
+                    <button
+                      type="button"
+                      title="Delete table"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        deleteActiveTable();
+                      }}
+                      className="ml-auto p-1 rounded hover:bg-[#fdd3cd]/60 text-[#b01601]"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
+                )}
+
                 <div
                   ref={editorRef}
                   contentEditable
                   suppressContentEditableWarning
-                  onInput={(e) =>
-                    updateField("bodyHtml", e.currentTarget.innerHTML)
-                  }
-                  className="min-h-[210px] max-h-[320px] overflow-y-auto p-3 rounded-[8px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#0f6220]/30"
+                  onInput={(e) => {
+                    updateField("bodyHtml", e.currentTarget.innerHTML);
+                    syncActiveTable();
+                  }}
+                  onClick={syncActiveTable}
+                  onKeyUp={syncActiveTable}
+                  className="nsue-letter-editor min-h-[210px] max-h-[320px] overflow-y-auto p-3 rounded-[8px] border border-[var(--ds-border-hairline)] bg-[var(--ds-bg-canvas)] text-[13px] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#0f6220]/30"
                 />
               </div>
 
