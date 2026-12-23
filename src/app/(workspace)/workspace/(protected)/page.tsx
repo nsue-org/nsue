@@ -542,7 +542,8 @@ export default function GeneralUnionDashboardPage() {
             {(currentExecutive?.role === "general_secretary" ||
               currentExecutive?.role === "president" ||
               currentExecutive?.positionTitle === "General Secretary" ||
-              currentExecutive?.positionTitle === "President") && (
+              currentExecutive?.positionTitle === "President" ||
+              currentExecutive?.positionTitle === "Vice President") && (
               <Link
                 href="/workspace/letters"
                 className="relative h-[36px] px-4 rounded-full text-[13px] font-medium inline-flex items-center border bg-[var(--ds-bg-canvas)] text-[var(--ds-text-primary)] border-[var(--ds-border-hairline)] hover:bg-[var(--ds-bg-secondary)] transition-colors"

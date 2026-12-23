@@ -16,7 +16,7 @@ export async function GET(
 
     const { data: letter } = await supabase
       .from("official_letters")
-      .select("id, workspace_id, reference_number, pdf_storage_path, status")
+      .select("id, workspace_id, reference_number, pdf_storage_path, status, created_by")
       .eq("id", id)
       .maybeSingle();
 
@@ -25,7 +25,15 @@ export async function GET(
     }
 
     const ctx = await getCallerExecutiveContext(String(letter.workspace_id));
-    if (!ctx.caller || (!ctx.caller.isPresident && !ctx.caller.isGeneralSecretary)) {
+    const isApprover = Boolean(
+      ctx.caller && (ctx.caller.isPresident || ctx.caller.isGeneralSecretary)
+    );
+    const isVpOwner = Boolean(
+      ctx.caller &&
+        ctx.caller.isVicePresident &&
+        letter.created_by === ctx.caller.userId
+    );
+    if (!ctx.caller || (!isApprover && !isVpOwner)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 

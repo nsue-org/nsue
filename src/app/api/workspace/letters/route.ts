@@ -21,21 +21,29 @@ export async function GET(req: NextRequest) {
     if (!caller) {
       return NextResponse.json({ error }, { status: status ?? 403 });
     }
-    if (!caller.isGeneralSecretary && !caller.isPresident) {
+    if (!caller.isLetterAuthor) {
       return NextResponse.json(
         {
           error:
-            "Forbidden: Official Correspondence is restricted to the President and General Secretary.",
+            "Forbidden: Official Correspondence is restricted to the President, Vice President, and General Secretary.",
         },
         { status: 403 }
       );
     }
 
-    const { data, error: queryError } = await supabase
+    const isApprover = caller.isGeneralSecretary || caller.isPresident;
+    let query = supabase
       .from("official_letters")
       .select("*")
-      .eq("workspace_id", workspaceId)
-      .order("created_at", { ascending: false });
+      .eq("workspace_id", workspaceId);
+
+    if (!isApprover && caller.isVicePresident) {
+      query = query.eq("created_by", caller.userId);
+    }
+
+    const { data, error: queryError } = await query.order("created_at", {
+      ascending: false,
+    });
 
     if (queryError) {
       return NextResponse.json({ error: queryError.message }, { status: 500 });
@@ -48,9 +56,10 @@ export async function GET(req: NextRequest) {
         mapOfficialLetterRow(row as Record<string, unknown>)
       ),
       permissions: {
-        canCreate: caller.isGeneralSecretary || caller.isPresident,
+        canCreate: caller.isLetterAuthor,
         canApproveAsPresident: caller.isPresident,
         canApproveAsGeneralSecretary: caller.isGeneralSecretary,
+        canApplyStamp: isApprover,
       },
       defaults,
     });
@@ -80,11 +89,11 @@ export async function POST(req: NextRequest) {
     if (!caller) {
       return NextResponse.json({ error }, { status: status ?? 403 });
     }
-    if (!caller.isGeneralSecretary && !caller.isPresident) {
+    if (!caller.isLetterAuthor) {
       return NextResponse.json(
         {
           error:
-            "Only the President or General Secretary can create official letters.",
+            "Only the President, Vice President, or General Secretary can create official letters.",
         },
         { status: 403 }
       );
@@ -118,6 +127,8 @@ export async function POST(req: NextRequest) {
     const todayIso = new Date().toISOString().slice(0, 10);
     const nowIso = new Date().toISOString();
 
+    const isApprover = caller.isPresident || caller.isGeneralSecretary;
+
     const { data: created, error: insertError } = await supabase
       .from("official_letters")
       .insert({
@@ -133,7 +144,7 @@ export async function POST(req: NextRequest) {
         body_html: String(body.bodyHtml ?? ""),
         president_name: defaults.presidentName,
         general_secretary_name: defaults.generalSecretaryName,
-        include_stamp: Boolean(body.includeStamp ?? false),
+        include_stamp: isApprover ? Boolean(body.includeStamp ?? false) : false,
         status: "draft",
         is_locked: false,
         version_number: 1,

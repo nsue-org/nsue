@@ -14,6 +14,8 @@ export interface CallerExecutiveContext {
   officeName: string;
   isGeneralSecretary: boolean;
   isPresident: boolean;
+  isVicePresident: boolean;
+  isLetterAuthor: boolean;
   isAuthorizedExecutive: boolean;
 }
 
@@ -61,6 +63,9 @@ export async function getCallerExecutiveContext(
   const isGeneralSecretary =
     role === "general_secretary" || positionTitle === "General Secretary";
   const isPresident = role === "president" || positionTitle === "President";
+  const isVicePresident =
+    role === "vice_president" || positionTitle === "Vice President";
+  const isLetterAuthor = isGeneralSecretary || isPresident || isVicePresident;
   const isAuthorizedExecutive =
     role === "general_secretary" ||
     role === "president" ||
@@ -77,6 +82,8 @@ export async function getCallerExecutiveContext(
       officeName: String(ea.office_name ?? ""),
       isGeneralSecretary,
       isPresident,
+      isVicePresident,
+      isLetterAuthor,
       isAuthorizedExecutive,
     },
   };

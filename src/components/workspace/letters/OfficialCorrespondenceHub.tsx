@@ -42,7 +42,8 @@ export function OfficialCorrespondenceHub() {
       (currentExecutive.role === "general_secretary" ||
         currentExecutive.role === "president" ||
         currentExecutive.positionTitle === "General Secretary" ||
-        currentExecutive.positionTitle === "President")
+        currentExecutive.positionTitle === "President" ||
+        currentExecutive.positionTitle === "Vice President")
   );
 
   const [letters, setLetters] = useState<OfficialLetterRecord[]>([]);
@@ -201,8 +202,8 @@ export function OfficialCorrespondenceHub() {
         </h1>
         <p className="text-[14px] text-[var(--ds-text-muted)] max-w-md">
           Official Correspondence and the NSUE Letterhead system are only
-          accessible to the Office of the President and the Office of the
-          General Secretary.
+          accessible to the Office of the President (President and Vice
+          President) and the Office of the General Secretary.
         </p>
         <Link
           href="/workspace"

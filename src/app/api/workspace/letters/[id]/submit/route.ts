@@ -32,13 +32,28 @@ export async function POST(
     }
 
     const ctx = await getCallerExecutiveContext(String(existing.workspace_id));
-    if (!ctx.caller || (!ctx.caller.isGeneralSecretary && !ctx.caller.isPresident)) {
+    const isApprover = Boolean(
+      ctx.caller && (ctx.caller.isGeneralSecretary || ctx.caller.isPresident)
+    );
+    const isVpOwner = Boolean(
+      ctx.caller &&
+        ctx.caller.isVicePresident &&
+        existing.created_by === ctx.caller.userId
+    );
+    if (!ctx.caller || (!isApprover && !isVpOwner)) {
       return NextResponse.json(
         {
           error:
-            "Only the President or General Secretary can submit letters for approval.",
+            "Only the President, General Secretary, or the authoring Vice President can submit letters for approval.",
         },
         { status: 403 }
+      );
+    }
+
+    if (existing.status === "pending_approval") {
+      return NextResponse.json(
+        { error: "This letter is already pending approval." },
+        { status: 409 }
       );
     }
 
@@ -51,24 +66,31 @@ export async function POST(
 
     const now = new Date().toISOString();
     const submittedByPresident = ctx.caller.isPresident;
+    const submittedByGs = ctx.caller.isGeneralSecretary;
+    const submitPatch: Record<string, unknown> = {
+      status: "pending_approval",
+      submitted_at: now,
+      president_approved_by: submittedByPresident ? ctx.caller.userId : null,
+      president_approved_name: submittedByPresident
+        ? ctx.caller.fullName
+        : null,
+      president_approved_at: submittedByPresident ? now : null,
+      gs_approved_by: submittedByGs ? ctx.caller.userId : null,
+      gs_approved_name: submittedByGs ? ctx.caller.fullName : null,
+      gs_approved_at: submittedByGs ? now : null,
+      rejected_by: null,
+      rejected_by_name: null,
+      rejected_at: null,
+      rejection_reason: null,
+    };
+    if (!isApprover) {
+      // Vice President letters always enter pending review without stamp or signatures
+      submitPatch.include_stamp = false;
+    }
+
     const { data: updated, error: updateErr } = await supabase
       .from("official_letters")
-      .update({
-        status: "pending_approval",
-        submitted_at: now,
-        president_approved_by: submittedByPresident ? ctx.caller.userId : null,
-        president_approved_name: submittedByPresident
-          ? ctx.caller.fullName
-          : null,
-        president_approved_at: submittedByPresident ? now : null,
-        gs_approved_by: !submittedByPresident ? ctx.caller.userId : null,
-        gs_approved_name: !submittedByPresident ? ctx.caller.fullName : null,
-        gs_approved_at: !submittedByPresident ? now : null,
-        rejected_by: null,
-        rejected_by_name: null,
-        rejected_at: null,
-        rejection_reason: null,
-      })
+      .update(submitPatch)
       .eq("id", id)
       .select("*")
       .single();
@@ -88,21 +110,36 @@ export async function POST(
       details: { referenceNumber: existing.reference_number },
     });
 
-    const targetRole = submittedByPresident ? "general_secretary" : "president";
-    const targetLabel = submittedByPresident
-      ? "General Secretary"
-      : "President";
+    if (isApprover) {
+      const targetRole = submittedByPresident
+        ? "general_secretary"
+        : "president";
+      const targetLabel = submittedByPresident
+        ? "General Secretary"
+        : "President";
 
-    await notifyLetterStakeholders(supabase, {
-      workspaceId: String(existing.workspace_id),
-      origin: req.nextUrl.origin,
-      letterId: id,
-      referenceNumber: String(existing.reference_number),
-      subject: String(existing.subject),
-      title: `Official Letter Awaiting ${targetLabel} Approval`,
-      message: `${ctx.caller.fullName} signed and submitted letter ${existing.reference_number} for ${targetLabel} approval.`,
-      targetRoles: [targetRole],
-    });
+      await notifyLetterStakeholders(supabase, {
+        workspaceId: String(existing.workspace_id),
+        origin: req.nextUrl.origin,
+        letterId: id,
+        referenceNumber: String(existing.reference_number),
+        subject: String(existing.subject),
+        title: `Official Letter Awaiting ${targetLabel} Approval`,
+        message: `${ctx.caller.fullName} signed and submitted letter ${existing.reference_number} for ${targetLabel} approval.`,
+        targetRoles: [targetRole],
+      });
+    } else {
+      await notifyLetterStakeholders(supabase, {
+        workspaceId: String(existing.workspace_id),
+        origin: req.nextUrl.origin,
+        letterId: id,
+        referenceNumber: String(existing.reference_number),
+        subject: String(existing.subject),
+        title: "Official Letter Awaiting President & General Secretary Approval",
+        message: `${ctx.caller.fullName} (${ctx.caller.positionTitle || "Vice President"}) submitted letter ${existing.reference_number} for approval by both the President and General Secretary.`,
+        targetRoles: ["president", "general_secretary"],
+      });
+    }
 
     return NextResponse.json({
       letter: mapOfficialLetterRow(updated as Record<string, unknown>),

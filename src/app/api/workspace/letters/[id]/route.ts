@@ -41,12 +41,20 @@ export async function GET(
 
     const wsId = workspaceId || String(row.workspace_id);
     const ctx = await getCallerExecutiveContext(wsId);
-    if (!ctx.caller || (!ctx.caller.isPresident && !ctx.caller.isGeneralSecretary)) {
+    const isApprover = Boolean(
+      ctx.caller && (ctx.caller.isPresident || ctx.caller.isGeneralSecretary)
+    );
+    const isVpOwner = Boolean(
+      ctx.caller &&
+        ctx.caller.isVicePresident &&
+        row.created_by === ctx.caller.userId
+    );
+    if (!ctx.caller || (!isApprover && !isVpOwner)) {
       return NextResponse.json(
         {
           error:
             ctx.error ??
-            "Forbidden: Official Correspondence is restricted to the President and General Secretary.",
+            "Forbidden: Official Correspondence is restricted to the President, General Secretary, and the Vice President (own letters).",
         },
         { status: ctx.status ?? 403 }
       );
@@ -75,16 +83,18 @@ export async function GET(
       ),
       permissions: {
         canEdit:
-          (ctx.caller.isGeneralSecretary || ctx.caller.isPresident) &&
+          (isApprover || isVpOwner) &&
           isCreatorOrApprover &&
           !row.is_locked &&
           row.status !== "approved" &&
           row.status !== "pending_approval",
         canSubmit:
-          (ctx.caller.isGeneralSecretary || ctx.caller.isPresident) &&
+          (isApprover || isVpOwner) &&
           isCreatorOrApprover &&
           !row.is_locked &&
           (row.status === "draft" || row.status === "rejected"),
+        canApplyStamp:
+          isApprover && !row.is_locked && row.status !== "approved",
         canApproveAsPresident:
           ctx.caller.isPresident &&
           !row.is_locked &&
@@ -96,14 +106,12 @@ export async function GET(
           row.status === "pending_approval" &&
           !row.gs_approved_at,
         canReject:
-          (ctx.caller.isPresident || ctx.caller.isGeneralSecretary) &&
+          isApprover &&
           !row.is_locked &&
           row.status === "pending_approval",
-        canRevise:
-          (ctx.caller.isGeneralSecretary || ctx.caller.isPresident) &&
-          row.status === "approved",
+        canRevise: isApprover && row.status === "approved",
         canDelete:
-          (ctx.caller.isGeneralSecretary || ctx.caller.isPresident) &&
+          (isApprover || isVpOwner) &&
           isCreatorOrApprover &&
           !row.is_locked &&
           row.status === "draft",
@@ -147,43 +155,68 @@ export async function PATCH(
       );
     }
 
-    if (existing.status === "pending_approval") {
-      return NextResponse.json(
-        {
-          error:
-            "Letters awaiting approval cannot be edited without rejecting or returning to draft.",
-        },
-        { status: 409 }
-      );
-    }
-
     const ctx = await getCallerExecutiveContext(String(existing.workspace_id));
-    if (!ctx.caller || (!ctx.caller.isGeneralSecretary && !ctx.caller.isPresident)) {
+    const isApprover = Boolean(
+      ctx.caller && (ctx.caller.isGeneralSecretary || ctx.caller.isPresident)
+    );
+    const isVpOwner = Boolean(
+      ctx.caller &&
+        ctx.caller.isVicePresident &&
+        existing.created_by === ctx.caller.userId
+    );
+    if (!ctx.caller || (!isApprover && !isVpOwner)) {
       return NextResponse.json(
         {
           error:
-            "Only the President or General Secretary can edit official letters.",
+            "Only the President, General Secretary, or the authoring Vice President can edit this letter.",
         },
         { status: 403 }
       );
+    }
+
+    const isStampOnlyUpdate =
+      body.includeStamp !== undefined &&
+      body.letterDate === undefined &&
+      body.recipientName === undefined &&
+      body.subject === undefined &&
+      body.bodyHtml === undefined;
+
+    if (existing.status === "pending_approval") {
+      if (!isApprover || !isStampOnlyUpdate) {
+        return NextResponse.json(
+          {
+            error:
+              "Letters awaiting approval cannot be edited without rejecting or returning to draft.",
+          },
+          { status: 409 }
+        );
+      }
     }
 
     const defaults = await getDefaultSignatoryNames(
       supabase,
       String(existing.workspace_id)
     );
-    const patch: Record<string, unknown> = {
-      president_name: defaults.presidentName,
-      general_secretary_name: defaults.generalSecretaryName,
-    };
-    if (body.letterDate !== undefined)
-      patch.letter_date = String(body.letterDate).slice(0, 10);
-    if (body.recipientName !== undefined)
-      patch.recipient_name = String(body.recipientName);
-    if (body.subject !== undefined) patch.subject = String(body.subject);
-    if (body.bodyHtml !== undefined) patch.body_html = String(body.bodyHtml);
-    if (body.includeStamp !== undefined)
-      patch.include_stamp = Boolean(body.includeStamp);
+    const patch: Record<string, unknown> = isStampOnlyUpdate
+      ? { include_stamp: Boolean(body.includeStamp) }
+      : {
+          president_name: defaults.presidentName,
+          general_secretary_name: defaults.generalSecretaryName,
+        };
+    if (!isStampOnlyUpdate) {
+      if (body.letterDate !== undefined)
+        patch.letter_date = String(body.letterDate).slice(0, 10);
+      if (body.recipientName !== undefined)
+        patch.recipient_name = String(body.recipientName);
+      if (body.subject !== undefined) patch.subject = String(body.subject);
+      if (body.bodyHtml !== undefined) patch.body_html = String(body.bodyHtml);
+      if (body.includeStamp !== undefined && isApprover)
+        patch.include_stamp = Boolean(body.includeStamp);
+    }
+    if (!isApprover) {
+      // Vice President can never apply the official stamp or any signature
+      patch.include_stamp = false;
+    }
 
     const { data: updated, error: updateErr } = await supabase
       .from("official_letters")
@@ -229,7 +262,7 @@ export async function DELETE(
 
     const { data: existing } = await supabase
       .from("official_letters")
-      .select("id, workspace_id, status, is_locked")
+      .select("id, workspace_id, status, is_locked, created_by")
       .eq("id", id)
       .maybeSingle();
 
@@ -244,11 +277,19 @@ export async function DELETE(
     }
 
     const ctx = await getCallerExecutiveContext(String(existing.workspace_id));
-    if (!ctx.caller || (!ctx.caller.isGeneralSecretary && !ctx.caller.isPresident)) {
+    const isApprover = Boolean(
+      ctx.caller && (ctx.caller.isGeneralSecretary || ctx.caller.isPresident)
+    );
+    const isVpOwner = Boolean(
+      ctx.caller &&
+        ctx.caller.isVicePresident &&
+        existing.created_by === ctx.caller.userId
+    );
+    if (!ctx.caller || (!isApprover && !isVpOwner)) {
       return NextResponse.json(
         {
           error:
-            "Only the President or General Secretary can delete draft letters.",
+            "Only the President, General Secretary, or the authoring Vice President can delete draft letters.",
         },
         { status: 403 }
       );

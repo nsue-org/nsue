@@ -35,6 +35,7 @@ import type {
 interface LetterPermissions {
   canEdit: boolean;
   canSubmit: boolean;
+  canApplyStamp: boolean;
   canApproveAsPresident: boolean;
   canApproveAsGeneralSecretary: boolean;
   canReject: boolean;
@@ -86,7 +87,8 @@ export function LetterEditorView({ letterId }: { letterId: string }) {
       (currentExecutive.role === "general_secretary" ||
         currentExecutive.role === "president" ||
         currentExecutive.positionTitle === "General Secretary" ||
-        currentExecutive.positionTitle === "President")
+        currentExecutive.positionTitle === "President" ||
+        currentExecutive.positionTitle === "Vice President")
   );
 
   const [loading, setLoading] = useState(true);
@@ -103,6 +105,7 @@ export function LetterEditorView({ letterId }: { letterId: string }) {
   const [permissions, setPermissions] = useState<LetterPermissions>({
     canEdit: false,
     canSubmit: false,
+    canApplyStamp: false,
     canApproveAsPresident: false,
     canApproveAsGeneralSecretary: false,
     canReject: false,
@@ -179,16 +182,19 @@ export function LetterEditorView({ letterId }: { letterId: string }) {
     if (!letter || !permissions.canEdit) return letter;
     setSaving(true);
     try {
+      const payload: Record<string, unknown> = {
+        letterDate: letter.letterDate,
+        recipientName: letter.recipientName,
+        subject: letter.subject,
+        bodyHtml: letter.bodyHtml,
+      };
+      if (permissions.canApplyStamp) {
+        payload.includeStamp = letter.includeStamp;
+      }
       const res = await fetch(`/api/workspace/letters/${letter.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          letterDate: letter.letterDate,
-          recipientName: letter.recipientName,
-          subject: letter.subject,
-          bodyHtml: letter.bodyHtml,
-          includeStamp: letter.includeStamp,
-        }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to save draft");
@@ -206,14 +212,19 @@ export function LetterEditorView({ letterId }: { letterId: string }) {
   };
 
   const handleToggleStamp = async () => {
-    if (!letter || !permissions.canEdit) return;
+    if (!letter || !permissions.canApplyStamp) return;
     const nextStamp = !letter.includeStamp;
     updateField("includeStamp", nextStamp);
-    await fetch(`/api/workspace/letters/${letter.id}`, {
+    const res = await fetch(`/api/workspace/letters/${letter.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ includeStamp: nextStamp }),
-    }).catch(() => {});
+    }).catch(() => null);
+    if (res && !res.ok) {
+      updateField("includeStamp", !nextStamp);
+      const data = await res.json().catch(() => null);
+      showToast(data?.error || "Could not update official stamp");
+    }
   };
 
   const handleSubmitForApproval = async () => {
@@ -362,8 +373,8 @@ export function LetterEditorView({ letterId }: { letterId: string }) {
         </h1>
         <p className="text-[14px] text-[var(--ds-text-muted)] max-w-md">
           Official Correspondence and the NSUE Letterhead system are only
-          accessible to the Office of the President and the Office of the
-          General Secretary.
+          accessible to the Office of the President (President and Vice
+          President) and the Office of the General Secretary.
         </p>
         <Link
           href="/workspace"
@@ -680,20 +691,28 @@ export function LetterEditorView({ letterId }: { letterId: string }) {
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => void handleToggleStamp()}
-                  className={`w-full h-10 px-3 rounded-[10px] border text-[13px] font-medium flex items-center justify-center gap-2 transition-colors ${
-                    letter.includeStamp
-                      ? "bg-[#d0f4d8] border-[#0f6220]/40 text-[#0f6220]"
-                      : "bg-[var(--ds-bg-secondary)] border-[var(--ds-border-hairline)] text-[var(--ds-text-primary)] hover:bg-[var(--ds-bg-canvas)]"
-                  }`}
-                >
-                  <Stamp className="w-4 h-4" />
-                  {letter.includeStamp
-                    ? "Official NSUE Stamp Applied (Click to Remove)"
-                    : "Apply Official NSUE Stamp"}
-                </button>
+                {permissions.canApplyStamp ? (
+                  <button
+                    type="button"
+                    onClick={() => void handleToggleStamp()}
+                    className={`w-full h-10 px-3 rounded-[10px] border text-[13px] font-medium flex items-center justify-center gap-2 transition-colors ${
+                      letter.includeStamp
+                        ? "bg-[#d0f4d8] border-[#0f6220]/40 text-[#0f6220]"
+                        : "bg-[var(--ds-bg-secondary)] border-[var(--ds-border-hairline)] text-[var(--ds-text-primary)] hover:bg-[var(--ds-bg-canvas)]"
+                    }`}
+                  >
+                    <Stamp className="w-4 h-4" />
+                    {letter.includeStamp
+                      ? "Official NSUE Stamp Applied (Click to Remove)"
+                      : "Apply Official NSUE Stamp"}
+                  </button>
+                ) : (
+                  <div className="p-2.5 rounded-[8px] border border-dashed border-[var(--ds-border-hairline)] bg-[var(--ds-bg-secondary)]/40 text-[12px] text-[var(--ds-text-muted)]">
+                    Only the President or General Secretary can apply the
+                    official NSUE stamp and signatures. Once you submit this
+                    letter, it will remain pending until both approve it.
+                  </div>
+                )}
               </div>
             </div>
           ) : (
@@ -726,6 +745,22 @@ export function LetterEditorView({ letterId }: { letterId: string }) {
                     <span className="text-[#a16c00]">Pending</span>
                   )}
                 </div>
+                {permissions.canApplyStamp && (
+                  <button
+                    type="button"
+                    onClick={() => void handleToggleStamp()}
+                    className={`mt-2 w-full h-9 px-3 rounded-[8px] border text-[12px] font-medium flex items-center justify-center gap-2 transition-colors ${
+                      letter.includeStamp
+                        ? "bg-[#d0f4d8] border-[#0f6220]/40 text-[#0f6220]"
+                        : "bg-[var(--ds-bg-canvas)] border-[var(--ds-border-hairline)] text-[var(--ds-text-primary)] hover:bg-[var(--ds-bg-secondary)]"
+                    }`}
+                  >
+                    <Stamp className="w-3.5 h-3.5" />
+                    {letter.includeStamp
+                      ? "Official NSUE Stamp Applied (Click to Remove)"
+                      : "Apply Official NSUE Stamp"}
+                  </button>
+                )}
               </div>
             </div>
           )}
