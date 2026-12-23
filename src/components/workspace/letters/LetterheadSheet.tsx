@@ -43,15 +43,21 @@ function splitHtmlIntoBlocks(html: string): string[] {
   wrapper.innerHTML = trimmed;
   const blocks: string[] = [];
 
-  wrapper.childNodes.forEach((node) => {
+  function pushNode(node: Node) {
     if (node.nodeType === Node.TEXT_NODE) {
       const text = node.textContent?.trim();
       if (text) blocks.push(`<p>${text}</p>`);
     } else if (node.nodeType === Node.ELEMENT_NODE) {
       const el = node as HTMLElement;
-      blocks.push(el.outerHTML);
+      if (el.tagName.toLowerCase() !== "table" && el.querySelector("table")) {
+        el.childNodes.forEach(pushNode);
+      } else {
+        blocks.push(el.outerHTML);
+      }
     }
-  });
+  }
+
+  wrapper.childNodes.forEach(pushNode);
 
   return blocks.length > 0 ? blocks : [trimmed];
 }

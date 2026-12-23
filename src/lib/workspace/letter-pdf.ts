@@ -128,92 +128,100 @@ function extractBodyBlocks(html: string): BodyBlock[] {
     );
   }
 
-  wrapper.childNodes.forEach((node) => {
-    if (node.nodeType === Node.TEXT_NODE) {
-      const txt = node.textContent ?? "";
-      if (txt.trim()) {
-        blocks.push({
-          runs: [{ text: txt, bold: false, italic: false, underline: false }],
-          kind: "text",
-          gapAfter: 0,
-        });
+  function processContainer(container: Node) {
+    container.childNodes.forEach((node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const txt = node.textContent ?? "";
+        if (txt.trim()) {
+          blocks.push({
+            runs: [{ text: txt, bold: false, italic: false, underline: false }],
+            kind: "text",
+            gapAfter: 0,
+          });
+        }
+        return;
       }
-      return;
-    }
-    if (node.nodeType !== Node.ELEMENT_NODE) return;
-    const el = node as HTMLElement;
-    const tag = el.tagName.toLowerCase();
-    if (tag === "table") {
-      const trNodes = Array.from(el.querySelectorAll("tr"));
-      const rows: TableRowData[] = [];
-      let colCount = 1;
+      if (node.nodeType !== Node.ELEMENT_NODE) return;
+      const el = node as HTMLElement;
+      const tag = el.tagName.toLowerCase();
 
-      for (const tr of trNodes) {
-        const cellNodes = Array.from(tr.children).filter((child) => {
-          const ct = child.tagName.toLowerCase();
-          return ct === "td" || ct === "th";
-        }) as HTMLElement[];
-        if (cellNodes.length === 0) continue;
+      if (tag === "table") {
+        const trNodes = Array.from(el.querySelectorAll("tr"));
+        const rows: TableRowData[] = [];
+        let colCount = 1;
 
-        let spanSum = 0;
-        const cells: TableCellData[] = cellNodes.map((cell) => {
-          const isHeader = cell.tagName.toLowerCase() === "th";
-          const colSpan = Math.max(1, Number(cell.getAttribute("colspan")) || 1);
-          spanSum += colSpan;
+        for (const tr of trNodes) {
+          const cellNodes = Array.from(tr.children).filter((child) => {
+            const ct = child.tagName.toLowerCase();
+            return ct === "td" || ct === "th";
+          }) as HTMLElement[];
+          if (cellNodes.length === 0) continue;
+
+          let spanSum = 0;
+          const cells: TableCellData[] = cellNodes.map((cell) => {
+            const isHeader = cell.tagName.toLowerCase() === "th";
+            const colSpan = Math.max(1, Number(cell.getAttribute("colspan")) || 1);
+            spanSum += colSpan;
+            const runs: TextRun[] = [];
+            collectCellRuns(cell, isHeader, false, false, runs);
+            // Trim trailing newline added by block child inside cell
+            while (runs.length > 0 && runs[runs.length - 1].text === "\n") {
+              runs.pop();
+            }
+            return { runs, colSpan, isHeader };
+          });
+
+          colCount = Math.max(colCount, spanSum);
+          const isHeaderRow =
+            tr.parentElement?.tagName.toLowerCase() === "thead" ||
+            cells.every((c) => c.isHeader);
+          rows.push({ cells, isHeader: isHeaderRow });
+        }
+
+        if (rows.length > 0) {
+          blocks.push({
+            kind: "table",
+            table: {
+              rows,
+              bordered: isTableBordered(el),
+              colCount,
+            },
+            gapAfter: 9,
+          });
+        }
+      } else if (tag === "ul" || tag === "ol") {
+        const items = el.querySelectorAll("li");
+        items.forEach((li, i) => {
           const runs: TextRun[] = [];
-          collectCellRuns(cell, isHeader, false, false, runs);
-          // Trim trailing newline added by block child inside cell
-          while (runs.length > 0 && runs[runs.length - 1].text === "\n") {
-            runs.pop();
-          }
-          return { runs, colSpan, isHeader };
+          const prefix = tag === "ol" ? `${i + 1}. ` : "• ";
+          runs.push({ text: prefix, bold: true, italic: false, underline: false });
+          collectRuns(li, false, false, false, runs);
+          const isLastItem = i === items.length - 1;
+          // Matches CSS: li { margin-bottom: 3px; } and ul/ol { margin-bottom: 9px; }
+          blocks.push({
+            runs,
+            kind: "bullet",
+            gapAfter: isLastItem ? 9 : 3,
+          });
         });
-
-        colCount = Math.max(colCount, spanSum);
-        const isHeaderRow =
-          tr.parentElement?.tagName.toLowerCase() === "thead" ||
-          cells.every((c) => c.isHeader);
-        rows.push({ cells, isHeader: isHeaderRow });
-      }
-
-      if (rows.length > 0) {
-        blocks.push({
-          kind: "table",
-          table: {
-            rows,
-            bordered: isTableBordered(el),
-            colCount,
-          },
-          gapAfter: 9,
-        });
-      }
-    } else if (tag === "ul" || tag === "ol") {
-      const items = el.querySelectorAll("li");
-      items.forEach((li, i) => {
+      } else if (el.querySelector("table, ul, ol")) {
+        // Unwrap containers (like <div> or <p>) that wrap a <table> or list
+        processContainer(el);
+      } else if (tag === "p") {
         const runs: TextRun[] = [];
-        const prefix = tag === "ol" ? `${i + 1}. ` : "• ";
-        runs.push({ text: prefix, bold: true, italic: false, underline: false });
-        collectRuns(li, false, false, false, runs);
-        const isLastItem = i === items.length - 1;
-        // Matches CSS: li { margin-bottom: 3px; } and ul/ol { margin-bottom: 9px; }
-        blocks.push({
-          runs,
-          kind: "bullet",
-          gapAfter: isLastItem ? 9 : 3,
-        });
-      });
-    } else if (tag === "p") {
-      const runs: TextRun[] = [];
-      collectRuns(el, false, false, false, runs);
-      // Matches CSS: .nsue-letter-body p { margin: 0 0 8.5px 0; }
-      blocks.push({ runs, kind: "p", gapAfter: 8.5 });
-    } else {
-      const runs: TextRun[] = [];
-      collectRuns(el, false, false, false, runs);
-      // Matches CSS: .nsue-letter-body div has no default bottom margin
-      blocks.push({ runs, kind: "div", gapAfter: 0 });
-    }
-  });
+        collectRuns(el, false, false, false, runs);
+        // Matches CSS: .nsue-letter-body p { margin: 0 0 8.5px 0; }
+        blocks.push({ runs, kind: "p", gapAfter: 8.5 });
+      } else {
+        const runs: TextRun[] = [];
+        collectRuns(el, false, false, false, runs);
+        // Matches CSS: .nsue-letter-body div has no default bottom margin
+        blocks.push({ runs, kind: "div", gapAfter: 0 });
+      }
+    });
+  }
+
+  processContainer(wrapper);
 
   if (blocks.length > 0) {
     blocks[blocks.length - 1].gapAfter = 0;

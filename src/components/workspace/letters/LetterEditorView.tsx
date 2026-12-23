@@ -258,22 +258,28 @@ export function LetterEditorView({ letterId }: { letterId: string }) {
 
     editor.focus();
     const sel = window.getSelection();
-    let inserted = false;
-    if (savedRangeRef.current && editor.contains(savedRangeRef.current.commonAncestorContainer)) {
-      const range = savedRangeRef.current;
-      range.deleteContents();
-      range.insertNode(trailingPara);
-      range.insertNode(table);
-      inserted = true;
-    } else if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) {
-      const range = sel.getRangeAt(0);
-      range.deleteContents();
-      range.insertNode(trailingPara);
-      range.insertNode(table);
-      inserted = true;
-    }
+    const activeRange =
+      savedRangeRef.current &&
+      editor.contains(savedRangeRef.current.commonAncestorContainer)
+        ? savedRangeRef.current
+        : sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)
+          ? sel.getRangeAt(0)
+          : null;
 
-    if (!inserted) {
+    if (activeRange) {
+      // Find the top-level block child inside `editor` so <table> is never nested inside <p>/<div>
+      let topBlock: Node | null = activeRange.startContainer;
+      while (topBlock && topBlock.parentNode && topBlock.parentNode !== editor) {
+        topBlock = topBlock.parentNode;
+      }
+      if (topBlock && topBlock.parentNode === editor) {
+        editor.insertBefore(table, topBlock.nextSibling);
+        editor.insertBefore(trailingPara, table.nextSibling);
+      } else {
+        editor.appendChild(table);
+        editor.appendChild(trailingPara);
+      }
+    } else {
       editor.appendChild(table);
       editor.appendChild(trailingPara);
     }
