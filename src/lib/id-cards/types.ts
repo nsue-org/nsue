@@ -188,7 +188,7 @@ export const CORRECTION_PRESETS: Array<{
   },
   {
     id: "missing_eligibility",
-    label: "Student ID or Attestation Letter (إفادة قيد دراسي) is unclear or invalid",
+    label: "School ID or attestation letter (إفادة قيد دراسي) is unclear or invalid",
     fields: ["eligibility_doc"],
   },
   {

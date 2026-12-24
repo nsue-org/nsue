@@ -320,7 +320,7 @@ function StatusTrackerInner() {
                 className="rounded-[12px] border border-[rgba(0,0,0,0.14)] bg-[#fafaf9] p-5 space-y-3.5"
               >
                 <div className="text-[14px] font-medium text-[rgba(0,0,0,0.92)]">
-                  Payment pending — {formatMoney(app.total_amount, app.currency)}
+                  Payment pending: {formatMoney(app.total_amount, app.currency)}
                 </div>
                 <FilePick label="Upload InstaPay receipt" file={payFile} onChange={setPayFile} accept="image/*,application/pdf" />
                 <input

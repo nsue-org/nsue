@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
     }
     if (!eligibilityDocPath) {
       return NextResponse.json(
-        { error: "Please upload your Student ID or Attestation Letter (إفادة قيد دراسي)." },
+        { error: "Please upload your School ID or attestation letter (إفادة قيد دراسي)." },
         { status: 400 }
       );
     }

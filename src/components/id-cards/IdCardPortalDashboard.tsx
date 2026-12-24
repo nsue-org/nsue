@@ -678,12 +678,12 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
                 <DetailRow label="University" value={selectedApp.university} />
                 <DetailRow
                   label="Faculty / department"
-                  value={[selectedApp.faculty, selectedApp.department].filter(Boolean).join(" / ") || "—"}
+                  value={[selectedApp.faculty, selectedApp.department].filter(Boolean).join(" / ") || "Not provided"}
                 />
                 <DetailRow label="Email" value={selectedApp.email} />
-                <DetailRow label="WhatsApp / phone" value={selectedApp.phone || "—"} />
-                <DetailRow label="Date of birth" value={selectedApp.date_of_birth || "—"} />
-                <DetailRow label="Passport number" value={selectedApp.passport_number || "—"} mono />
+                <DetailRow label="WhatsApp / phone" value={selectedApp.phone || "Not provided"} />
+                <DetailRow label="Date of birth" value={selectedApp.date_of_birth || "Not provided"} />
+                <DetailRow label="Passport number" value={selectedApp.passport_number || "Not provided"} mono />
               </section>
 
               {/* Card + Merch Packing List */}

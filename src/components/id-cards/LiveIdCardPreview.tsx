@@ -198,12 +198,12 @@ export function LiveIdCardPreview({
 
       // 7. English details column (Montserrat)
       const engRows: Array<[string, string]> = [
-        ["Institution: ", university || "—"],
-        ["Field: ", faculty || "—"],
-        ["Dept.: ", department || "—"],
+        ["Institution: ", university || ""],
+        ["Field: ", faculty || ""],
+        ["Dept.: ", department || ""],
         ["Academic Year: ", "2026/2027"],
-        ["D.O.B.: ", dateOfBirth || "—"],
-        ["Passport: ", passportNumber ? maskPassport(passportNumber) : "—"],
+        ["D.O.B.: ", dateOfBirth || ""],
+        ["Passport: ", passportNumber ? maskPassport(passportNumber) : ""],
       ];
 
       let ey = 398;
@@ -224,12 +224,12 @@ export function LiveIdCardPreview({
       ctx.fillStyle = "#064D24";
       ctx.font = `700 16px ${cairoFamily}`;
       const arLines = [
-        `الجامعة: ${shortUni(university || "—").slice(0, 18)}`,
-        `الاسم: ${(nameArabic?.trim() || "—").slice(0, 20)}`,
-        `الكلية: ${(faculty || "—").slice(0, 18)}`,
+        `الجامعة: ${shortUni(university || "").slice(0, 18)}`,
+        `الاسم: ${(nameArabic?.trim() || "").slice(0, 20)}`,
+        `الكلية: ${(faculty || "").slice(0, 18)}`,
         `العام الدراسي: 2026/2027`,
-        `ت. الميلاد: ${dateOfBirth || "—"}`,
-        `رقم الجواز: ${passportNumber ? maskPassport(passportNumber) : "—"}`,
+        `ت. الميلاد: ${dateOfBirth || ""}`,
+        `رقم الجواز: ${passportNumber ? maskPassport(passportNumber) : ""}`,
       ];
       let ay = 398;
       for (const line of arLines) {
@@ -247,7 +247,7 @@ export function LiveIdCardPreview({
       ctx.textAlign = "center";
       for (let wy = -520; wy <= 520; wy += 170) {
         for (let wx = -700; wx <= 700; wx += 520) {
-          ctx.fillText("SAMPLE — NOT FOR PRINT", wx, wy);
+          ctx.fillText("SAMPLE · NOT FOR PRINT", wx, wy);
         }
       }
       ctx.restore();

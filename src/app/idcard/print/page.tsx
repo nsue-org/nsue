@@ -28,7 +28,7 @@ function formatDateSlash(iso: string | null | undefined, addYear = false): strin
 }
 
 function formatDob(dob: string | null): string {
-  if (!dob) return "—";
+  if (!dob) return "";
   const parts = dob.split("-");
   if (parts.length !== 3) return dob;
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
@@ -244,10 +244,10 @@ function PrintSheetInner() {
                       Institution: <strong>{card.university}</strong>
                     </div>
                     <div>
-                      Field: <strong>{card.faculty || "—"}</strong>
+                      Field: <strong>{card.faculty || ""}</strong>
                     </div>
                     <div>
-                      Dept.: <strong>{card.department || "—"}</strong>
+                      Dept.: <strong>{card.department || ""}</strong>
                     </div>
                     <div>
                       Academic Year: <strong>2026/2027</strong>
@@ -256,7 +256,7 @@ function PrintSheetInner() {
                       D.O.B.: <strong>{formatDob(card.date_of_birth)}</strong>
                     </div>
                     <div>
-                      Passport Number: <strong>{card.passport_number || "—"}</strong>
+                      Passport Number: <strong>{card.passport_number || ""}</strong>
                     </div>
                   </div>
 
@@ -274,12 +274,12 @@ function PrintSheetInner() {
                       maxWidth: "255px",
                     }}
                   >
-                    <div>الاسم: {card.name_arabic || "—"}</div>
+                    <div>الاسم: {card.name_arabic || ""}</div>
                     <div>الجامعة: {card.university.replace(/ University$/i, "")}</div>
-                    <div>الكلية: {card.faculty || "—"}</div>
+                    <div>الكلية: {card.faculty || ""}</div>
                     <div>العام الدراسي: 2026/2027</div>
                     <div>ت. الميلاد: {formatDob(card.date_of_birth)}</div>
-                    <div>رقم الجواز: {card.passport_number || "—"}</div>
+                    <div>رقم الجواز: {card.passport_number || ""}</div>
                   </div>
                 </div>
 

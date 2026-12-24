@@ -146,7 +146,7 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     category: "cap",
     slug: "cap-black-embroidered",
     name: "NSUE Embroidered Crest Cap",
-    variant_label: "Crest — Black",
+    variant_label: "Crest (Black)",
     description: "Structured black cap with embroidered NSUE crest.",
     price: 120,
     available_sizes: [],
@@ -161,7 +161,7 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     category: "cap",
     slug: "cap-classic-white",
     name: "NSUE Embroidered Crest Cap",
-    variant_label: "Crest — White",
+    variant_label: "Crest (White)",
     description: "White cap with embroidered NSUE crest.",
     price: 120,
     available_sizes: [],
@@ -176,7 +176,7 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     category: "cap",
     slug: "cap-nigerian-green",
     name: "NSUE Embroidered Crest Cap",
-    variant_label: "Crest — Green",
+    variant_label: "Crest (Green)",
     description: "Green cap with embroidered NSUE crest.",
     price: 120,
     available_sizes: [],
@@ -191,7 +191,7 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     category: "cap",
     slug: "cap-line-white",
     name: "NSUE Line Logo Cap",
-    variant_label: "Line — White",
+    variant_label: "Line (White)",
     description: "White cap with embroidered NSUE oval line patch.",
     price: 120,
     available_sizes: [],
@@ -206,7 +206,7 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     category: "cap",
     slug: "cap-line-black",
     name: "NSUE Line Logo Cap",
-    variant_label: "Line — Black",
+    variant_label: "Line (Black)",
     description: "Black cap with embroidered NSUE oval line patch.",
     price: 120,
     available_sizes: [],
@@ -810,13 +810,13 @@ export function IdCardApplyWizard() {
                   Apply for your official NSUE ID card.
                 </h1>
                 <p className="text-[16px] sm:text-[17px] leading-[1.55] text-[#78736f] max-w-[46ch]">
-                  The faster, easier way to get your NSUE student ID card — apply online in
+                  The faster, easier way to get your NSUE student ID card. Apply online in
                   moments, from anywhere.
                 </p>
               </div>
 
               <div className="border-t border-[rgba(0,0,0,0.1)] pt-5 grid gap-2 sm:grid-cols-2 text-[14px] text-[rgba(0,0,0,0.75)]">
-                <div>Student ID or attestation letter (قيد دراسي)</div>
+                <div>School ID or attestation letter (قيد دراسي)</div>
                 <div>Clean portrait photo</div>
                 <div>Date of birth and passport number</div>
                 <div>Pay now on InstaPay or pay later</div>
@@ -973,7 +973,7 @@ export function IdCardApplyWizard() {
             <div className="space-y-8">
               <StepHeading
                 title="Identity details"
-                subtitle="Private — visible only to authorized NSUE reviewers and never shown publicly."
+                subtitle="Private. Visible only to authorized NSUE reviewers and never shown publicly."
               />
               <div className="space-y-6">
                 <Field label="Date of birth">
@@ -1084,7 +1084,7 @@ export function IdCardApplyWizard() {
                       ) : draft.uploadedFiles.profile_photo?.storagePath ? (
                         <p className="text-[13px] text-[#006837] font-medium inline-flex items-center gap-1.5">
                           <Check size={14} />
-                          <span>Background removed — tap to replace</span>
+                          <span>Background removed. Tap to replace.</span>
                         </p>
                       ) : (
                         <p className="text-[13px] text-[#78736f]">Tap to choose a photo</p>
@@ -1221,7 +1221,7 @@ export function IdCardApplyWizard() {
                 </div>
               ) : null}
 
-              <div className="grid grid-cols-3 gap-3 sm:gap-4">
+              <div className="grid grid-cols-3 gap-2 sm:gap-4">
                 {pins.map((pin) => {
                   const selected = draft.selectedMerch.some((s) => s.merchItemId === pin.id);
                   return (
@@ -1229,18 +1229,18 @@ export function IdCardApplyWizard() {
                       key={pin.id}
                       type="button"
                       onClick={() => toggleMerchItem(pin)}
-                      className="group text-left cursor-pointer space-y-2"
+                      className="group text-left cursor-pointer space-y-1.5 sm:space-y-2 min-w-0"
                     >
                       <div
-                        className={`relative aspect-square rounded-[12px] bg-[#fafaf9] border flex items-center justify-center p-3 transition-colors ${
+                        className={`relative aspect-square rounded-[10px] sm:rounded-[12px] bg-[#fafaf9] border flex items-center justify-center p-2 sm:p-3 transition-colors ${
                           selected
                             ? "border-[#008751]"
                             : "border-[rgba(0,0,0,0.08)] group-hover:border-[rgba(0,0,0,0.22)]"
                         }`}
                       >
                         {selected ? (
-                          <span className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#008751] text-white">
-                            <Check size={11} strokeWidth={2.5} />
+                          <span className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-[#008751] text-white">
+                            <Check size={10} strokeWidth={2.5} />
                           </span>
                         ) : null}
                         <img
@@ -1250,10 +1250,10 @@ export function IdCardApplyWizard() {
                         />
                       </div>
                       <div className="space-y-0.5">
-                        <div className="text-[12.5px] font-medium text-[rgba(0,0,0,0.92)] leading-tight">
+                        <div className="text-[11px] sm:text-[12.5px] font-medium text-[rgba(0,0,0,0.92)] leading-tight">
                           {pin.variant_label || pin.name}
                         </div>
-                        <div className="text-[12px] tabular-nums text-[#78736f]">
+                        <div className="text-[10.5px] sm:text-[12px] tabular-nums text-[#78736f]">
                           {formatMoney(pin.price, settings.currency)}
                         </div>
                       </div>
@@ -1294,16 +1294,16 @@ export function IdCardApplyWizard() {
               />
 
               {tshirts[0]?.hero_image_url ? (
-                <div className="overflow-hidden rounded-[12px] h-48 sm:h-56 bg-[#f5f5f4]">
+                <div className="overflow-hidden rounded-[12px] h-64 sm:h-[340px] bg-[#f5f5f4]">
                   <img
                     src={tshirts[0].hero_image_url}
                     alt="NSUE polo shirt"
-                    className="h-full w-full object-cover object-top"
+                    className="h-full w-full object-cover object-[50%_22%]"
                   />
                 </div>
               ) : null}
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-3 gap-2 sm:gap-4">
                 {tshirts.map((shirt) => {
                   const sel = draft.selectedMerch.find((s) => s.merchItemId === shirt.id);
                   const sizes =
@@ -1313,22 +1313,24 @@ export function IdCardApplyWizard() {
                   const showSizes = Boolean(sel) || sizePickerForId === shirt.id;
 
                   return (
-                    <div key={shirt.id} className="space-y-2">
+                    <div key={shirt.id} className="space-y-1.5 sm:space-y-2 min-w-0">
                       <button
                         type="button"
                         onClick={() => setSizePickerForId(shirt.id)}
-                        className="w-full text-left cursor-pointer group space-y-2"
+                        className="w-full text-left cursor-pointer group space-y-1.5 sm:space-y-2"
                       >
                         <div
-                          className={`relative aspect-[3/4] overflow-hidden rounded-[12px] border transition-colors bg-[#f5f5f4] ${
+                          className={`relative aspect-[3/4] overflow-hidden rounded-[10px] sm:rounded-[12px] border transition-colors bg-[#f5f5f4] ${
                             sel
                               ? "border-[#008751]"
+                              : sizePickerForId === shirt.id
+                              ? "border-[rgba(0,0,0,0.35)] sm:border-[rgba(0,0,0,0.08)]"
                               : "border-[rgba(0,0,0,0.08)] group-hover:border-[rgba(0,0,0,0.22)]"
                           }`}
                         >
                           {sel ? (
-                            <span className="absolute top-2 right-2 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-[#008751] text-white">
-                              <Check size={11} strokeWidth={2.5} />
+                            <span className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-10 flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-[#008751] text-white">
+                              <Check size={10} strokeWidth={2.5} />
                             </span>
                           ) : null}
                           <img
@@ -1337,18 +1339,18 @@ export function IdCardApplyWizard() {
                             className="h-full w-full object-cover"
                           />
                         </div>
-                        <div className="flex items-baseline justify-between gap-2">
-                          <span className="text-[13px] font-medium text-[rgba(0,0,0,0.92)]">
+                        <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-2">
+                          <span className="text-[11px] sm:text-[13px] font-medium text-[rgba(0,0,0,0.92)] leading-tight">
                             {shirt.variant_label || shirt.name}
                           </span>
-                          <span className="text-[12px] tabular-nums text-[#78736f]">
+                          <span className="text-[10.5px] sm:text-[12px] tabular-nums text-[#78736f]">
                             {formatMoney(shirt.price, settings.currency)}
                           </span>
                         </div>
                       </button>
 
                       {showSizes ? (
-                        <div className="flex flex-wrap gap-1 pt-0.5">
+                        <div className="hidden sm:flex flex-wrap gap-1 pt-0.5">
                           {sizes.map((sz) => {
                             const active = sel?.selectedSize === sz;
                             return (
@@ -1372,6 +1374,57 @@ export function IdCardApplyWizard() {
                   );
                 })}
               </div>
+
+              {(() => {
+                const activeShirt =
+                  tshirts.find((s) => s.id === sizePickerForId) ??
+                  tshirts.find((s) =>
+                    draft.selectedMerch.some((m) => m.merchItemId === s.id)
+                  );
+                if (!activeShirt) return null;
+                const sel = draft.selectedMerch.find(
+                  (m) => m.merchItemId === activeShirt.id
+                );
+                const sizes =
+                  activeShirt.available_sizes && activeShirt.available_sizes.length > 0
+                    ? activeShirt.available_sizes
+                    : ["S", "M", "L", "XL", "XXL"];
+                return (
+                  <div className="sm:hidden rounded-[10px] border border-[rgba(0,0,0,0.1)] bg-[#fafaf9] p-3 space-y-2">
+                    <div className="flex items-center justify-between text-[12px]">
+                      <span className="font-medium text-[rgba(0,0,0,0.9)]">
+                        Size: {activeShirt.variant_label || activeShirt.name}
+                      </span>
+                      {sel?.selectedSize ? (
+                        <span className="text-[#006837] font-medium">
+                          {sel.selectedSize}
+                        </span>
+                      ) : (
+                        <span className="text-[#78736f]">Tap to select</span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {sizes.map((sz) => {
+                        const active = sel?.selectedSize === sz;
+                        return (
+                          <button
+                            key={sz}
+                            type="button"
+                            onClick={() => toggleMerchItem(activeShirt, sz)}
+                            className={`h-9 min-w-[44px] px-3 rounded-[8px] text-[12.5px] font-medium border transition-colors cursor-pointer ${
+                              active
+                                ? "bg-[#008751] border-[#008751] text-white"
+                                : "bg-white border-[rgba(0,0,0,0.14)] text-[rgba(0,0,0,0.85)]"
+                            }`}
+                          >
+                            {sz}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
 
               <ActionRow label="Continue" onClick={() => goNext(true)} secondaryLabel="Skip" onSecondary={() => goNext(true)} />
             </div>
@@ -1568,7 +1621,7 @@ export function IdCardApplyWizard() {
                       className="h-28 w-auto rounded-[8px] border border-[rgba(0,0,0,0.1)] object-contain bg-white"
                     />
                     <span className="text-[13px] font-medium text-[#006837]">
-                      Receipt attached — tap to replace
+                      Receipt attached. Tap to replace.
                     </span>
                   </div>
                 ) : (
