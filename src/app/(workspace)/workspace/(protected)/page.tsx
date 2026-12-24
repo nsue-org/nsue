@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   Calendar,
+  CreditCard,
   Gavel,
   Lock,
   LogOut,
@@ -465,18 +466,31 @@ export default function GeneralUnionDashboardPage() {
               ) : null}
 
               {currentExecutive?.role === "general_secretary" ? (
-                <button
-                  type="button"
-                  onClick={() => setTeamOpen(true)}
-                  className={getButtonClasses({
-                    variant: "outline",
-                    size: "md",
-                  })}
-                  style={{ borderRadius: "var(--ds-btn-radius)" }}
-                >
-                  <Settings size={15} />
-                  <span>Manage team</span>
-                </button>
+                <>
+                  <Link
+                    href="/workspace/id-cards"
+                    className={getButtonClasses({
+                      variant: "outline",
+                      size: "md",
+                    })}
+                    style={{ borderRadius: "var(--ds-btn-radius)" }}
+                  >
+                    <CreditCard size={15} />
+                    <span>ID Card Portal</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setTeamOpen(true)}
+                    className={getButtonClasses({
+                      variant: "outline",
+                      size: "md",
+                    })}
+                    style={{ borderRadius: "var(--ds-btn-radius)" }}
+                  >
+                    <Settings size={15} />
+                    <span>Manage team</span>
+                  </button>
+                </>
               ) : null}
 
               <button

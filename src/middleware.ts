@@ -1,13 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const FORMS_HOSTS = new Set(["forms.nsue.org", "form.nsue.org"]);
+const IDCARD_HOSTS = new Set(["idcard.nsue.org", "idcards.nsue.org"]);
 
 /**
  * 1. Redirects percent-encoded dynamic segment brackets (%5B / %5D) in
  *    /_next/static/ asset URLs to literal brackets ([ / ]) so Cloudflare
  *    Workers Static Assets can serve the chunk directly.
- * 2. Routes forms.nsue.org / form.nsue.org cleanly into the modular
- *    /workspace/forms studio on the exact same Cloudflare deployment.
+ * 2. Routes forms.nsue.org / form.nsue.org cleanly into /workspace/forms.
+ * 3. Routes idcard.nsue.org / idcards.nsue.org cleanly into /idcard on the
+ *    exact same Cloudflare Workers deployment.
  */
 export function middleware(request: NextRequest) {
   const url = new URL(request.url);
@@ -20,21 +22,36 @@ export function middleware(request: NextRequest) {
   }
 
   const host = (request.headers.get("host") ?? "").split(":")[0].toLowerCase();
+  const isBypassedAsset =
+    url.pathname.startsWith("/_next/") ||
+    url.pathname.startsWith("/api/") ||
+    url.pathname.startsWith("/assets/") ||
+    url.pathname.startsWith("/fonts/") ||
+    url.pathname.startsWith("/Union") ||
+    url.pathname.startsWith("/favicon") ||
+    url.pathname.startsWith("/icon") ||
+    url.pathname.startsWith("/apple-icon") ||
+    url.pathname.startsWith("/manifest");
+
   if (
     FORMS_HOSTS.has(host) &&
-    !url.pathname.startsWith("/_next/") &&
-    !url.pathname.startsWith("/api/") &&
-    !url.pathname.startsWith("/assets/") &&
-    !url.pathname.startsWith("/fonts/") &&
-    !url.pathname.startsWith("/workspace/") &&
-    !url.pathname.startsWith("/favicon") &&
-    !url.pathname.startsWith("/icon") &&
-    !url.pathname.startsWith("/apple-icon") &&
-    !url.pathname.startsWith("/manifest")
+    !isBypassedAsset &&
+    !url.pathname.startsWith("/workspace/")
   ) {
     const rewriteUrl = request.nextUrl.clone();
     rewriteUrl.pathname =
       url.pathname === "/" ? "/workspace/forms" : `/workspace/forms${url.pathname}`;
+    return NextResponse.rewrite(rewriteUrl);
+  }
+
+  if (
+    IDCARD_HOSTS.has(host) &&
+    !isBypassedAsset &&
+    !url.pathname.startsWith("/idcard")
+  ) {
+    const rewriteUrl = request.nextUrl.clone();
+    rewriteUrl.pathname =
+      url.pathname === "/" ? "/idcard" : `/idcard${url.pathname}`;
     return NextResponse.rewrite(rewriteUrl);
   }
 
