@@ -680,10 +680,10 @@ export default function WorkspaceIdCardsAdminPage() {
             <div className="border-t border-[#e6e5e3] pt-6 space-y-3">
               <div>
                 <h3 className="text-[14px] font-semibold text-[#2c2c2b]">
-                  Private print templates
+                  Private print templates (optional override)
                 </h3>
                 <p className="text-[12.5px] text-[#7d7a75]">
-                  Stored privately in Supabase (<span className="font-mono">nsue-id-templates</span>) — accessible only to Print Coordinator and Admin. Upload the 4 clean PNGs from <span className="font-mono">private-assets/id-cards/clean-bases/</span>.
+                  All 4 clean 600 DPI card templates are already built in privately and ready to print. Only upload here if you want to replace them later.
                 </p>
               </div>
               <div className="divide-y divide-[#f0efed] border border-[#e6e5e3] rounded-[8px]">

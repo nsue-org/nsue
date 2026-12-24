@@ -10,8 +10,10 @@ import {
   ChevronUp,
   Copy,
   FileText,
+  Loader2,
   RotateCcw,
   Share2,
+  Trash2,
   Upload,
 } from "lucide-react";
 import { LiveIdCardPreview } from "@/components/id-cards/LiveIdCardPreview";
@@ -58,8 +60,8 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     description: "Lapel pin featuring the NSUE seal, Nigeria map, and motto.",
     price: 25,
     available_sizes: [],
-    image_url: "/Union merch mockup/PIn Variant 1.png",
-    hero_image_url: "/Union merch mockup/Pin Mockup.jpeg",
+    image_url: "/assets/merch/pin-1.webp",
+    hero_image_url: "/assets/merch/pin-hero.webp",
     badge: null,
     sort_order: 1,
     stock_qty: null,
@@ -73,7 +75,7 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     description: "Nigeria map lapel pin with NSUE lettering.",
     price: 25,
     available_sizes: [],
-    image_url: "/Union merch mockup/Pin Variant 2.png",
+    image_url: "/assets/merch/pin-2.webp",
     hero_image_url: null,
     badge: null,
     sort_order: 2,
@@ -88,7 +90,7 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     description: "Glossy green-white-green Nigerian flag lapel pin.",
     price: 20,
     available_sizes: [],
-    image_url: "/Union merch mockup/Pin Variant 3.png",
+    image_url: "/assets/merch/pin-3.webp",
     hero_image_url: null,
     badge: null,
     sort_order: 3,
@@ -103,8 +105,8 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     description: 'White polo with tipped collar, embroidered crest, and "Be different" script.',
     price: 350,
     available_sizes: ["S", "M", "L", "XL", "XXL"],
-    image_url: "/Union merch mockup/Shirt Variant 1.jpeg",
-    hero_image_url: "/Union merch mockup/Shirt Mockup.jpeg",
+    image_url: "/assets/merch/polo-white.webp",
+    hero_image_url: "/assets/merch/polo-hero.webp",
     badge: null,
     sort_order: 1,
     stock_qty: null,
@@ -118,8 +120,8 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     description: 'Black polo with tipped collar, embroidered crest, and "Be different" script.',
     price: 350,
     available_sizes: ["S", "M", "L", "XL", "XXL"],
-    image_url: "/Union merch mockup/Shirt Variant 2.jpeg",
-    hero_image_url: "/Union merch mockup/Shirt Mockup.jpeg",
+    image_url: "/assets/merch/polo-black.webp",
+    hero_image_url: "/assets/merch/polo-hero.webp",
     badge: null,
     sort_order: 2,
     stock_qty: null,
@@ -133,8 +135,8 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     description: 'Green polo with tipped collar, embroidered crest, and "Be different" script.',
     price: 350,
     available_sizes: ["S", "M", "L", "XL", "XXL"],
-    image_url: "/Union merch mockup/Shirt Variant 3.jpeg",
-    hero_image_url: "/Union merch mockup/Shirt Mockup.jpeg",
+    image_url: "/assets/merch/polo-green.webp",
+    hero_image_url: "/assets/merch/polo-hero.webp",
     badge: null,
     sort_order: 3,
     stock_qty: null,
@@ -148,8 +150,8 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     description: "Structured black cap with embroidered NSUE crest.",
     price: 120,
     available_sizes: [],
-    image_url: "/Union merch mockup/Cap Variant 2.jpg",
-    hero_image_url: "/Union merch mockup/Cap Mockup.png",
+    image_url: "/assets/merch/cap-crest-black.webp",
+    hero_image_url: "/assets/merch/cap-hero.webp",
     badge: null,
     sort_order: 1,
     stock_qty: null,
@@ -163,8 +165,8 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     description: "White cap with embroidered NSUE crest.",
     price: 120,
     available_sizes: [],
-    image_url: "/Union merch mockup/Cap Variant 1.jpg",
-    hero_image_url: "/Union merch mockup/Cap Mockup.png",
+    image_url: "/assets/merch/cap-crest-white.webp",
+    hero_image_url: "/assets/merch/cap-hero.webp",
     badge: null,
     sort_order: 2,
     stock_qty: null,
@@ -178,8 +180,8 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     description: "Green cap with embroidered NSUE crest.",
     price: 120,
     available_sizes: [],
-    image_url: "/Union merch mockup/Cap Variant 3.jpg",
-    hero_image_url: "/Union merch mockup/Cap Mockup.png",
+    image_url: "/assets/merch/cap-crest-green.webp",
+    hero_image_url: "/assets/merch/cap-hero.webp",
     badge: null,
     sort_order: 3,
     stock_qty: null,
@@ -193,8 +195,8 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     description: "White cap with embroidered NSUE oval line patch.",
     price: 120,
     available_sizes: [],
-    image_url: "/Union merch mockup/Cap line Variant 1.png",
-    hero_image_url: "/Union merch mockup/Cap Mockup.png",
+    image_url: "/assets/merch/cap-line-white.webp",
+    hero_image_url: "/assets/merch/cap-hero.webp",
     badge: null,
     sort_order: 4,
     stock_qty: null,
@@ -208,8 +210,8 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     description: "Black cap with embroidered NSUE oval line patch.",
     price: 120,
     available_sizes: [],
-    image_url: "/Union merch mockup/Cap line Variant 2.png",
-    hero_image_url: "/Union merch mockup/Cap Mockup.png",
+    image_url: "/assets/merch/cap-line-black.webp",
+    hero_image_url: "/assets/merch/cap-hero.webp",
     badge: null,
     sort_order: 5,
     stock_qty: null,
@@ -307,7 +309,7 @@ export function IdCardApplyWizard() {
       }
       void (async () => {
         const photoBlob = await loadDraftBlob("profile_photo");
-        if (photoBlob) {
+        if (photoBlob && photoBlob.file.size > 0) {
           const u = URL.createObjectURL(photoBlob.file);
           previewUrlsRef.current.push(u);
           setPhotoPreviewUrl(u);
@@ -448,10 +450,14 @@ export function IdCardApplyWizard() {
       }
     } else if (currentStep === "student_proof") {
       if (!draft.uploadedFiles.eligibility_doc?.storagePath) {
-        setStepError("Upload your University ID or Attestation Letter (إفادة قيد دراسي).");
+        setStepError("UploadYour School ID or Attestation Letter (إفادة قيد دراسي).");
         return false;
       }
     } else if (currentStep === "profile_photo") {
+      if (uploadingSlot === "profile_photo") {
+        setStepError("Please wait until background removal finishes.");
+        return false;
+      }
       if (!draft.uploadedFiles.profile_photo?.storagePath) {
         setStepError("Upload a portrait photo for your ID card.");
         return false;
@@ -498,19 +504,56 @@ export function IdCardApplyWizard() {
     return () => window.removeEventListener("keydown", onKey);
   }, [currentStep, goNext]);
 
+  const handleRemoveProfilePhoto = () => {
+    setPhotoPreviewUrl(null);
+    setStepError(null);
+    setDraft((prev) => {
+      const nextFiles = { ...prev.uploadedFiles };
+      delete nextFiles.profile_photo;
+      return { ...prev, uploadedFiles: nextFiles };
+    });
+    // Overwrite IndexedDB slot cleanly by clearing only after user removes photo
+    void saveDraftBlob("profile_photo", new File([], "removed"));
+  };
+
   const handleFileUpload = async (slot: DraftFileSlot, file: File | null) => {
     if (!file) return;
     setStepError(null);
+
+    if (slot === "profile_photo") {
+      const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+      if (file.type && !allowedTypes.has(file.type.toLowerCase())) {
+        setStepError("Profile photo must be a JPG, PNG, or WebP image.");
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        setStepError("Profile photo must be 8 MB or smaller.");
+        return;
+      }
+    }
+
     setUploadingSlot(slot);
 
-    await saveDraftBlob(slot, file);
+    const previousPreviewUrl = slot === "profile_photo" ? photoPreviewUrl : null;
+    const previousFileMeta =
+      slot === "profile_photo" ? draft.uploadedFiles.profile_photo : undefined;
+
     if (slot === "profile_photo" && file.type.startsWith("image/")) {
+      // Show original image immediately while Cloudflare removes the background
       const u = URL.createObjectURL(file);
       previewUrlsRef.current.push(u);
       setPhotoPreviewUrl(u);
+      // Clear previous path so the user cannot advance/submit until new cutout succeeds
+      setDraft((prev) => {
+        const nextFiles = { ...prev.uploadedFiles };
+        delete nextFiles.profile_photo;
+        return { ...prev, uploadedFiles: nextFiles };
+      });
     } else if (slot === "eligibility_doc") {
+      await saveDraftBlob(slot, file);
       setProofPreviewName(file.name);
     } else if (slot === "payment_proof" && file.type.startsWith("image/")) {
+      await saveDraftBlob(slot, file);
       const u = URL.createObjectURL(file);
       previewUrlsRef.current.push(u);
       setReceiptPreviewUrl(u);
@@ -528,6 +571,19 @@ export function IdCardApplyWizard() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Upload failed");
 
+      if (slot === "profile_photo" && typeof json.previewDataUrl === "string") {
+        // Convert processed transparent PNG data URL into a Blob/File for preview & IndexedDB
+        const pngRes = await fetch(json.previewDataUrl);
+        const pngBlob = await pngRes.blob();
+        const pngFile = new File([pngBlob], json.fileName || "portrait.png", {
+          type: "image/png",
+        });
+        await saveDraftBlob("profile_photo", pngFile);
+        const processedUrl = URL.createObjectURL(pngBlob);
+        previewUrlsRef.current.push(processedUrl);
+        setPhotoPreviewUrl(processedUrl);
+      }
+
       setDraft((prev) => ({
         ...prev,
         uploadedFiles: {
@@ -540,6 +596,26 @@ export function IdCardApplyWizard() {
         },
       }));
     } catch (err) {
+      if (slot === "profile_photo") {
+        // Never silently keep or submit an unprocessed original photo
+        if (previousFileMeta?.storagePath && previousPreviewUrl) {
+          setPhotoPreviewUrl(previousPreviewUrl);
+          setDraft((prev) => ({
+            ...prev,
+            uploadedFiles: {
+              ...prev.uploadedFiles,
+              profile_photo: previousFileMeta,
+            },
+          }));
+        } else {
+          setPhotoPreviewUrl(null);
+          setDraft((prev) => {
+            const nextFiles = { ...prev.uploadedFiles };
+            delete nextFiles.profile_photo;
+            return { ...prev, uploadedFiles: nextFiles };
+          });
+        }
+      }
       setStepError(
         err instanceof Error ? err.message : "Upload failed. Check your connection and try again."
       );
@@ -603,6 +679,10 @@ export function IdCardApplyWizard() {
   const handleSubmit = async (modeOverride?: "pay_now_instapay" | "pay_later") => {
     const mode = modeOverride ?? draft.paymentMode;
     setStepError(null);
+    if (uploadingSlot !== null) {
+      setStepError("Please wait until your image finishes processing.");
+      return;
+    }
     if (
       mode === "pay_now_instapay" &&
       !draft.uploadedFiles.payment_proof?.storagePath &&
@@ -730,8 +810,8 @@ export function IdCardApplyWizard() {
                   Apply for your official NSUE ID card.
                 </h1>
                 <p className="text-[16px] sm:text-[17px] leading-[1.55] text-[#78736f] max-w-[46ch]">
-                  One question at a time. Your answers and uploads save automatically on this
-                  device, so you can leave to pay on InstaPay and pick up right where you stopped.
+                  The faster, easier way to get your NSUE student ID card — apply online in
+                  moments, from anywhere.
                 </p>
               </div>
 
@@ -751,7 +831,7 @@ export function IdCardApplyWizard() {
                   <span>Start application</span>
                   <ArrowRight size={16} />
                 </button>
-                <span className="text-[13px] text-[#78736f]">About 2 minutes</span>
+                <span className="text-[13px] text-[#78736f]">About 1 minute</span>
               </div>
 
               {lastRef ? (
@@ -966,44 +1046,91 @@ export function IdCardApplyWizard() {
             <div className="space-y-8">
               <StepHeading
                 title="Upload a portrait photo"
-                subtitle="Plain background, face centered, no caps or filters. You'll preview your card next."
+                subtitle="We automatically remove the background for a clean circular portrait on your ID card."
               />
-              <label className="block cursor-pointer rounded-[12px] border border-[rgba(0,0,0,0.14)] bg-[#fafaf9] hover:bg-[#f3f3f1] transition-colors px-6 py-8 text-center">
-                {photoPreviewUrl ? (
-                  <div className="flex flex-col items-center gap-3">
-                    <div className="h-36 w-28 overflow-hidden rounded-[10px] border border-[rgba(0,0,0,0.12)] bg-white">
-                      <img
-                        src={photoPreviewUrl}
-                        alt="Portrait preview"
-                        className="h-full w-full object-cover"
-                      />
+              <div className="space-y-3">
+                <label className="block cursor-pointer rounded-[12px] border border-[rgba(0,0,0,0.14)] bg-[#fafaf9] hover:bg-[#f3f3f1] transition-colors px-6 py-8 text-center">
+                  {photoPreviewUrl ? (
+                    <div className="flex flex-col items-center gap-3">
+                      <div
+                        className="relative h-36 w-36 overflow-hidden rounded-full border border-[rgba(0,0,0,0.12)]"
+                        style={{
+                          backgroundImage:
+                            "linear-gradient(45deg, #ececec 25%, transparent 25%), linear-gradient(-45deg, #ececec 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #ececec 75%), linear-gradient(-45deg, transparent 75%, #ececec 75%)",
+                          backgroundSize: "16px 16px",
+                          backgroundPosition: "0 0, 0 8px, 8px -8px, -8px 0px",
+                          backgroundColor: "#ffffff",
+                        }}
+                      >
+                        <img
+                          src={photoPreviewUrl}
+                          alt="Portrait preview"
+                          className={`h-full w-full object-cover object-top transition-opacity ${
+                            uploadingSlot === "profile_photo" ? "opacity-45" : "opacity-100"
+                          }`}
+                        />
+                        {uploadingSlot === "profile_photo" ? (
+                          <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/60 text-[rgba(0,0,0,0.85)] gap-1.5">
+                            <Loader2 size={20} className="animate-spin text-[#008751]" />
+                            <span className="text-[11px] font-medium">Removing...</span>
+                          </div>
+                        ) : null}
+                      </div>
+                      {uploadingSlot === "profile_photo" ? (
+                        <p className="text-[13px] text-[#78736f] font-medium inline-flex items-center gap-1.5">
+                          <Loader2 size={14} className="animate-spin text-[#008751]" />
+                          <span>Removing background &amp; saving...</span>
+                        </p>
+                      ) : draft.uploadedFiles.profile_photo?.storagePath ? (
+                        <p className="text-[13px] text-[#006837] font-medium inline-flex items-center gap-1.5">
+                          <Check size={14} />
+                          <span>Background removed — tap to replace</span>
+                        </p>
+                      ) : (
+                        <p className="text-[13px] text-[#78736f]">Tap to choose a photo</p>
+                      )}
                     </div>
-                    <p className="text-[13px] text-[#006837] font-medium inline-flex items-center gap-1.5">
-                      <Check size={14} />
-                      <span>
-                        {uploadingSlot === "profile_photo" ? "Saving..." : "Saved — tap to change"}
-                      </span>
-                    </p>
+                  ) : (
+                    <div className="py-3 space-y-2.5">
+                      <Camera size={24} className="mx-auto text-[rgba(0,0,0,0.65)]" strokeWidth={1.6} />
+                      <p className="text-[15px] font-medium text-[rgba(0,0,0,0.9)]">
+                        Take a portrait or choose from gallery
+                      </p>
+                      <p className="text-[12.5px] text-[#78736f]">JPG, PNG, or WebP up to 8 MB</p>
+                    </div>
+                  )}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    disabled={uploadingSlot === "profile_photo"}
+                    onChange={(e) => {
+                      const picked = e.target.files?.[0] ?? null;
+                      e.target.value = "";
+                      void handleFileUpload("profile_photo", picked);
+                    }}
+                  />
+                </label>
+
+                {photoPreviewUrl && uploadingSlot !== "profile_photo" ? (
+                  <div className="flex justify-center">
+                    <button
+                      type="button"
+                      onClick={handleRemoveProfilePhoto}
+                      className="inline-flex items-center gap-1.5 text-[12.5px] text-[#78736f] hover:text-[#b42318] transition-colors cursor-pointer"
+                    >
+                      <Trash2 size={13} />
+                      <span>Remove photo</span>
+                    </button>
                   </div>
-                ) : (
-                  <div className="py-3 space-y-2.5">
-                    <Camera size={24} className="mx-auto text-[rgba(0,0,0,0.65)]" strokeWidth={1.6} />
-                    <p className="text-[15px] font-medium text-[rgba(0,0,0,0.9)]">
-                      Take a portrait or choose from gallery
-                    </p>
-                    <p className="text-[12.5px] text-[#78736f]">JPG, PNG, or WebP up to 8 MB</p>
-                  </div>
-                )}
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="hidden"
-                  onChange={(e) =>
-                    void handleFileUpload("profile_photo", e.target.files?.[0] ?? null)
-                  }
-                />
-              </label>
-              <ActionRow label="Preview card" error={stepError} onClick={() => goNext()} />
+                ) : null}
+              </div>
+              <ActionRow
+                label={uploadingSlot === "profile_photo" ? "Processing..." : "Preview card"}
+                error={stepError}
+                disabled={uploadingSlot === "profile_photo"}
+                onClick={() => goNext()}
+              />
             </div>
           ) : null}
 
@@ -1591,7 +1718,11 @@ export function IdCardApplyWizard() {
               </button>
               <button
                 type="button"
-                disabled={currentStep === "summary" || currentStep === "instapay"}
+                disabled={
+                  currentStep === "summary" ||
+                  currentStep === "instapay" ||
+                  uploadingSlot === "profile_photo"
+                }
                 onClick={() => goNext()}
                 className="flex h-8 w-8 items-center justify-center rounded-[8px] border border-[rgba(0,0,0,0.12)] text-[rgba(0,0,0,0.8)] hover:bg-[#f5f5f4] disabled:opacity-30 cursor-pointer transition-colors"
                 aria-label="Next step"
@@ -1634,12 +1765,14 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function ActionRow({
   label = "Continue",
   error,
+  disabled = false,
   onClick,
   secondaryLabel,
   onSecondary,
 }: {
   label?: string;
   error?: string | null;
+  disabled?: boolean;
   onClick: () => void;
   secondaryLabel?: string;
   onSecondary?: () => void;
@@ -1650,8 +1783,9 @@ function ActionRow({
       <div className="flex flex-wrap items-center gap-4">
         <button
           type="button"
+          disabled={disabled}
           onClick={onClick}
-          className="h-[44px] px-7 rounded-full bg-[#008751] hover:bg-[#006b3f] text-white text-[14.5px] font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
+          className="h-[44px] px-7 rounded-full bg-[#008751] hover:bg-[#006b3f] text-white text-[14.5px] font-medium inline-flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed"
         >
           <span>{label}</span>
           <ArrowRight size={15} />
