@@ -17,32 +17,29 @@ export default async function IdCardPortalPage({
   }
   if (!caller) {
     return (
-      <main className="min-h-screen bg-[#f5f7f6] flex items-center justify-center p-5">
-        <div className="max-w-[440px] w-full rounded-3xl border border-[#e2e7e4] bg-white p-7 text-center space-y-4 shadow-sm">
-          <img
-            src="/assets/website/nsue-logo-192.png"
-            alt="NSUE"
-            className="mx-auto h-12 w-12 object-contain"
-          />
-          <h1 className="text-[20px] font-bold text-[#0d1f16]">
-            Access Not Assigned Yet
-          </h1>
-          <p className="text-[13.5px] text-[#5e6b64] leading-relaxed">
+      <main
+        data-design-system="workspace-light"
+        className="min-h-dvh bg-white text-[#2c2c2b] flex items-center justify-center p-6"
+      >
+        <div className="max-w-[380px] w-full space-y-4">
+          <img src="/assets/website/nsue-logo-192.png" alt="NSUE" className="h-9 w-9 object-contain" />
+          <h1 className="text-[22px] font-semibold tracking-[-0.02em]">No role assigned</h1>
+          <p className="text-[14px] text-[#7d7a75] leading-relaxed">
             {error ||
-              "Your account does not have an ID Card Portal role assigned. Please contact the General Secretary."}
+              "Your account does not have an ID Card Portal role yet. Ask the General Secretary to assign you from /workspace."}
           </p>
-          <div className="flex flex-wrap justify-center gap-2 pt-2">
+          <div className="flex items-center gap-3 pt-1">
             <Link
               href="/idcard/apply"
-              className="rounded-full bg-[#008751] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#006b3f]"
+              className="h-[36px] px-4 rounded-[6px] bg-[#008751] text-white text-[13.5px] font-medium inline-flex items-center"
             >
-              Student Application Form
+              Student form
             </Link>
             <Link
               href="/idcard/login"
-              className="rounded-full border border-[#dce2de] px-4 py-2 text-[13px] font-semibold text-[#2a3630] hover:bg-[#f2f5f3]"
+              className="h-[36px] px-4 rounded-[6px] border border-[#e6e5e3] text-[13.5px] font-medium text-[#2c2c2b] inline-flex items-center hover:bg-[#f4f3f3]"
             >
-              Switch Account
+              Switch account
             </Link>
           </div>
         </div>

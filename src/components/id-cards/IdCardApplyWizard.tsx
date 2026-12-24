@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
   ArrowRight,
   Camera,
   Check,
@@ -11,12 +10,8 @@ import {
   ChevronUp,
   Copy,
   FileText,
-  PartyPopper,
   RotateCcw,
   Share2,
-  ShieldCheck,
-  ShoppingBag,
-  Sparkles,
   Upload,
 } from "lucide-react";
 import { LiveIdCardPreview } from "@/components/id-cards/LiveIdCardPreview";
@@ -47,7 +42,7 @@ const FALLBACK_SETTINGS: IdCardSettings = {
   instapay_account_name: "Nigerian Students' Union in Egypt",
   instapay_phone: "",
   instapay_note:
-    "Switch to your InstaPay app, transfer the exact total, take a screenshot of the confirmation, then come right back here — everything you entered is saved automatically.",
+    "Open InstaPay, send the exact total, take a screenshot of the receipt, then return here to upload it. Your progress is saved automatically.",
   pin_bundle_enabled: true,
   pin_bundle_price: 55,
   applications_open: true,
@@ -60,12 +55,12 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     slug: "pin-official-crest",
     name: "Official NSUE Crest Pin",
     variant_label: "Crest Edition",
-    description: "Button lapel pin featuring the NSUE seal, Nigeria map, and motto.",
+    description: "Lapel pin featuring the NSUE seal, Nigeria map, and motto.",
     price: 25,
     available_sizes: [],
     image_url: "/Union merch mockup/PIn Variant 1.png",
     hero_image_url: "/Union merch mockup/Pin Mockup.jpeg",
-    badge: "Most Popular",
+    badge: null,
     sort_order: 1,
     stock_qty: null,
   },
@@ -75,7 +70,7 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     slug: "pin-nigeria-map",
     name: "Nigeria Map NSUE Pin",
     variant_label: "Map Edition",
-    description: "Clean green-white-green Nigeria map lapel pin with NSUE lettering.",
+    description: "Nigeria map lapel pin with NSUE lettering.",
     price: 25,
     available_sizes: [],
     image_url: "/Union merch mockup/Pin Variant 2.png",
@@ -90,7 +85,7 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     slug: "pin-nigerian-flag",
     name: "Nigerian Flag Pin",
     variant_label: "Flag Edition",
-    description: "Classic glossy green-white-green Nigerian flag lapel pin.",
+    description: "Glossy green-white-green Nigerian flag lapel pin.",
     price: 20,
     available_sizes: [],
     image_url: "/Union merch mockup/Pin Variant 3.png",
@@ -100,17 +95,62 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     stock_qty: null,
   },
   {
+    id: "fallback-shirt-1",
+    category: "tshirt",
+    slug: "polo-classic-white",
+    name: "NSUE Tipped Polo Shirt",
+    variant_label: "Classic White",
+    description: 'White polo with tipped collar, embroidered crest, and "Be different" script.',
+    price: 350,
+    available_sizes: ["S", "M", "L", "XL", "XXL"],
+    image_url: "/Union merch mockup/Shirt Variant 1.jpeg",
+    hero_image_url: "/Union merch mockup/Shirt Mockup.jpeg",
+    badge: null,
+    sort_order: 1,
+    stock_qty: null,
+  },
+  {
+    id: "fallback-shirt-2",
+    category: "tshirt",
+    slug: "polo-stealth-black",
+    name: "NSUE Tipped Polo Shirt",
+    variant_label: "Stealth Black",
+    description: 'Black polo with tipped collar, embroidered crest, and "Be different" script.',
+    price: 350,
+    available_sizes: ["S", "M", "L", "XL", "XXL"],
+    image_url: "/Union merch mockup/Shirt Variant 2.jpeg",
+    hero_image_url: "/Union merch mockup/Shirt Mockup.jpeg",
+    badge: null,
+    sort_order: 2,
+    stock_qty: null,
+  },
+  {
+    id: "fallback-shirt-3",
+    category: "tshirt",
+    slug: "polo-emerald-green",
+    name: "NSUE Tipped Polo Shirt",
+    variant_label: "Emerald Green",
+    description: 'Green polo with tipped collar, embroidered crest, and "Be different" script.',
+    price: 350,
+    available_sizes: ["S", "M", "L", "XL", "XXL"],
+    image_url: "/Union merch mockup/Shirt Variant 3.jpeg",
+    hero_image_url: "/Union merch mockup/Shirt Mockup.jpeg",
+    badge: null,
+    sort_order: 3,
+    stock_qty: null,
+  },
+  {
     id: "fallback-cap-1",
     category: "cap",
     slug: "cap-black-embroidered",
     name: "NSUE Embroidered Crest Cap",
-    variant_label: "Crest — Stealth Black",
-    description: "Structured black baseball cap with full-color embroidered NSUE crest.",
+    variant_label: "Crest — Black",
+    description: "Structured black cap with embroidered NSUE crest.",
     price: 120,
     available_sizes: [],
     image_url: "/Union merch mockup/Cap Variant 2.jpg",
     hero_image_url: "/Union merch mockup/Cap Mockup.png",
-    badge: "Best Seller",
+    badge: null,
     sort_order: 1,
     stock_qty: null,
   },
@@ -119,8 +159,8 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     category: "cap",
     slug: "cap-classic-white",
     name: "NSUE Embroidered Crest Cap",
-    variant_label: "Crest — Classic White",
-    description: "Crisp white curved-brim cap with full-color embroidered NSUE crest.",
+    variant_label: "Crest — White",
+    description: "White cap with embroidered NSUE crest.",
     price: 120,
     available_sizes: [],
     image_url: "/Union merch mockup/Cap Variant 1.jpg",
@@ -134,13 +174,13 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     category: "cap",
     slug: "cap-nigerian-green",
     name: "NSUE Embroidered Crest Cap",
-    variant_label: "Crest — Nigerian Green",
-    description: "Bold emerald green cap with full-color embroidered NSUE crest.",
+    variant_label: "Crest — Green",
+    description: "Green cap with embroidered NSUE crest.",
     price: 120,
     available_sizes: [],
     image_url: "/Union merch mockup/Cap Variant 3.jpg",
     hero_image_url: "/Union merch mockup/Cap Mockup.png",
-    badge: "Limited",
+    badge: null,
     sort_order: 3,
     stock_qty: null,
   },
@@ -149,13 +189,13 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     category: "cap",
     slug: "cap-line-white",
     name: "NSUE Line Logo Cap",
-    variant_label: "Line Edition — White",
-    description: "Crisp white cap featuring the modern embroidered NSUE oval line patch.",
+    variant_label: "Line — White",
+    description: "White cap with embroidered NSUE oval line patch.",
     price: 120,
     available_sizes: [],
     image_url: "/Union merch mockup/Cap line Variant 1.png",
     hero_image_url: "/Union merch mockup/Cap Mockup.png",
-    badge: "New Drop",
+    badge: null,
     sort_order: 4,
     stock_qty: null,
   },
@@ -164,13 +204,13 @@ const FALLBACK_MERCH: IdCardMerchItem[] = [
     category: "cap",
     slug: "cap-line-black",
     name: "NSUE Line Logo Cap",
-    variant_label: "Line Edition — Black",
-    description: "Everyday black cap featuring the modern embroidered NSUE oval line patch.",
+    variant_label: "Line — Black",
+    description: "Black cap with embroidered NSUE oval line patch.",
     price: 120,
     available_sizes: [],
     image_url: "/Union merch mockup/Cap line Variant 2.png",
     hero_image_url: "/Union merch mockup/Cap Mockup.png",
-    badge: "New Drop",
+    badge: null,
     sort_order: 5,
     stock_qty: null,
   },
@@ -223,7 +263,6 @@ export function IdCardApplyWizard() {
 
   const previewUrlsRef = useRef<string[]>([]);
 
-  // Load config from Supabase (falls back cleanly to repo mockups if migration isn't run yet)
   useEffect(() => {
     fetch("/api/public/id-cards/config")
       .then((r) => r.json())
@@ -254,18 +293,15 @@ export function IdCardApplyWizard() {
         }
       })
       .catch(() => {
-        // Keep fallback mockups smoothly
+        // Fallback remains active seamlessly
       });
   }, []);
 
-  // Hydrate persistent device draft + IndexedDB file previews
   useEffect(() => {
     const saved = loadDraftFromStorage();
     if (saved) {
       setDraft(saved);
-      if (saved.step > 0 || saved.nameEnglish) {
-        setResumedNotice(true);
-      }
+      if (saved.step > 0 || saved.nameEnglish) setResumedNotice(true);
       if (saved.uploadedFiles.eligibility_doc?.fileName) {
         setProofPreviewName(saved.uploadedFiles.eligibility_doc.fileName);
       }
@@ -297,7 +333,6 @@ export function IdCardApplyWizard() {
     };
   }, []);
 
-  // Save draft continuously on every change
   useEffect(() => {
     if (!hydrated || submitted) return;
     saveDraftToStorage(draft);
@@ -335,10 +370,9 @@ export function IdCardApplyWizard() {
     currentStep === "done"
       ? 100
       : currentStep === "welcome"
-      ? 4
-      : Math.round(((safeStepIndex) / (steps.length - 1)) * 100);
+      ? 0
+      : Math.round((safeStepIndex / (steps.length - 1)) * 100);
 
-  // Totals calculation
   const merchById = useMemo(
     () => new Map(merchCatalog.map((m) => [m.id, m])),
     [merchCatalog]
@@ -359,7 +393,6 @@ export function IdCardApplyWizard() {
   }, [draft.selectedMerch, merchById, settings]);
 
   const grandTotal = Math.round((cardFee + merchSummaryCalc.finalTotal) * 100) / 100;
-
   const selectedPinCount = draft.selectedMerch.filter(
     (s) => merchById.get(s.merchItemId)?.category === "pin"
   ).length;
@@ -379,50 +412,48 @@ export function IdCardApplyWizard() {
     setStepError(null);
     if (currentStep === "name") {
       if (draft.nameEnglish.trim().length < 2) {
-        setStepError("Please enter your full name in English.");
+        setStepError("Enter your full name in English.");
         return false;
       }
       if (draft.nameArabic.trim().length < 2) {
-        setStepError("Please enter your full name in Arabic (الاسم الكامل).");
+        setStepError("Enter your full name in Arabic.");
         return false;
       }
     } else if (currentStep === "contact") {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim())) {
-        setStepError("Please enter a valid email address.");
+        setStepError("Enter a valid email address.");
         return false;
       }
       if (draft.phone.replace(/[^0-9]/g, "").length < 8) {
-        setStepError("Please enter your active WhatsApp / phone number.");
+        setStepError("Enter an active WhatsApp or phone number.");
         return false;
       }
     } else if (currentStep === "academic") {
       if (!resolvedUniversity) {
-        setStepError("Please choose your university.");
+        setStepError("Choose your institution.");
         return false;
       }
       if (!draft.faculty.trim()) {
-        setStepError("Please enter your faculty.");
+        setStepError("Enter your faculty.");
         return false;
       }
     } else if (currentStep === "identity") {
       if (!draft.dateOfBirth) {
-        setStepError("Please select your date of birth.");
+        setStepError("Select your date of birth.");
         return false;
       }
       if (draft.passportNumber.trim().length < 5) {
-        setStepError("Please enter your passport number.");
+        setStepError("Enter your passport number.");
         return false;
       }
     } else if (currentStep === "student_proof") {
       if (!draft.uploadedFiles.eligibility_doc?.storagePath) {
-        setStepError(
-          "Please upload your University ID card or Attestation Letter (إفادة قيد دراسي)."
-        );
+        setStepError("Upload your University ID or Attestation Letter (إفادة قيد دراسي).");
         return false;
       }
     } else if (currentStep === "profile_photo") {
       if (!draft.uploadedFiles.profile_photo?.storagePath) {
-        setStepError("Please upload a clean portrait photo for your ID card.");
+        setStepError("Upload a portrait photo for your ID card.");
         return false;
       }
     }
@@ -451,7 +482,6 @@ export function IdCardApplyWizard() {
     }));
   }, [safeStepIndex]);
 
-  // Enter-key navigation for Typeform feel on desktop
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (currentStep === "done" || currentStep === "instapay" || currentStep === "summary") {
@@ -473,7 +503,6 @@ export function IdCardApplyWizard() {
     setStepError(null);
     setUploadingSlot(slot);
 
-    // Save local backup immediately so app switching on iOS/Android never loses the file
     await saveDraftBlob(slot, file);
     if (slot === "profile_photo" && file.type.startsWith("image/")) {
       const u = URL.createObjectURL(file);
@@ -512,9 +541,7 @@ export function IdCardApplyWizard() {
       }));
     } catch (err) {
       setStepError(
-        err instanceof Error
-          ? err.message
-          : "Upload failed. Check your connection and try again."
+        err instanceof Error ? err.message : "Upload failed. Check your connection and try again."
       );
     } finally {
       setUploadingSlot(null);
@@ -581,7 +608,7 @@ export function IdCardApplyWizard() {
       !draft.uploadedFiles.payment_proof?.storagePath &&
       !draft.instapayReference.trim()
     ) {
-      setStepError("Please upload your InstaPay receipt screenshot before submitting.");
+      setStepError("Upload your InstaPay receipt screenshot or choose Pay later.");
       return;
     }
     setSubmitting(true);
@@ -636,204 +663,186 @@ export function IdCardApplyWizard() {
     setStepError(null);
   };
 
-  const stepNumberDisplay = Math.max(1, safeStepIndex);
+  const inputClass =
+    "w-full border-0 border-b border-[rgba(0,0,0,0.18)] bg-transparent py-2.5 text-[20px] sm:text-[22px] font-normal text-[rgba(0,0,0,0.95)] placeholder:text-[rgba(0,0,0,0.28)] outline-none focus:border-[#008751] transition-colors rounded-none caret-[#008751]";
 
   return (
-    <div className="min-h-dvh bg-white text-[#121c16] flex flex-col">
-      {/* Thin Top Progress Bar (Typeform-style) */}
-      <div className="fixed top-0 left-0 right-0 z-30 h-[4px] bg-[#e6efe9]">
+    <div
+      data-design-system="notion-neue"
+      className="min-h-dvh bg-white text-[rgba(0,0,0,0.95)] flex flex-col selection:bg-[#008751]/15 selection:text-[#006837]"
+    >
+      <div className="fixed top-0 left-0 right-0 z-30 h-[2px] bg-[rgba(0,0,0,0.06)]">
         <div
-          className="h-full bg-[#008751] transition-all duration-500 ease-out"
+          className="h-full bg-[#008751] transition-all duration-300 ease-out"
           style={{ width: `${progressPct}%` }}
         />
       </div>
 
-      {/* Minimal Header */}
-      <header className="sticky top-[4px] z-20 bg-white/95 backdrop-blur px-4 sm:px-6 h-14 flex items-center justify-between border-b border-transparent">
-        <div className="flex items-center gap-2">
+      <header className="sticky top-[2px] z-20 h-[64px] bg-white px-5 sm:px-8 flex items-center justify-between">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2.5 text-[14px] font-medium text-[rgba(0,0,0,0.95)] hover:opacity-75 transition-opacity"
+          style={{ fontFamily: "var(--ds-font-display)" }}
+        >
           <img
             src="/assets/website/nsue-logo-192.png"
             alt="NSUE"
             className="h-7 w-7 object-contain"
           />
-          <span className="text-[13px] font-bold tracking-tight text-[#0d1f16]">
-            NSUE ID Card
-          </span>
-        </div>
+          <span>NSUE ID Card</span>
+        </Link>
 
-        <div className="flex items-center gap-2">
-          {resumedNotice && !submitted ? (
+        <div className="flex items-center gap-4">
+          {resumedNotice && !submitted && currentStep !== "welcome" ? (
             <button
               type="button"
               onClick={resetDraft}
-              className="inline-flex items-center gap-1 rounded-full border border-[#e2e7e4] px-2.5 py-1 text-[11px] font-medium text-[#5e6b64] hover:bg-[#f5f7f6] cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-[13px] text-[#78736f] hover:text-[rgba(0,0,0,0.95)] transition-colors cursor-pointer"
             >
-              <RotateCcw size={11} />
-              <span>Start over</span>
+              <RotateCcw size={13} />
+              <span className="hidden sm:inline">Start over</span>
             </button>
           ) : null}
           <Link
             href="/idcard/status"
-            className="rounded-full border border-[#e2e7e4] px-3 py-1 text-[12px] font-semibold text-[#2a3630] hover:bg-[#f5f7f6]"
+            className="text-[13.5px] font-medium text-[rgba(0,0,0,0.75)] hover:text-[rgba(0,0,0,0.95)] transition-colors"
           >
-            Track Status
+            Track status
           </Link>
         </div>
       </header>
 
-      {/* Main Centered Stage */}
-      <main className="flex-1 flex flex-col items-center justify-center px-5 py-6 pb-28 sm:pb-24">
-        <div className="w-full max-w-[600px]">
+      <main className="flex-1 flex flex-col items-center justify-center px-5 sm:px-8 py-8 pb-24">
+        <div className="w-full max-w-[580px]">
           {resumedNotice && !submitted && currentStep !== "welcome" ? (
-            <div className="mb-5 inline-flex items-center gap-1.5 rounded-full bg-[#eef8f2] px-3 py-1 text-[11.5px] font-medium text-[#0f6220]">
-              <Check size={12} />
-              <span>Welcome back — your progress was saved on this device</span>
-            </div>
+            <p className="mb-6 text-[13px] text-[#78736f]">
+              Progress restored from this device.
+            </p>
           ) : null}
 
-          {/* STEP 0: WELCOME */}
           {currentStep === "welcome" ? (
-            <div className="space-y-6 text-center sm:text-left">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#eef8f2] px-3.5 py-1 text-[12px] font-semibold text-[#007144]">
-                <Sparkles size={13} />
-                <span>Official 2026 Student ID Portal</span>
-              </div>
-              <h1 className="text-[32px] sm:text-[42px] font-bold tracking-[-0.03em] leading-[1.1] text-[#0d1f16]">
-                Get your official <span className="text-[#008751]">NSUE ID Card</span> in 2 minutes.
-              </h1>
-              <p className="text-[15.5px] leading-relaxed text-[#4f5d55] max-w-[520px]">
-                Smooth step-by-step application built for your phone. Your progress saves
-                automatically — even if you switch out to InstaPay and come right back.
-              </p>
-
-              <div className="rounded-2xl border border-[#e3eae5] bg-[#f8fbf9] p-4 grid gap-2.5 sm:grid-cols-2 text-left text-[13px] text-[#26382e]">
-                <div className="flex items-center gap-2">
-                  <Check size={15} className="text-[#008751] shrink-0" />
-                  <span>School ID or Attestation Letter (قيد دراسي)</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Check size={15} className="text-[#008751] shrink-0" />
-                  <span>Clean portrait photo for your card</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Check size={15} className="text-[#008751] shrink-0" />
-                  <span>Passport number &amp; university details</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Check size={15} className="text-[#008751] shrink-0" />
-                  <span>Pay now via InstaPay or pay later</span>
-                </div>
+            <div className="space-y-8">
+              <div className="space-y-4">
+                <h1
+                  className="text-[36px] sm:text-[52px] font-medium tracking-[-0.03em] leading-[1.06] text-[rgba(0,0,0,0.95)]"
+                  style={{ fontFamily: "var(--ds-font-display)" }}
+                >
+                  Apply for your official NSUE ID card.
+                </h1>
+                <p className="text-[16px] sm:text-[17px] leading-[1.55] text-[#78736f] max-w-[46ch]">
+                  One question at a time. Your answers and uploads save automatically on this
+                  device, so you can leave to pay on InstaPay and pick up right where you stopped.
+                </p>
               </div>
 
-              <div className="pt-2 flex flex-col sm:flex-row items-center gap-3">
+              <div className="border-t border-[rgba(0,0,0,0.1)] pt-5 grid gap-2 sm:grid-cols-2 text-[14px] text-[rgba(0,0,0,0.75)]">
+                <div>Student ID or attestation letter (قيد دراسي)</div>
+                <div>Clean portrait photo</div>
+                <div>Date of birth and passport number</div>
+                <div>Pay now on InstaPay or pay later</div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 pt-1">
                 <button
                   type="button"
                   onClick={() => goNext(true)}
-                  className="w-full sm:w-auto h-13 px-8 rounded-full bg-[#008751] hover:bg-[#006b3f] text-white text-[16px] font-bold inline-flex items-center justify-center gap-2 shadow-sm transition-transform active:scale-[0.98] cursor-pointer"
+                  className="h-[44px] px-7 rounded-full bg-[#008751] hover:bg-[#006b3f] text-white text-[15px] font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
                 >
-                  <span>Start Application</span>
-                  <ArrowRight size={18} />
+                  <span>Start application</span>
+                  <ArrowRight size={16} />
                 </button>
-                <span className="text-[12px] text-[#6d7a73]">
-                  Takes ~2 minutes • Auto-saved
-                </span>
+                <span className="text-[13px] text-[#78736f]">About 2 minutes</span>
               </div>
 
               {lastRef ? (
-                <div className="pt-3 text-[12.5px] text-[#5e6b64]">
-                  Already applied? Last code:{" "}
+                <p className="text-[13px] text-[#78736f]">
+                  Previous application:{" "}
                   <Link
                     href={`/idcard/status?ref=${encodeURIComponent(lastRef.refCode)}&email=${encodeURIComponent(lastRef.email)}`}
-                    className="font-mono font-bold text-[#008751] hover:underline"
+                    className="font-mono text-[rgba(0,0,0,0.9)] underline underline-offset-4 decoration-[rgba(0,0,0,0.25)] hover:decoration-[#008751]"
                   >
                     {lastRef.refCode}
                   </Link>
-                </div>
+                </p>
               ) : null}
             </div>
           ) : null}
 
-          {/* STEP 1: FULL NAME (ENGLISH + ARABIC) */}
           {currentStep === "name" ? (
-            <div className="space-y-6">
-              <StepHeader
-                num={stepNumberDisplay}
-                title="What's your full name?"
-                subtitle="Enter it in both English and Arabic exactly as you want it printed on your ID card."
+            <div className="space-y-8">
+              <StepHeading
+                title="What is your full name?"
+                subtitle="Enter both English and Arabic exactly as they should appear on your card."
               />
-              <div className="space-y-5">
-                <TypeformField label="Full Name (English)">
+              <div className="space-y-6">
+                <Field label="Full name (English)">
                   <input
                     type="text"
                     autoFocus
                     value={draft.nameEnglish}
                     onChange={(e) => updateDraft({ nameEnglish: e.target.value })}
-                    placeholder="e.g. Ibrahim Musa Adeyemi"
-                    className="w-full border-0 border-b-2 border-[#d4ddd7] bg-transparent py-2.5 text-[20px] sm:text-[22px] text-[#0d1f16] placeholder:text-[#b4c0b8] outline-none focus:border-[#008751] transition-colors"
+                    placeholder="Ibrahim Musa Adeyemi"
+                    className={inputClass}
                   />
-                </TypeformField>
-                <TypeformField label="Full Name in Arabic (الاسم الكامل بالعربية)">
+                </Field>
+                <Field label="Full name (Arabic)">
                   <input
                     type="text"
                     dir="rtl"
                     value={draft.nameArabic}
                     onChange={(e) => updateDraft({ nameArabic: e.target.value })}
-                    placeholder="مثال: إبراهيم موسى أديمي"
-                    className="w-full border-0 border-b-2 border-[#d4ddd7] bg-transparent py-2.5 text-[20px] sm:text-[22px] text-[#0d1f16] placeholder:text-[#b4c0b8] outline-none focus:border-[#008751] transition-colors"
+                    placeholder="إبراهيم موسى أديمي"
+                    className={inputClass}
                   />
-                </TypeformField>
+                </Field>
               </div>
-              <OkRow error={stepError} onClick={() => goNext()} />
+              <ActionRow error={stepError} onClick={() => goNext()} />
             </div>
           ) : null}
 
-          {/* STEP 2: CONTACT */}
           {currentStep === "contact" ? (
-            <div className="space-y-6">
-              <StepHeader
-                num={stepNumberDisplay}
-                title="Where can we reach you?"
-                subtitle="We'll use these for status updates, receipt verification, and pickup alerts."
+            <div className="space-y-8">
+              <StepHeading
+                title="How can we reach you?"
+                subtitle="Used for status updates, corrections, and pickup coordination."
               />
-              <div className="space-y-5">
-                <TypeformField label="Email Address">
+              <div className="space-y-6">
+                <Field label="Email address">
                   <input
                     type="email"
                     autoFocus
                     value={draft.email}
                     onChange={(e) => updateDraft({ email: e.target.value })}
                     placeholder="you@example.com"
-                    className="w-full border-0 border-b-2 border-[#d4ddd7] bg-transparent py-2.5 text-[20px] sm:text-[22px] text-[#0d1f16] placeholder:text-[#b4c0b8] outline-none focus:border-[#008751]"
+                    className={inputClass}
                   />
-                </TypeformField>
-                <TypeformField label="WhatsApp / Phone Number">
+                </Field>
+                <Field label="WhatsApp / phone number">
                   <input
                     type="tel"
                     value={draft.phone}
                     onChange={(e) => updateDraft({ phone: e.target.value })}
                     placeholder="+20 100 000 0000"
-                    className="w-full border-0 border-b-2 border-[#d4ddd7] bg-transparent py-2.5 text-[20px] sm:text-[22px] text-[#0d1f16] placeholder:text-[#b4c0b8] outline-none focus:border-[#008751]"
+                    className={inputClass}
                   />
-                </TypeformField>
+                </Field>
               </div>
-              <OkRow error={stepError} onClick={() => goNext()} />
+              <ActionRow error={stepError} onClick={() => goNext()} />
             </div>
           ) : null}
 
-          {/* STEP 3: ACADEMIC */}
           {currentStep === "academic" ? (
-            <div className="space-y-6">
-              <StepHeader
-                num={stepNumberDisplay}
-                title="Which school do you attend?"
-                subtitle="Pick your institution, then add your faculty and department."
+            <div className="space-y-8">
+              <StepHeading
+                title="Where do you study?"
+                subtitle="Select your institution, then enter your faculty and department."
               />
-              <div className="space-y-5">
-                <TypeformField label="Institution / University">
+              <div className="space-y-6">
+                <Field label="Institution">
                   <select
                     value={draft.university}
                     onChange={(e) => updateDraft({ university: e.target.value })}
-                    className="w-full border-0 border-b-2 border-[#d4ddd7] bg-transparent py-2.5 text-[18px] text-[#0d1f16] outline-none focus:border-[#008751]"
+                    className={`${inputClass} cursor-pointer`}
                   >
                     {EGYPT_UNIVERSITIES.map((u) => (
                       <option key={u} value={u}>
@@ -841,117 +850,103 @@ export function IdCardApplyWizard() {
                       </option>
                     ))}
                   </select>
-                </TypeformField>
+                </Field>
 
                 {draft.university === "Other Egyptian University / Institute" ? (
-                  <TypeformField label="Write your institution name">
+                  <Field label="Institution name">
                     <input
                       type="text"
                       value={draft.universityOther}
                       onChange={(e) => updateDraft({ universityOther: e.target.value })}
-                      placeholder="Enter university / school name"
-                      className="w-full border-0 border-b-2 border-[#d4ddd7] bg-transparent py-2 text-[18px] outline-none focus:border-[#008751]"
+                      placeholder="University or school name"
+                      className={inputClass}
                     />
-                  </TypeformField>
+                  </Field>
                 ) : null}
 
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <TypeformField label="Faculty">
+                <div className="grid gap-6 sm:grid-cols-2">
+                  <Field label="Faculty">
                     <input
                       type="text"
                       value={draft.faculty}
                       onChange={(e) => updateDraft({ faculty: e.target.value })}
-                      placeholder="e.g. Medicine, Engineering"
-                      className="w-full border-0 border-b-2 border-[#d4ddd7] bg-transparent py-2 text-[18px] placeholder:text-[#b4c0b8] outline-none focus:border-[#008751]"
+                      placeholder="Medicine, Engineering..."
+                      className={inputClass}
                     />
-                  </TypeformField>
-                  <TypeformField label="Department (optional)">
+                  </Field>
+                  <Field label="Department (optional)">
                     <input
                       type="text"
                       value={draft.department}
                       onChange={(e) => updateDraft({ department: e.target.value })}
-                      placeholder="e.g. Computer Science"
-                      className="w-full border-0 border-b-2 border-[#d4ddd7] bg-transparent py-2 text-[18px] placeholder:text-[#b4c0b8] outline-none focus:border-[#008751]"
+                      placeholder="Computer Science..."
+                      className={inputClass}
                     />
-                  </TypeformField>
+                  </Field>
                 </div>
               </div>
-              <OkRow error={stepError} onClick={() => goNext()} />
+              <ActionRow error={stepError} onClick={() => goNext()} />
             </div>
           ) : null}
 
-          {/* STEP 4: IDENTITY */}
           {currentStep === "identity" ? (
-            <div className="space-y-6">
-              <StepHeader
-                num={stepNumberDisplay}
-                title="A couple of identity details"
-                subtitle="Protected privately — visible only to authorized NSUE executives verifying your card."
+            <div className="space-y-8">
+              <StepHeading
+                title="Identity details"
+                subtitle="Private — visible only to authorized NSUE reviewers and never shown publicly."
               />
-              <div className="space-y-5">
-                <TypeformField label="Date of Birth">
+              <div className="space-y-6">
+                <Field label="Date of birth">
                   <input
                     type="date"
                     value={draft.dateOfBirth}
                     onChange={(e) => updateDraft({ dateOfBirth: e.target.value })}
-                    className="w-full border-0 border-b-2 border-[#d4ddd7] bg-transparent py-2.5 text-[19px] text-[#0d1f16] outline-none focus:border-[#008751]"
+                    className={inputClass}
                   />
-                </TypeformField>
-                <TypeformField label="Passport Number">
+                </Field>
+                <Field label="Passport number">
                   <input
                     type="text"
                     value={draft.passportNumber}
                     onChange={(e) =>
                       updateDraft({ passportNumber: e.target.value.toUpperCase() })
                     }
-                    placeholder="e.g. A12345678"
-                    className="w-full border-0 border-b-2 border-[#d4ddd7] bg-transparent py-2.5 font-mono text-[20px] uppercase tracking-wider placeholder:font-sans placeholder:normal-case placeholder:text-[#b4c0b8] outline-none focus:border-[#008751]"
+                    placeholder="A12345678"
+                    className={`${inputClass} font-mono uppercase tracking-[0.04em]`}
                   />
-                </TypeformField>
-                <div className="flex items-center gap-2 text-[12px] text-[#4c6155]">
-                  <ShieldCheck size={15} className="text-[#008751] shrink-0" />
-                  <span>Your passport number is never shown on the public status tracker.</span>
-                </div>
+                </Field>
               </div>
-              <OkRow error={stepError} onClick={() => goNext()} />
+              <ActionRow error={stepError} onClick={() => goNext()} />
             </div>
           ) : null}
 
-          {/* STEP 5: STUDENT PROOF */}
           {currentStep === "student_proof" ? (
-            <div className="space-y-6">
-              <StepHeader
-                num={stepNumberDisplay}
-                title="Upload proof you're a student"
-                subtitle="Either your University ID card or your Attestation / Enrollment Letter (إفادة قيد دراسي)."
+            <div className="space-y-8">
+              <StepHeading
+                title="Upload proof of enrollment"
+                subtitle="Your university ID card or attestation letter (إفادة قيد دراسي)."
               />
-              <label className="block cursor-pointer rounded-3xl border-2 border-dashed border-[#008751]/45 bg-[#f4fbf7] hover:bg-[#eaf7f0] transition-colors p-8 text-center space-y-3">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#008751] text-white shadow-sm">
-                  <FileText size={26} />
-                </div>
+              <label className="block cursor-pointer rounded-[12px] border border-[rgba(0,0,0,0.14)] bg-[#fafaf9] hover:bg-[#f3f3f1] transition-colors px-6 py-10 text-center space-y-2.5">
+                <FileText size={24} className="mx-auto text-[rgba(0,0,0,0.65)]" strokeWidth={1.6} />
                 {uploadingSlot === "eligibility_doc" ? (
-                  <div className="text-[14px] font-semibold text-[#008751]">
-                    Uploading securely...
-                  </div>
+                  <p className="text-[14px] text-[#78736f]">Uploading...</p>
                 ) : draft.uploadedFiles.eligibility_doc?.storagePath ? (
                   <div className="space-y-1">
-                    <div className="inline-flex items-center gap-1.5 rounded-full bg-[#d0f4d8] px-3 py-1 text-[12.5px] font-bold text-[#0f6220]">
-                      <Check size={14} />
-                      <span>Uploaded!</span>
-                    </div>
-                    <div className="text-[13px] font-medium text-[#2c3b32] truncate max-w-[360px] mx-auto">
+                    <p className="text-[14px] font-medium text-[#006837] inline-flex items-center gap-1.5">
+                      <Check size={15} />
+                      <span>Uploaded</span>
+                    </p>
+                    <p className="text-[13.5px] text-[rgba(0,0,0,0.8)] truncate max-w-[360px] mx-auto">
                       {proofPreviewName || draft.uploadedFiles.eligibility_doc.fileName}
-                    </div>
-                    <div className="text-[11.5px] text-[#5e6b64]">Tap to replace file</div>
+                    </p>
+                    <p className="text-[12px] text-[#78736f]">Tap to replace</p>
                   </div>
                 ) : (
                   <div className="space-y-1">
-                    <div className="text-[16px] font-bold text-[#0d1f16]">
+                    <p className="text-[15px] font-medium text-[rgba(0,0,0,0.9)]">
                       Take a photo or choose a file
-                    </div>
-                    <div className="text-[12.5px] text-[#5e6b64]">
-                      JPG, PNG, WebP, or PDF (max 8 MB)
-                    </div>
+                    </p>
+                    <p className="text-[12.5px] text-[#78736f]">JPG, PNG, WebP, or PDF up to 8 MB</p>
                   </div>
                 )}
                 <input
@@ -963,56 +958,40 @@ export function IdCardApplyWizard() {
                   }
                 />
               </label>
-              <OkRow error={stepError} onClick={() => goNext()} />
+              <ActionRow error={stepError} onClick={() => goNext()} />
             </div>
           ) : null}
 
-          {/* STEP 6: PROFILE PHOTO */}
           {currentStep === "profile_photo" ? (
-            <div className="space-y-6">
-              <StepHeader
-                num={stepNumberDisplay}
-                title="Upload a clean profile photo"
-                subtitle="This photo will be printed directly on your official NSUE ID card — next you'll see a live preview!"
+            <div className="space-y-8">
+              <StepHeading
+                title="Upload a portrait photo"
+                subtitle="Plain background, face centered, no caps or filters. You'll preview your card next."
               />
-              <label className="block cursor-pointer rounded-3xl border-2 border-dashed border-[#008751]/45 bg-[#f4fbf7] hover:bg-[#eaf7f0] transition-colors p-6 text-center">
+              <label className="block cursor-pointer rounded-[12px] border border-[rgba(0,0,0,0.14)] bg-[#fafaf9] hover:bg-[#f3f3f1] transition-colors px-6 py-8 text-center">
                 {photoPreviewUrl ? (
                   <div className="flex flex-col items-center gap-3">
-                    <div className="h-36 w-28 overflow-hidden rounded-2xl border-2 border-[#008751] shadow-md bg-white">
+                    <div className="h-36 w-28 overflow-hidden rounded-[10px] border border-[rgba(0,0,0,0.12)] bg-white">
                       <img
                         src={photoPreviewUrl}
-                        alt="Profile preview"
+                        alt="Portrait preview"
                         className="h-full w-full object-cover"
                       />
                     </div>
-                    <div className="inline-flex items-center gap-1.5 rounded-full bg-[#d0f4d8] px-3 py-1 text-[12px] font-bold text-[#0f6220]">
-                      <Check size={13} />
+                    <p className="text-[13px] text-[#006837] font-medium inline-flex items-center gap-1.5">
+                      <Check size={14} />
                       <span>
-                        {uploadingSlot === "profile_photo"
-                          ? "Saving photo..."
-                          : "Looking sharp! Tap to change"}
+                        {uploadingSlot === "profile_photo" ? "Saving..." : "Saved — tap to change"}
                       </span>
-                    </div>
+                    </p>
                   </div>
                 ) : (
-                  <div className="py-4 space-y-3">
-                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#008751] text-white shadow-sm">
-                      <Camera size={26} />
-                    </div>
-                    <div className="text-[16px] font-bold text-[#0d1f16]">
-                      Snap a portrait or upload from gallery
-                    </div>
-                    <div className="flex flex-wrap justify-center gap-2 text-[11.5px] text-[#4c6155]">
-                      <span className="rounded-full bg-white px-2.5 py-1 border border-[#dce7e0]">
-                        Plain background
-                      </span>
-                      <span className="rounded-full bg-white px-2.5 py-1 border border-[#dce7e0]">
-                        Face centered &amp; bright
-                      </span>
-                      <span className="rounded-full bg-white px-2.5 py-1 border border-[#dce7e0]">
-                        No filters or caps
-                      </span>
-                    </div>
+                  <div className="py-3 space-y-2.5">
+                    <Camera size={24} className="mx-auto text-[rgba(0,0,0,0.65)]" strokeWidth={1.6} />
+                    <p className="text-[15px] font-medium text-[rgba(0,0,0,0.9)]">
+                      Take a portrait or choose from gallery
+                    </p>
+                    <p className="text-[12.5px] text-[#78736f]">JPG, PNG, or WebP up to 8 MB</p>
                   </div>
                 )}
                 <input
@@ -1024,29 +1003,16 @@ export function IdCardApplyWizard() {
                   }
                 />
               </label>
-              <OkRow
-                label="See My Card Preview"
-                error={stepError}
-                onClick={() => goNext()}
-              />
+              <ActionRow label="Preview card" error={stepError} onClick={() => goNext()} />
             </div>
           ) : null}
 
-          {/* STEP 7: LIVE ID CARD PREVIEW + MEMBERSHIP TIER UPGRADE */}
           {currentStep === "tier_preview" ? (
-            <div className="space-y-6">
-              <div className="text-center space-y-1.5">
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#fef3c7] px-3 py-0.5 text-[11px] font-bold text-[#92400e]">
-                  <Sparkles size={11} />
-                  Your live card preview
-                </span>
-                <h2 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-[#0d1f16]">
-                  Choose your membership level
-                </h2>
-                <p className="text-[13.5px] text-[#5e6b64]">
-                  Tap below to watch your ID card update instantly.
-                </p>
-              </div>
+            <div className="space-y-8">
+              <StepHeading
+                title="Choose your membership"
+                subtitle="Tap an option below to preview your ID card."
+              />
 
               <LiveIdCardPreview
                 nameEnglish={draft.nameEnglish}
@@ -1054,6 +1020,8 @@ export function IdCardApplyWizard() {
                 university={resolvedUniversity}
                 faculty={draft.faculty}
                 department={draft.department}
+                dateOfBirth={draft.dateOfBirth}
+                passportNumber={draft.passportNumber}
                 photoPreviewUrl={photoPreviewUrl}
                 tier={draft.membershipTier}
               />
@@ -1062,90 +1030,71 @@ export function IdCardApplyWizard() {
                 <button
                   type="button"
                   onClick={() => updateDraft({ membershipTier: "normal" })}
-                  className={`rounded-2xl border-2 p-4 text-left transition-all cursor-pointer ${
+                  className={`rounded-[12px] border p-4 text-left transition-colors cursor-pointer ${
                     draft.membershipTier === "normal"
-                      ? "border-[#008751] bg-[#f3fbf6] shadow-sm"
-                      : "border-[#e2e7e4] bg-white hover:border-[#b7d6c5]"
+                      ? "border-[#008751] bg-[#f7faf8]"
+                      : "border-[rgba(0,0,0,0.12)] bg-white hover:border-[rgba(0,0,0,0.28)]"
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[14px] font-bold text-[#0d1f16]">Normal Member</span>
-                    <span className="text-[15px] font-bold text-[#008751]">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[15px] font-medium text-[rgba(0,0,0,0.95)]">
+                      Normal Member
+                    </span>
+                    <span className="text-[14px] font-medium tabular-nums text-[rgba(0,0,0,0.8)]">
                       {formatMoney(settings.normal_card_fee, settings.currency)}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-[12px] text-[#5e6b64] leading-relaxed">
-                    Official NSUE student ID card with full standard Union membership &amp; access.
+                  <p className="mt-1.5 text-[13px] text-[#78736f] leading-[1.45]">
+                    Official NSUE student ID card and standard Union access.
                   </p>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => updateDraft({ membershipTier: "honorary" })}
-                  className={`relative rounded-2xl border-2 p-4 text-left transition-all cursor-pointer ${
+                  className={`rounded-[12px] border p-4 text-left transition-colors cursor-pointer ${
                     draft.membershipTier === "honorary"
-                      ? "border-[#c99722] bg-[#fffbf0] shadow-md"
-                      : "border-[#eadca9] bg-[#fffdf7] hover:border-[#c99722]"
+                      ? "border-[#191714] bg-[#faf9f5]"
+                      : "border-[rgba(0,0,0,0.12)] bg-white hover:border-[rgba(0,0,0,0.28)]"
                   }`}
                 >
-                  <span className="absolute -top-2.5 right-3 rounded-full bg-gradient-to-r from-[#d4af37] to-[#b8860b] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm">
-                    Recommended
-                  </span>
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1 text-[14px] font-bold text-[#1f1606]">
-                      <Sparkles size={14} className="text-[#c99722]" />
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[15px] font-medium text-[rgba(0,0,0,0.95)]">
                       Honorary Member
                     </span>
-                    <span className="text-[15px] font-bold text-[#a67608]">
+                    <span className="text-[14px] font-medium tabular-nums text-[rgba(0,0,0,0.9)]">
                       {formatMoney(settings.honorary_card_fee, settings.currency)}
                     </span>
                   </div>
-                  <ul className="mt-2 space-y-1 text-[11.5px] text-[#594417]">
-                    <li>• High Table access &amp; closeness to Union leadership</li>
-                    <li>• First-priority alerts for scholarships &amp; opportunities</li>
-                    <li>• Direct mentorship opportunities &amp; gold card edition</li>
-                  </ul>
-                  <div className="mt-2 text-[11px] font-bold text-[#9a6c04]">
-                    Just +
-                    {formatMoney(
-                      Math.max(0, settings.honorary_card_fee - settings.normal_card_fee),
-                      settings.currency
-                    )}{" "}
-                    more
-                  </div>
+                  <p className="mt-1.5 text-[13px] text-[#78736f] leading-[1.45]">
+                    Event high table access, early opportunity alerts, mentorship, and matte-black
+                    edition card.
+                  </p>
                 </button>
               </div>
 
-              <OkRow label="Continue" onClick={() => goNext(true)} />
+              <ActionRow label="Continue" onClick={() => goNext(true)} />
             </div>
           ) : null}
 
-          {/* STEP 8: OFFICIAL PINS (3 VARIANTS) */}
           {currentStep === "pins" ? (
-            <div className="space-y-5">
-              <StepHeader
-                num={stepNumberDisplay}
-                title="Pin your pride"
-                subtitle="Official NSUE lapel pins — tap one, two, or collect all three for your blazer, thobe, or backpack."
+            <div className="space-y-6">
+              <StepHeading
+                title="Add lapel pins"
+                subtitle="Optional. Select one, two, or all three designs."
               />
 
-              {/* Hero lifestyle shot */}
               {pins[0]?.hero_image_url ? (
-                <div className="relative overflow-hidden rounded-2xl border border-[#e3eae5] bg-[#f4f6f5] h-44 sm:h-52">
+                <div className="overflow-hidden rounded-[12px] h-44 sm:h-52 bg-[#f5f5f4]">
                   <img
                     src={pins[0].hero_image_url}
-                    alt="NSUE Pin worn on jacket"
-                    className="h-full w-full object-cover object-center"
+                    alt="NSUE pin worn on lapel"
+                    className="h-full w-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent flex items-end p-4">
-                    <span className="text-[12.5px] font-semibold text-white">
-                      Stand out at events, conferences &amp; campus meetings
-                    </span>
-                  </div>
                 </div>
               ) : null}
 
-              <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+              <div className="grid grid-cols-3 gap-3 sm:gap-4">
                 {pins.map((pin) => {
                   const selected = draft.selectedMerch.some((s) => s.merchItemId === pin.id);
                   return (
@@ -1153,86 +1102,81 @@ export function IdCardApplyWizard() {
                       key={pin.id}
                       type="button"
                       onClick={() => toggleMerchItem(pin)}
-                      className={`relative rounded-2xl border-2 p-2.5 sm:p-3 text-left transition-all cursor-pointer flex flex-col ${
-                        selected
-                          ? "border-[#008751] bg-[#f2fbf6] shadow-sm"
-                          : "border-[#e3e8e5] bg-white hover:border-[#a7d2bb]"
-                      }`}
+                      className="group text-left cursor-pointer space-y-2"
                     >
-                      {selected ? (
-                        <span className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#008751] text-white">
-                          <Check size={12} />
-                        </span>
-                      ) : null}
-                      {pin.badge && !selected ? (
-                        <span className="absolute top-2 left-2 rounded-full bg-[#0d1f16] px-2 py-0.5 text-[9px] font-bold text-white">
-                          {pin.badge}
-                        </span>
-                      ) : null}
-                      <div className="aspect-square w-full flex items-center justify-center p-1">
+                      <div
+                        className={`relative aspect-square rounded-[12px] bg-[#fafaf9] border flex items-center justify-center p-3 transition-colors ${
+                          selected
+                            ? "border-[#008751]"
+                            : "border-[rgba(0,0,0,0.08)] group-hover:border-[rgba(0,0,0,0.22)]"
+                        }`}
+                      >
+                        {selected ? (
+                          <span className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#008751] text-white">
+                            <Check size={11} strokeWidth={2.5} />
+                          </span>
+                        ) : null}
                         <img
                           src={pin.image_url}
                           alt={pin.name}
                           className="max-h-full max-w-full object-contain"
                         />
                       </div>
-                      <div className="mt-2 text-[11.5px] sm:text-[12.5px] font-bold text-[#0d1f16] leading-tight">
-                        {pin.variant_label || pin.name}
-                      </div>
-                      <div className="mt-0.5 text-[11.5px] font-semibold text-[#008751]">
-                        +{formatMoney(pin.price, settings.currency)}
+                      <div className="space-y-0.5">
+                        <div className="text-[12.5px] font-medium text-[rgba(0,0,0,0.92)] leading-tight">
+                          {pin.variant_label || pin.name}
+                        </div>
+                        <div className="text-[12px] tabular-nums text-[#78736f]">
+                          {formatMoney(pin.price, settings.currency)}
+                        </div>
                       </div>
                     </button>
                   );
                 })}
               </div>
 
-              {pins.length >= 3 ? (
-                <button
-                  type="button"
-                  onClick={selectAllPins}
-                  className="w-full h-11 rounded-2xl border border-[#008751]/40 bg-[#eef8f2] hover:bg-[#e1f4e9] text-[13px] font-bold text-[#0b5c34] inline-flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Sparkles size={15} />
-                  <span>
-                    {selectedPinCount >= 3
-                      ? "All 3 Pins Added!"
-                      : settings.pin_bundle_enabled && settings.pin_bundle_price !== null
-                      ? `Get All 3 Collector's Pins for ${formatMoney(settings.pin_bundle_price, settings.currency)}`
-                      : "Select All 3 Pins"}
-                  </span>
-                </button>
-              ) : null}
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-4 pt-1">
                 <button
                   type="button"
                   onClick={() => goNext(true)}
-                  className="h-11 px-7 rounded-full bg-[#008751] hover:bg-[#006b3f] text-white text-[14px] font-bold inline-flex items-center gap-2 cursor-pointer"
+                  className="h-[44px] px-6 rounded-full bg-[#008751] hover:bg-[#006b3f] text-white text-[14.5px] font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
                 >
-                  <span>{selectedPinCount > 0 ? "Next" : "Continue"}</span>
-                  <ArrowRight size={16} />
+                  <span>{selectedPinCount > 0 ? "Continue" : "Skip"}</span>
+                  <ArrowRight size={15} />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => goNext(true)}
-                  className="text-[13px] font-medium text-[#66736c] hover:text-[#0d1f16] px-2 py-2 cursor-pointer"
-                >
-                  Skip for now
-                </button>
+                {pins.length >= 3 && selectedPinCount < 3 ? (
+                  <button
+                    type="button"
+                    onClick={selectAllPins}
+                    className="text-[13.5px] font-medium text-[rgba(0,0,0,0.75)] underline underline-offset-4 decoration-[rgba(0,0,0,0.25)] hover:text-[#006837] hover:decoration-[#008751] cursor-pointer"
+                  >
+                    {settings.pin_bundle_enabled && settings.pin_bundle_price !== null
+                      ? `Select all 3 (${formatMoney(settings.pin_bundle_price, settings.currency)})`
+                      : "Select all 3"}
+                  </button>
+                ) : null}
               </div>
             </div>
           ) : null}
 
-          {/* STEP 9: UNION T-SHIRTS (auto-appears when active t-shirts exist in DB!) */}
           {currentStep === "tshirts" ? (
-            <div className="space-y-5">
-              <StepHeader
-                num={stepNumberDisplay}
-                title="Grab the official NSUE Tee"
-                subtitle="Tap a design to pick your size — wear the Union across campus."
+            <div className="space-y-6">
+              <StepHeading
+                title="Add the NSUE polo"
+                subtitle="Optional. Tap a color to choose your size."
               />
-              <div className="grid gap-3.5 sm:grid-cols-2">
+
+              {tshirts[0]?.hero_image_url ? (
+                <div className="overflow-hidden rounded-[12px] h-48 sm:h-56 bg-[#f5f5f4]">
+                  <img
+                    src={tshirts[0].hero_image_url}
+                    alt="NSUE polo shirt"
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+              ) : null}
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {tshirts.map((shirt) => {
                   const sel = draft.selectedMerch.find((s) => s.merchItemId === shirt.id);
                   const sizes =
@@ -1242,65 +1186,59 @@ export function IdCardApplyWizard() {
                   const showSizes = Boolean(sel) || sizePickerForId === shirt.id;
 
                   return (
-                    <div
-                      key={shirt.id}
-                      className={`rounded-2xl border-2 p-3.5 transition-all ${
-                        sel
-                          ? "border-[#008751] bg-[#f2fbf6]"
-                          : "border-[#e3e8e5] bg-white hover:border-[#a7d2bb]"
-                      }`}
-                    >
+                    <div key={shirt.id} className="space-y-2">
                       <button
                         type="button"
                         onClick={() => setSizePickerForId(shirt.id)}
-                        className="w-full text-left cursor-pointer"
+                        className="w-full text-left cursor-pointer group space-y-2"
                       >
-                        <div className="aspect-[4/3] rounded-xl bg-[#f7f9f8] flex items-center justify-center p-2">
+                        <div
+                          className={`relative aspect-[3/4] overflow-hidden rounded-[12px] border transition-colors bg-[#f5f5f4] ${
+                            sel
+                              ? "border-[#008751]"
+                              : "border-[rgba(0,0,0,0.08)] group-hover:border-[rgba(0,0,0,0.22)]"
+                          }`}
+                        >
+                          {sel ? (
+                            <span className="absolute top-2 right-2 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-[#008751] text-white">
+                              <Check size={11} strokeWidth={2.5} />
+                            </span>
+                          ) : null}
                           <img
                             src={shirt.image_url}
-                            alt={shirt.name}
-                            className="max-h-full max-w-full object-contain"
+                            alt={shirt.variant_label || shirt.name}
+                            className="h-full w-full object-cover"
                           />
                         </div>
-                        <div className="mt-2.5 flex items-start justify-between gap-2">
-                          <div>
-                            <div className="text-[14px] font-bold text-[#0d1f16]">
-                              {shirt.name}
-                            </div>
-                            <div className="text-[12px] text-[#5e6b64]">
-                              {shirt.variant_label}
-                            </div>
-                          </div>
-                          <span className="text-[13.5px] font-bold text-[#008751]">
-                            +{formatMoney(shirt.price, settings.currency)}
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="text-[13px] font-medium text-[rgba(0,0,0,0.92)]">
+                            {shirt.variant_label || shirt.name}
+                          </span>
+                          <span className="text-[12px] tabular-nums text-[#78736f]">
+                            {formatMoney(shirt.price, settings.currency)}
                           </span>
                         </div>
                       </button>
 
                       {showSizes ? (
-                        <div className="mt-3 pt-3 border-t border-[#e2eae5] space-y-2">
-                          <div className="text-[11px] font-semibold uppercase tracking-wide text-[#5e6b64]">
-                            Pick your size
-                          </div>
-                          <div className="flex flex-wrap gap-1.5">
-                            {sizes.map((sz) => {
-                              const active = sel?.selectedSize === sz;
-                              return (
-                                <button
-                                  key={sz}
-                                  type="button"
-                                  onClick={() => toggleMerchItem(shirt, sz)}
-                                  className={`h-8 min-w-[38px] px-2.5 rounded-lg text-[12px] font-bold border cursor-pointer ${
-                                    active
-                                      ? "bg-[#008751] border-[#008751] text-white"
-                                      : "bg-white border-[#d6ddd8] text-[#1f2c24] hover:border-[#008751]"
-                                  }`}
-                                >
-                                  {sz}
-                                </button>
-                              );
-                            })}
-                          </div>
+                        <div className="flex flex-wrap gap-1 pt-0.5">
+                          {sizes.map((sz) => {
+                            const active = sel?.selectedSize === sz;
+                            return (
+                              <button
+                                key={sz}
+                                type="button"
+                                onClick={() => toggleMerchItem(shirt, sz)}
+                                className={`h-7 min-w-[34px] px-2 rounded-[6px] text-[11.5px] font-medium border transition-colors cursor-pointer ${
+                                  active
+                                    ? "bg-[#008751] border-[#008751] text-white"
+                                    : "bg-white border-[rgba(0,0,0,0.14)] text-[rgba(0,0,0,0.8)] hover:border-[rgba(0,0,0,0.4)]"
+                                }`}
+                              >
+                                {sz}
+                              </button>
+                            );
+                          })}
                         </div>
                       ) : null}
                     </div>
@@ -1308,49 +1246,28 @@ export function IdCardApplyWizard() {
                 })}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => goNext(true)}
-                  className="h-11 px-7 rounded-full bg-[#008751] hover:bg-[#006b3f] text-white text-[14px] font-bold inline-flex items-center gap-2 cursor-pointer"
-                >
-                  <span>Continue</span>
-                  <ArrowRight size={16} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => goNext(true)}
-                  className="text-[13px] font-medium text-[#66736c] hover:text-[#0d1f16] px-2 py-2 cursor-pointer"
-                >
-                  Skip for now
-                </button>
-              </div>
+              <ActionRow label="Continue" onClick={() => goNext(true)} secondaryLabel="Skip" onSecondary={() => goNext(true)} />
             </div>
           ) : null}
 
-          {/* STEP 10: BASEBALL / FACE CAPS */}
           {currentStep === "caps" ? (
-            <div className="space-y-5">
-              <StepHeader
-                num={stepNumberDisplay}
-                title={hasAnyMerch ? "Top it off — complete your kit" : "Top off your NSUE look"}
-                subtitle="Two embroidered editions across 5 colors — pick your favorite (or mix both styles)."
+            <div className="space-y-6">
+              <StepHeading
+                title="Add an embroidered cap"
+                subtitle="Optional. Crest and Line editions."
               />
 
               {caps[0]?.hero_image_url ? (
-                <div className="relative overflow-hidden rounded-2xl border border-[#e3eae5] bg-[#f4f6f5] h-52 sm:h-60">
+                <div className="overflow-hidden rounded-[12px] h-48 sm:h-56 bg-[#f7f7f6] flex items-center justify-center">
                   <img
                     src={caps[0].hero_image_url}
-                    alt="NSUE Embroidered Cap"
-                    className="h-full w-full object-contain bg-[#f7f8f7]"
+                    alt="NSUE embroidered cap"
+                    className="h-full w-full object-contain"
                   />
-                  <span className="absolute top-3 left-3 rounded-full bg-[#0d1f16] px-3 py-1 text-[11px] font-bold text-white">
-                    Embroidered • Adjustable Fit
-                  </span>
                 </div>
               ) : null}
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4">
                 {caps.map((cap) => {
                   const selected = draft.selectedMerch.some((s) => s.merchItemId === cap.id);
                   return (
@@ -1358,234 +1275,186 @@ export function IdCardApplyWizard() {
                       key={cap.id}
                       type="button"
                       onClick={() => toggleMerchItem(cap)}
-                      className={`relative rounded-2xl border-2 p-2.5 sm:p-3 text-left transition-all cursor-pointer flex flex-col ${
-                        selected
-                          ? "border-[#008751] bg-[#f2fbf6] shadow-sm"
-                          : "border-[#e3e8e5] bg-white hover:border-[#a7d2bb]"
-                      }`}
+                      className="group text-left cursor-pointer space-y-2"
                     >
-                      {selected ? (
-                        <span className="absolute top-2 right-2 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-[#008751] text-white shadow-sm">
-                          <Check size={12} />
-                        </span>
-                      ) : null}
-                      {cap.badge && !selected ? (
-                        <span className="absolute top-2 left-2 z-10 rounded-full bg-[#008751] px-2 py-0.5 text-[9px] font-bold text-white">
-                          {cap.badge}
-                        </span>
-                      ) : null}
-                      <div className="aspect-square w-full overflow-hidden rounded-xl bg-white flex items-center justify-center p-1.5">
+                      <div
+                        className={`relative aspect-square rounded-[12px] bg-[#fafaf9] border flex items-center justify-center p-2.5 transition-colors ${
+                          selected
+                            ? "border-[#008751]"
+                            : "border-[rgba(0,0,0,0.08)] group-hover:border-[rgba(0,0,0,0.22)]"
+                        }`}
+                      >
+                        {selected ? (
+                          <span className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#008751] text-white">
+                            <Check size={11} strokeWidth={2.5} />
+                          </span>
+                        ) : null}
                         <img
                           src={cap.image_url}
                           alt={cap.variant_label}
                           className="max-h-full max-w-full object-contain"
                         />
                       </div>
-                      <div className="mt-2 text-[11.5px] sm:text-[12.5px] font-bold text-[#0d1f16] leading-tight">
-                        {cap.variant_label || cap.name}
-                      </div>
-                      <div className="mt-0.5 text-[11.5px] font-semibold text-[#008751]">
-                        +{formatMoney(cap.price, settings.currency)}
+                      <div className="space-y-0.5">
+                        <div className="text-[12.5px] font-medium text-[rgba(0,0,0,0.92)] leading-tight">
+                          {cap.variant_label || cap.name}
+                        </div>
+                        <div className="text-[12px] tabular-nums text-[#78736f]">
+                          {formatMoney(cap.price, settings.currency)}
+                        </div>
                       </div>
                     </button>
                   );
                 })}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => goNext(true)}
-                  className="h-11 px-7 rounded-full bg-[#008751] hover:bg-[#006b3f] text-white text-[14px] font-bold inline-flex items-center gap-2 cursor-pointer"
-                >
-                  <span>Review &amp; Pay</span>
-                  <ArrowRight size={16} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => goNext(true)}
-                  className="text-[13px] font-medium text-[#66736c] hover:text-[#0d1f16] px-2 py-2 cursor-pointer"
-                >
-                  No thanks, skip
-                </button>
-              </div>
+              <ActionRow label="Review order" onClick={() => goNext(true)} secondaryLabel="Skip" onSecondary={() => goNext(true)} />
             </div>
           ) : null}
 
-          {/* STEP 11: SUMMARY + PAYMENT CHOICE */}
           {currentStep === "summary" ? (
-            <div className="space-y-5">
-              <StepHeader
-                num={stepNumberDisplay}
-                title="Almost done! Review & choose how to pay"
-                subtitle="One quick transfer covers your ID card and any merch you added."
+            <div className="space-y-7">
+              <StepHeading
+                title="Review and pay"
+                subtitle="Confirm your card and items, then choose to pay now or later."
               />
 
-              <div className="rounded-3xl border border-[#dce4de] bg-[#fafcfb] p-5 space-y-4">
-                <LiveIdCardPreview
-                  nameEnglish={draft.nameEnglish}
-                  nameArabic={draft.nameArabic}
-                  university={resolvedUniversity}
-                  faculty={draft.faculty}
-                  department={draft.department}
-                  photoPreviewUrl={photoPreviewUrl}
-                  tier={draft.membershipTier}
-                  compact
-                />
+              <LiveIdCardPreview
+                nameEnglish={draft.nameEnglish}
+                nameArabic={draft.nameArabic}
+                university={resolvedUniversity}
+                faculty={draft.faculty}
+                department={draft.department}
+                dateOfBirth={draft.dateOfBirth}
+                passportNumber={draft.passportNumber}
+                photoPreviewUrl={photoPreviewUrl}
+                tier={draft.membershipTier}
+                compact
+              />
 
-                <div className="space-y-2 border-t border-[#e3eae5] pt-3 text-[13.5px]">
-                  <div className="flex justify-between">
-                    <span>
-                      NSUE ID Card (
-                      <strong>
-                        {draft.membershipTier === "honorary" ? "Honorary" : "Normal"}
-                      </strong>
-                      )
-                    </span>
-                    <span className="font-semibold">
-                      {formatMoney(cardFee, settings.currency)}
-                    </span>
-                  </div>
-
-                  {draft.selectedMerch.map((s) => {
-                    const item = merchById.get(s.merchItemId);
-                    if (!item) return null;
-                    return (
-                      <div key={s.merchItemId} className="flex justify-between text-[#35443c]">
-                        <span>
-                          {item.variant_label || item.name}
-                          {s.selectedSize ? ` (${s.selectedSize})` : ""}
-                        </span>
-                        <span className="font-medium">
-                          {formatMoney(item.price * s.quantity, settings.currency)}
-                        </span>
-                      </div>
-                    );
-                  })}
-
-                  {merchSummaryCalc.bundleApplied ? (
-                    <div className="flex justify-between text-[#008751] text-[12.5px] font-semibold">
-                      <span>Collector&apos;s 3-Pin Bundle Savings</span>
-                      <span>-{formatMoney(merchSummaryCalc.bundleSavings, settings.currency)}</span>
+              <div className="border-t border-b border-[rgba(0,0,0,0.1)] divide-y divide-[rgba(0,0,0,0.07)] text-[14.5px]">
+                <div className="py-3 flex justify-between">
+                  <span className="text-[rgba(0,0,0,0.85)]">
+                    NSUE ID card ({draft.membershipTier === "honorary" ? "Honorary" : "Normal"})
+                  </span>
+                  <span className="tabular-nums font-medium">
+                    {formatMoney(cardFee, settings.currency)}
+                  </span>
+                </div>
+                {draft.selectedMerch.map((s) => {
+                  const item = merchById.get(s.merchItemId);
+                  if (!item) return null;
+                  return (
+                    <div key={s.merchItemId} className="py-3 flex justify-between text-[#57534e]">
+                      <span>
+                        {item.variant_label || item.name}
+                        {s.selectedSize ? ` · ${s.selectedSize}` : ""}
+                      </span>
+                      <span className="tabular-nums">
+                        {formatMoney(item.price * s.quantity, settings.currency)}
+                      </span>
                     </div>
-                  ) : null}
-
-                  <div className="flex justify-between items-center border-t border-[#d6e0d9] pt-3 text-[17px] font-bold text-[#0d1f16]">
-                    <span>Total</span>
-                    <span className="text-[#008751]">
-                      {formatMoney(grandTotal, settings.currency)}
+                  );
+                })}
+                {merchSummaryCalc.bundleApplied ? (
+                  <div className="py-3 flex justify-between text-[#006837] text-[13.5px]">
+                    <span>All-3-pins discount</span>
+                    <span className="tabular-nums">
+                      -{formatMoney(merchSummaryCalc.bundleSavings, settings.currency)}
                     </span>
                   </div>
+                ) : null}
+                <div className="py-3.5 flex justify-between text-[16px] font-medium text-[rgba(0,0,0,0.95)]">
+                  <span>Total</span>
+                  <span className="tabular-nums">{formatMoney(grandTotal, settings.currency)}</span>
                 </div>
               </div>
 
               {stepError ? (
-                <div className="rounded-xl bg-[#fce8e6] border border-[#f5c6c2] px-4 py-2.5 text-[13px] text-[#b42318]">
-                  {stepError}
-                </div>
+                <p className="text-[13.5px] text-[#b42318]">{stepError}</p>
               ) : null}
 
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => {
-                    updateDraft({ paymentMode: "pay_now_instapay" });
                     setDraft((prev) => ({
                       ...prev,
                       paymentMode: "pay_now_instapay",
                       step: safeStepIndex + 1,
                     }));
                   }}
-                  className="h-14 rounded-2xl bg-[#008751] hover:bg-[#006b3f] text-white px-5 font-bold text-[14.5px] flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+                  className="h-[44px] px-7 rounded-full bg-[#008751] hover:bg-[#006b3f] text-white text-[14.5px] font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
                 >
-                  <span>Pay Now via InstaPay</span>
-                  <ArrowRight size={17} />
+                  <span>Pay now via InstaPay</span>
+                  <ArrowRight size={15} />
                 </button>
                 <button
                   type="button"
                   disabled={submitting}
                   onClick={() => void handleSubmit("pay_later")}
-                  className="h-14 rounded-2xl border-2 border-[#d4ddd7] bg-white hover:bg-[#f4f7f5] text-[#17241c] px-5 font-bold text-[14.5px] cursor-pointer disabled:opacity-50"
+                  className="h-[44px] px-6 rounded-full border border-[rgba(0,0,0,0.16)] bg-white hover:bg-[#f6f6f5] text-[rgba(0,0,0,0.88)] text-[14.5px] font-medium transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  {submitting ? "Submitting..." : "Pay Later & Submit"}
+                  {submitting ? "Submitting..." : "Pay later"}
                 </button>
               </div>
-              <p className="text-center text-[11.5px] text-[#66736c]">
-                Choosing Pay Later reserves your card &amp; reference code so you can upload your receipt anytime.
-              </p>
             </div>
           ) : null}
 
-          {/* STEP 11B: INSTAPAY TRANSFER & RECEIPT UPLOAD */}
           {currentStep === "instapay" ? (
-            <div className="space-y-5">
-              <StepHeader
-                num={stepNumberDisplay}
-                title="Send payment via InstaPay"
-                subtitle="Switch to your InstaPay app, transfer the exact amount, and come back here — your progress is safely saved!"
-              />
+            <div className="space-y-7">
+              <StepHeading title="Pay via InstaPay" subtitle={settings.instapay_note} />
 
-              <div className="rounded-3xl border border-[#cde6d7] bg-[#f1faf4] p-5 space-y-3.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[12px] font-bold uppercase tracking-wide text-[#0f6220]">
-                    Exact Amount to Send
-                  </span>
-                  <span className="text-[22px] font-extrabold text-[#0d1f16]">
+              <div className="border-t border-b border-[rgba(0,0,0,0.1)] divide-y divide-[rgba(0,0,0,0.07)]">
+                <div className="py-3.5 flex items-center justify-between">
+                  <span className="text-[13.5px] text-[#78736f]">Amount</span>
+                  <span className="text-[18px] font-medium tabular-nums text-[rgba(0,0,0,0.95)]">
                     {formatMoney(grandTotal, settings.currency)}
                   </span>
                 </div>
-
-                <CopyRow
-                  label="InstaPay Handle"
+                <CopyLine
+                  label="InstaPay handle"
                   value={settings.instapay_handle}
                   copied={copiedField === "handle"}
                   onCopy={() => void handleCopy("handle", settings.instapay_handle)}
                 />
-
                 {settings.instapay_phone ? (
-                  <CopyRow
-                    label="InstaPay Phone"
+                  <CopyLine
+                    label="Phone"
                     value={settings.instapay_phone}
                     copied={copiedField === "phone"}
                     onCopy={() => void handleCopy("phone", settings.instapay_phone)}
                   />
                 ) : null}
-
-                <div className="text-[12px] text-[#325743]">
-                  Account Name: <strong>{settings.instapay_account_name}</strong>
-                </div>
-                <div className="text-[12px] text-[#456854] leading-relaxed">
-                  {settings.instapay_note}
+                <div className="py-3 flex items-center justify-between text-[13.5px]">
+                  <span className="text-[#78736f]">Account</span>
+                  <span className="text-[rgba(0,0,0,0.9)]">{settings.instapay_account_name}</span>
                 </div>
               </div>
 
-              <label className="block cursor-pointer rounded-3xl border-2 border-dashed border-[#008751]/45 bg-white hover:bg-[#f6fbf8] p-6 text-center space-y-2.5 transition-colors">
+              <label className="block cursor-pointer rounded-[12px] border border-[rgba(0,0,0,0.14)] bg-[#fafaf9] hover:bg-[#f3f3f1] transition-colors px-6 py-7 text-center space-y-2">
                 {receiptPreviewUrl ? (
-                  <div className="flex flex-col items-center gap-2">
+                  <div className="flex flex-col items-center gap-2.5">
                     <img
                       src={receiptPreviewUrl}
-                      alt="InstaPay receipt preview"
-                      className="h-32 w-auto rounded-xl border border-[#dce4de] object-contain"
+                      alt="InstaPay receipt"
+                      className="h-28 w-auto rounded-[8px] border border-[rgba(0,0,0,0.1)] object-contain bg-white"
                     />
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#d0f4d8] px-3 py-0.5 text-[12px] font-bold text-[#0f6220]">
-                      <Check size={13} /> Receipt attached! Tap to change
+                    <span className="text-[13px] font-medium text-[#006837]">
+                      Receipt attached — tap to replace
                     </span>
                   </div>
                 ) : (
                   <>
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#008751] text-white">
-                      <Upload size={22} />
-                    </div>
-                    <div className="text-[15px] font-bold text-[#0d1f16]">
+                    <Upload size={20} className="mx-auto text-[rgba(0,0,0,0.65)]" strokeWidth={1.6} />
+                    <div className="text-[14.5px] font-medium text-[rgba(0,0,0,0.9)]">
                       {uploadingSlot === "payment_proof"
                         ? "Uploading receipt..."
                         : draft.uploadedFiles.payment_proof?.storagePath
-                        ? `Uploaded: ${draft.uploadedFiles.payment_proof.fileName}`
-                        : "Upload InstaPay Receipt Screenshot"}
+                        ? draft.uploadedFiles.payment_proof.fileName
+                        : "Upload InstaPay receipt"}
                     </div>
-                    <div className="text-[12px] text-[#66736c]">
-                      JPG, PNG, WebP, or PDF (max 8 MB)
-                    </div>
+                    <div className="text-[12px] text-[#78736f]">Screenshot or PDF up to 8 MB</div>
                   </>
                 )}
                 <input
@@ -1598,37 +1467,33 @@ export function IdCardApplyWizard() {
                 />
               </label>
 
-              <TypeformField label="InstaPay Reference / Sender Name (optional)">
+              <Field label="InstaPay reference or sender handle (optional)">
                 <input
                   type="text"
                   value={draft.instapayReference}
                   onChange={(e) => updateDraft({ instapayReference: e.target.value })}
-                  placeholder="e.g. Sender handle or transfer ref"
-                  className="w-full border-0 border-b-2 border-[#d4ddd7] bg-transparent py-2 text-[17px] outline-none focus:border-[#008751]"
+                  placeholder="Optional reference"
+                  className={inputClass}
                 />
-              </TypeformField>
+              </Field>
 
-              {stepError ? (
-                <div className="rounded-xl bg-[#fce8e6] border border-[#f5c6c2] px-4 py-2.5 text-[13px] text-[#b42318]">
-                  {stepError}
-                </div>
-              ) : null}
+              {stepError ? <p className="text-[13.5px] text-[#b42318]">{stepError}</p> : null}
 
-              <div className="flex flex-col sm:flex-row gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-4">
                 <button
                   type="button"
                   disabled={submitting || uploadingSlot === "payment_proof"}
                   onClick={() => void handleSubmit("pay_now_instapay")}
-                  className="flex-1 h-12 rounded-full bg-[#008751] hover:bg-[#006b3f] text-white font-bold text-[15px] inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="h-[44px] px-7 rounded-full bg-[#008751] hover:bg-[#006b3f] text-white text-[14.5px] font-medium inline-flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  <span>{submitting ? "Submitting Application..." : "Submit Application"}</span>
-                  <ArrowRight size={17} />
+                  <span>{submitting ? "Submitting..." : "Submit application"}</span>
+                  <ArrowRight size={15} />
                 </button>
                 <button
                   type="button"
                   disabled={submitting}
                   onClick={() => void handleSubmit("pay_later")}
-                  className="h-12 px-5 rounded-full border border-[#d4ddd7] text-[13px] font-semibold text-[#47544d] hover:bg-[#f4f7f5] cursor-pointer"
+                  className="text-[13.5px] text-[#78736f] hover:text-[rgba(0,0,0,0.95)] cursor-pointer"
                 >
                   Pay later instead
                 </button>
@@ -1636,32 +1501,34 @@ export function IdCardApplyWizard() {
             </div>
           ) : null}
 
-          {/* DONE / CONFIRMATION */}
           {currentStep === "done" && submitted ? (
-            <div className="space-y-6 text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-[#d0f4d8] text-[#008751]">
-                <PartyPopper size={30} />
-              </div>
-              <div className="space-y-1.5">
-                <h2 className="text-[28px] sm:text-[32px] font-bold tracking-tight text-[#0d1f16]">
-                  Application received!
+            <div className="space-y-7 text-center">
+              <div className="space-y-2">
+                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[#eef6f1] text-[#008751]">
+                  <Check size={20} strokeWidth={2.2} />
+                </div>
+                <h2
+                  className="text-[30px] sm:text-[36px] font-medium tracking-[-0.025em] text-[rgba(0,0,0,0.95)]"
+                  style={{ fontFamily: "var(--ds-font-display)" }}
+                >
+                  Application submitted
                 </h2>
-                <p className="text-[14.5px] text-[#5e6b64]">
-                  Save your reference code below to track every step of your card.
+                <p className="text-[15px] text-[#78736f]">
+                  Keep this reference code to track progress or upload updates.
                 </p>
               </div>
 
-              <div className="inline-flex items-center gap-2.5 rounded-2xl border-2 border-[#008751] bg-[#f2fbf6] px-5 py-3">
-                <span className="font-mono text-[22px] font-extrabold tracking-wider text-[#006b3f]">
+              <div className="inline-flex items-center gap-3 rounded-[10px] border border-[rgba(0,0,0,0.12)] px-4 py-2.5">
+                <span className="font-mono text-[19px] font-medium tracking-[0.04em] text-[rgba(0,0,0,0.95)]">
                   {submitted.reference_code}
                 </span>
                 <button
                   type="button"
                   onClick={() => void handleCopy("ref", submitted.reference_code)}
-                  className="rounded-lg p-1.5 hover:bg-[#d7f0e1] cursor-pointer"
-                  title="Copy reference code"
+                  className="text-[#78736f] hover:text-[rgba(0,0,0,0.95)] cursor-pointer"
+                  aria-label="Copy reference code"
                 >
-                  {copiedField === "ref" ? <Check size={16} /> : <Copy size={16} />}
+                  {copiedField === "ref" ? <Check size={16} className="text-[#008751]" /> : <Copy size={16} />}
                 </button>
               </div>
 
@@ -1669,28 +1536,32 @@ export function IdCardApplyWizard() {
                 nameEnglish={submitted.name_english}
                 nameArabic={submitted.name_arabic ?? undefined}
                 university={submitted.university}
+                faculty={draft.faculty}
+                department={draft.department}
+                dateOfBirth={draft.dateOfBirth}
+                passportNumber={draft.passportNumber}
                 photoPreviewUrl={photoPreviewUrl}
                 tier={submitted.membership_tier}
                 referenceCode={submitted.reference_code}
                 compact
               />
 
-              <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+              <div className="flex flex-wrap justify-center gap-3 pt-1">
                 <Link
                   href={`/idcard/status?ref=${encodeURIComponent(submitted.reference_code)}&email=${encodeURIComponent(draft.email)}`}
-                  className="h-11 px-7 rounded-full bg-[#008751] hover:bg-[#006b3f] text-white text-[14px] font-bold inline-flex items-center justify-center gap-2"
+                  className="h-[44px] px-7 rounded-full bg-[#008751] hover:bg-[#006b3f] text-white text-[14.5px] font-medium inline-flex items-center gap-2"
                 >
-                  <span>Track My Application</span>
-                  <ArrowRight size={16} />
+                  <span>Track status</span>
+                  <ArrowRight size={15} />
                 </Link>
                 <a
-                  href={`https://wa.me/?text=${encodeURIComponent("I just applied for my official NSUE Student ID Card! Get yours here: https://idcard.nsue.org/apply")}`}
+                  href={`https://wa.me/?text=${encodeURIComponent("Apply for your official NSUE Student ID card here: https://idcard.nsue.org/apply")}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="h-11 px-6 rounded-full border border-[#dce2de] bg-white hover:bg-[#f4f7f5] text-[13.5px] font-semibold text-[#1f2c24] inline-flex items-center justify-center gap-2"
+                  className="h-[44px] px-6 rounded-full border border-[rgba(0,0,0,0.15)] text-[14px] font-medium text-[rgba(0,0,0,0.85)] hover:bg-[#f6f6f5] inline-flex items-center gap-2"
                 >
-                  <Share2 size={15} />
-                  <span>Share with a friend</span>
+                  <Share2 size={14} />
+                  <span>Share</span>
                 </a>
               </div>
             </div>
@@ -1698,38 +1569,22 @@ export function IdCardApplyWizard() {
         </div>
       </main>
 
-      {/* Bottom Sticky Navigation & Live Total Bar (Typeform arrows + running total) */}
       {!submitted && currentStep !== "welcome" ? (
-        <div className="fixed bottom-0 left-0 right-0 z-20 border-t border-[#e5ebe7] bg-white/95 backdrop-blur px-4 sm:px-6 py-3">
-          <div className="mx-auto max-w-[680px] flex items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={goBack}
-              className="inline-flex h-9 items-center gap-1 rounded-full border border-[#dce2de] px-3 text-[12.5px] font-semibold text-[#313e37] hover:bg-[#f3f6f4] cursor-pointer"
-            >
-              <ArrowLeft size={14} />
-              <span>Back</span>
-            </button>
+        <div className="fixed bottom-0 left-0 right-0 z-20 bg-white border-t border-[rgba(0,0,0,0.08)] px-5 sm:px-8 h-[56px] flex items-center">
+          <div className="mx-auto w-full max-w-[1080px] flex items-center justify-between gap-4">
+            <span className="text-[12.5px] text-[#78736f] tabular-nums">
+              {safeStepIndex >= steps.indexOf("tier_preview")
+                ? `${formatMoney(grandTotal, settings.currency)}${
+                    hasAnyMerch ? ` · ${draft.selectedMerch.length} selected` : ""
+                  }`
+                : `${safeStepIndex} / ${steps.length - 1}`}
+            </span>
 
-            {safeStepIndex >= steps.indexOf("tier_preview") ? (
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#f0f7f3] px-3.5 py-1.5 text-[12px] font-bold text-[#0f5132]">
-                <ShoppingBag size={13} className="text-[#008751]" />
-                <span>
-                  {formatMoney(grandTotal, settings.currency)}
-                  {hasAnyMerch ? ` • ${draft.selectedMerch.length} merch` : ""}
-                </span>
-              </div>
-            ) : (
-              <div className="text-[11.5px] text-[#78857f]">
-                Step {safeStepIndex} of {steps.length - 1}
-              </div>
-            )}
-
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={goBack}
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0d1f16] text-white hover:bg-[#1b3a2b] cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-[8px] border border-[rgba(0,0,0,0.12)] text-[rgba(0,0,0,0.8)] hover:bg-[#f5f5f4] cursor-pointer transition-colors"
                 aria-label="Previous step"
               >
                 <ChevronUp size={16} />
@@ -1738,7 +1593,7 @@ export function IdCardApplyWizard() {
                 type="button"
                 disabled={currentStep === "summary" || currentStep === "instapay"}
                 onClick={() => goNext()}
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0d1f16] text-white hover:bg-[#1b3a2b] disabled:opacity-30 cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-[8px] border border-[rgba(0,0,0,0.12)] text-[rgba(0,0,0,0.8)] hover:bg-[#f5f5f4] disabled:opacity-30 cursor-pointer transition-colors"
                 aria-label="Next step"
               >
                 <ChevronDown size={16} />
@@ -1751,79 +1606,75 @@ export function IdCardApplyWizard() {
   );
 }
 
-function StepHeader({
-  num,
-  title,
-  subtitle,
-}: {
-  num: number;
-  title: string;
-  subtitle?: string;
-}) {
+function StepHeading({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-start gap-2.5">
-        <span className="mt-1.5 inline-flex items-center gap-1 text-[13px] font-bold text-[#008751] shrink-0">
-          {num} <ArrowRight size={13} />
-        </span>
-        <h2 className="text-[23px] sm:text-[27px] font-bold tracking-[-0.02em] leading-[1.2] text-[#0d1f16]">
-          {title}
-        </h2>
-      </div>
+    <div className="space-y-2">
+      <h2
+        className="text-[28px] sm:text-[34px] font-medium tracking-[-0.025em] leading-[1.15] text-[rgba(0,0,0,0.95)]"
+        style={{ fontFamily: "var(--ds-font-display)" }}
+      >
+        {title}
+      </h2>
       {subtitle ? (
-        <p className="pl-7 text-[14px] leading-relaxed text-[#5e6b64]">{subtitle}</p>
+        <p className="text-[15px] leading-[1.5] text-[#78736f]">{subtitle}</p>
       ) : null}
     </div>
   );
 }
 
-function TypeformField({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block space-y-1">
-      <span className="block text-[12.5px] font-semibold text-[#008751]">{label}</span>
+      <span className="block text-[13px] font-medium text-[#78736f]">{label}</span>
       {children}
     </label>
   );
 }
 
-function OkRow({
-  label = "OK",
+function ActionRow({
+  label = "Continue",
   error,
   onClick,
+  secondaryLabel,
+  onSecondary,
 }: {
   label?: string;
   error?: string | null;
   onClick: () => void;
+  secondaryLabel?: string;
+  onSecondary?: () => void;
 }) {
   return (
-    <div className="space-y-2.5 pt-1">
-      {error ? (
-        <div className="text-[13px] font-medium text-[#b42318]">{error}</div>
-      ) : null}
-      <div className="flex items-center gap-3">
+    <div className="space-y-3 pt-1">
+      {error ? <p className="text-[13.5px] text-[#b42318]">{error}</p> : null}
+      <div className="flex flex-wrap items-center gap-4">
         <button
           type="button"
           onClick={onClick}
-          className="h-11 px-6 rounded-xl bg-[#008751] hover:bg-[#006b3f] text-white text-[14.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
+          className="h-[44px] px-7 rounded-full bg-[#008751] hover:bg-[#006b3f] text-white text-[14.5px] font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
         >
           <span>{label}</span>
-          <Check size={16} />
+          <ArrowRight size={15} />
         </button>
-        <span className="hidden sm:inline text-[11.5px] text-[#78857f]">
-          press <strong>Enter ↵</strong>
-        </span>
+        {secondaryLabel && onSecondary ? (
+          <button
+            type="button"
+            onClick={onSecondary}
+            className="text-[13.5px] text-[#78736f] hover:text-[rgba(0,0,0,0.95)] transition-colors cursor-pointer"
+          >
+            {secondaryLabel}
+          </button>
+        ) : (
+          <span className="hidden sm:inline text-[12px] text-[#9b9691]">
+            or press Enter
+          </span>
+        )}
       </div>
     </div>
   );
 }
 
-function CopyRow({
+function CopyLine({
   label,
   value,
   copied,
@@ -1835,21 +1686,19 @@ function CopyRow({
   onCopy: () => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-2 rounded-xl bg-white border border-[#cde6d7] px-3.5 py-2.5">
+    <div className="py-3 flex items-center justify-between gap-3">
       <div className="min-w-0">
-        <div className="text-[10.5px] font-semibold uppercase tracking-wide text-[#5e6b64]">
-          {label}
-        </div>
-        <div className="font-mono text-[14px] font-bold text-[#0d1f16] truncate">
+        <div className="text-[12px] text-[#78736f]">{label}</div>
+        <div className="font-mono text-[14.5px] text-[rgba(0,0,0,0.95)] truncate">
           {value}
         </div>
       </div>
       <button
         type="button"
         onClick={onCopy}
-        className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[#eef8f2] px-3 py-1.5 text-[11.5px] font-bold text-[#007144] hover:bg-[#dcf2e6] cursor-pointer"
+        className="shrink-0 inline-flex items-center gap-1 text-[13px] font-medium text-[#006837] hover:underline cursor-pointer"
       >
-        {copied ? <Check size={12} /> : <Copy size={12} />}
+        {copied ? <Check size={13} /> : <Copy size={13} />}
         <span>{copied ? "Copied" : "Copy"}</span>
       </button>
     </div>

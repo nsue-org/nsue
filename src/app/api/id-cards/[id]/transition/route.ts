@@ -71,12 +71,20 @@ export async function POST(
         patch.eligibility_by = caller.userId;
         patch.eligibility_at = now;
       } else if (currentStage === "payment_review") {
+        const exp = new Date(now);
+        exp.setFullYear(exp.getFullYear() + 1);
+        const qrUrl = `https://idcard.nsue.org/verify/${encodeURIComponent(app.reference_code)}`;
+
         patch.finance_by = caller.userId;
         patch.finance_at = now;
         patch.verified_by = caller.userId;
         patch.verified_at = now;
         patch.payment_status = "Verified by Treasurer";
         patch.card_status = "In Print Queue";
+        patch.qr_code_value = qrUrl;
+        patch.qr_generated_at = now;
+        patch.issued_at = now;
+        patch.expires_at = exp.toISOString();
       } else if (currentStage === "print_queue") {
         patch.printed_by = caller.userId;
         patch.printed_at = now;

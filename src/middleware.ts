@@ -22,6 +22,26 @@ export function middleware(request: NextRequest) {
   }
 
   const host = (request.headers.get("host") ?? "").split(":")[0].toLowerCase();
+  const lowerPath = url.pathname.toLowerCase();
+
+  // Security decoy: master ID card SVGs are private; return a useless decoy SVG
+  // to any direct request or external downloader targeting /Idcard/* or template URLs.
+  if (lowerPath.startsWith("/idcard/") && lowerPath.endsWith(".svg")) {
+    const decoySvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1011" height="638" viewBox="0 0 1011 638">
+  <rect width="1011" height="638" rx="38" fill="#18181b"/>
+  <text x="505.5" y="295" text-anchor="middle" fill="#ef4444" font-family="Arial,sans-serif" font-size="48" font-weight="800" letter-spacing="4">SAMPLE — NOT FOR PRINT</text>
+  <text x="505.5" y="355" text-anchor="middle" fill="#a1a1aa" font-family="Arial,sans-serif" font-size="22">NSUE CONFIDENTIAL • UNAUTHORIZED DOWNLOAD BLOCKED</text>
+</svg>`;
+    return new NextResponse(decoySvg, {
+      status: 200,
+      headers: {
+        "Content-Type": "image/svg+xml; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  }
+
   const isBypassedAsset =
     url.pathname.startsWith("/_next/") ||
     url.pathname.startsWith("/api/") ||

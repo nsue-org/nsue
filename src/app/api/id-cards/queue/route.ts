@@ -54,6 +54,7 @@ export async function GET(req: NextRequest) {
          payment_mode, instapay_reference, payment_status,
          workflow_stage, correction_return_stage, correction_reason, correction_note,
          correction_fields, correction_token, rejection_reason, print_batch_id, admin_notes,
+         qr_code_value, qr_generated_at, issued_at, expires_at,
          created_at, updated_at`
       )
       .eq("workspace_id", caller.workspaceId)

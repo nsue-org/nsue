@@ -953,6 +953,30 @@ cross join (values
     '/Union merch mockup/Cap line Variant 2.png',
     '/Union merch mockup/Cap Mockup.png',
     'New Drop', 5
+  ),
+  (
+    'tshirt', 'polo-classic-white', 'NSUE Tipped Polo Shirt', 'Classic White',
+    'Premium white polo with gold & navy tipped collar, embroidered NSUE crest, and "Be different" script.',
+    350::numeric, array['S', 'M', 'L', 'XL', 'XXL']::text[],
+    '/Union merch mockup/Shirt Variant 1.jpeg',
+    '/Union merch mockup/Shirt Mockup.jpeg',
+    'Most Popular', 1
+  ),
+  (
+    'tshirt', 'polo-stealth-black', 'NSUE Tipped Polo Shirt', 'Stealth Black',
+    'Sharp black polo with gold & navy tipped collar, embroidered NSUE crest, and "Be different" script.',
+    350::numeric, array['S', 'M', 'L', 'XL', 'XXL']::text[],
+    '/Union merch mockup/Shirt Variant 2.jpeg',
+    '/Union merch mockup/Shirt Mockup.jpeg',
+    'Best Seller', 2
+  ),
+  (
+    'tshirt', 'polo-emerald-green', 'NSUE Tipped Polo Shirt', 'Emerald Green',
+    'Signature Nigerian green polo with gold & navy tipped collar, embroidered crest, and "Be different" script.',
+    350::numeric, array['S', 'M', 'L', 'XL', 'XXL']::text[],
+    '/Union merch mockup/Shirt Variant 3.jpeg',
+    '/Union merch mockup/Shirt Mockup.jpeg',
+    'Signature', 3
   )
 ) as v(category, slug, name, variant_label, description, price, available_sizes, image_url, hero_image_url, badge, sort_order)
 on conflict (workspace_id, slug) do nothing;
