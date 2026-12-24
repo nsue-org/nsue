@@ -1,30 +1,9 @@
 import type { Metadata } from "next";
-import { Cairo, Montserrat, Prosto_One } from "next/font/google";
-
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-id-montserrat",
-  display: "swap",
-});
-
-const prostoOne = Prosto_One({
-  subsets: ["latin"],
-  weight: ["400"],
-  variable: "--font-id-prosto",
-  display: "swap",
-});
-
-const cairo = Cairo({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-id-cairo",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "NSUE ID Card Portal",
-  description: "Official Nigerian Students' Union in Egypt ID Card application and executive portal.",
+  description:
+    "Official Nigerian Students' Union in Egypt ID Card application and executive portal.",
 };
 
 export default function IdCardSectionLayout({
@@ -34,8 +13,25 @@ export default function IdCardSectionLayout({
 }) {
   return (
     <div
-      className={`${montserrat.variable} ${prostoOne.variable} ${cairo.variable} min-h-dvh`}
+      className="min-h-dvh"
+      style={
+        {
+          "--font-id-montserrat": '"Montserrat", sans-serif',
+          "--font-id-prosto": '"Prosto One", sans-serif',
+          "--font-id-cairo": '"Cairo", sans-serif',
+        } as React.CSSProperties
+      }
     >
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossOrigin="anonymous"
+      />
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&family=Prosto+One&display=swap"
+      />
       <style>{`
         @media print {
           .idcard-no-print {
