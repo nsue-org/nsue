@@ -11,6 +11,8 @@ interface LiveIdCardPreviewProps {
   dateOfBirth?: string;
   passportNumber?: string;
   photoPreviewUrl?: string | null;
+  photoOffset?: { x: number; y: number };
+  showGuides?: boolean;
   tier: "normal" | "honorary";
   referenceCode?: string;
   compact?: boolean;
@@ -70,6 +72,8 @@ export function LiveIdCardPreview({
   dateOfBirth,
   passportNumber,
   photoPreviewUrl,
+  photoOffset,
+  showGuides = false,
   tier,
   referenceCode,
   compact = false,
@@ -141,13 +145,36 @@ export function LiveIdCardPreview({
       ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
 
       if (photoImg) {
-        // Cover crop centered slightly upward for faces
+        // Cover crop centered slightly upward for faces, plus user nudge offset
         const scale = Math.max((r * 2) / photoImg.width, (r * 2) / photoImg.height);
         const dw = photoImg.width * scale;
         const dh = photoImg.height * scale;
-        const dx = cx - dw / 2;
-        const dy = cy - dh / 2 - (dh - r * 2) * 0.1;
+        const ox = photoOffset?.x ?? 0;
+        const oy = photoOffset?.y ?? 0;
+        const dx = cx - dw / 2 + ox;
+        const dy = cy - dh / 2 - (dh - r * 2) * 0.1 + oy;
         ctx.drawImage(photoImg, dx, dy, dw, dh);
+
+        if (showGuides) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(0, 135, 81, 0.72)";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          // Vertical center line
+          ctx.moveTo(cx, cy - r);
+          ctx.lineTo(cx, cy + r);
+          // Horizontal center line
+          ctx.moveTo(cx - r, cy);
+          ctx.lineTo(cx + r, cy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "rgba(0, 135, 81, 0.85)";
+          ctx.beginPath();
+          ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
       } else {
         ctx.fillStyle = "rgba(6,77,36,0.35)";
         ctx.font = `600 22px ${montserratFamily}`;
@@ -269,6 +296,9 @@ export function LiveIdCardPreview({
     dateOfBirth,
     passportNumber,
     photoPreviewUrl,
+    photoOffset?.x,
+    photoOffset?.y,
+    showGuides,
     referenceCode,
   ]);
 

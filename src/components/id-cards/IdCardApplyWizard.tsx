@@ -11,6 +11,8 @@ import {
   Copy,
   FileText,
   Loader2,
+  MoveHorizontal,
+  MoveVertical,
   RotateCcw,
   Share2,
   Trash2,
@@ -39,7 +41,7 @@ import {
 const FALLBACK_SETTINGS: IdCardSettings = {
   currency: "EGP",
   normal_card_fee: 100,
-  honorary_card_fee: 150,
+  honorary_card_fee: 200,
   instapay_handle: "nsue@instapay",
   instapay_account_name: "Nigerian Students' Union in Egypt",
   instapay_phone: "",
@@ -262,8 +264,51 @@ export function IdCardApplyWizard() {
   const [submitted, setSubmitted] = useState<SubmittedResult | null>(null);
   const [sizePickerForId, setSizePickerForId] = useState<string | null>(null);
   const [lastRef, setLastRef] = useState<{ refCode: string; email: string } | null>(null);
+  const [showPhotoGuides, setShowPhotoGuides] = useState(false);
 
   const previewUrlsRef = useRef<string[]>([]);
+  const guidesTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const PHOTO_OFFSET_LIMIT = 140;
+
+  const triggerPhotoGuides = useCallback(() => {
+    setShowPhotoGuides(true);
+    if (guidesTimerRef.current) clearTimeout(guidesTimerRef.current);
+    guidesTimerRef.current = setTimeout(() => {
+      setShowPhotoGuides(false);
+    }, 1200);
+  }, []);
+
+  const setPhotoAxisOffset = useCallback(
+    (axis: "x" | "y", value: number) => {
+      const clamped = Math.max(-PHOTO_OFFSET_LIMIT, Math.min(PHOTO_OFFSET_LIMIT, value));
+      setDraft((prev) => ({
+        ...prev,
+        photoOffset: {
+          ...prev.photoOffset,
+          [axis]: clamped,
+        },
+      }));
+      triggerPhotoGuides();
+    },
+    [triggerPhotoGuides]
+  );
+
+  const resetPhotoOffset = useCallback(() => {
+    setDraft((prev) => ({
+      ...prev,
+      photoOffset: { x: 0, y: 0 },
+    }));
+    triggerPhotoGuides();
+  }, [triggerPhotoGuides]);
+
+  const hasPhotoOffset = draft.photoOffset.x !== 0 || draft.photoOffset.y !== 0;
+
+  useEffect(() => {
+    return () => {
+      if (guidesTimerRef.current) clearTimeout(guidesTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     fetch("/api/public/id-cards/config")
@@ -275,7 +320,7 @@ export function IdCardApplyWizard() {
               ...FALLBACK_SETTINGS,
               ...json.config.settings,
               normal_card_fee: Number(json.config.settings.normal_card_fee ?? 100),
-              honorary_card_fee: Number(json.config.settings.honorary_card_fee ?? 150),
+              honorary_card_fee: Number(json.config.settings.honorary_card_fee ?? 200),
               pin_bundle_price:
                 json.config.settings.pin_bundle_price !== null &&
                 json.config.settings.pin_bundle_price !== undefined
@@ -510,7 +555,7 @@ export function IdCardApplyWizard() {
     setDraft((prev) => {
       const nextFiles = { ...prev.uploadedFiles };
       delete nextFiles.profile_photo;
-      return { ...prev, uploadedFiles: nextFiles };
+      return { ...prev, photoOffset: { x: 0, y: 0 }, uploadedFiles: nextFiles };
     });
     // Overwrite IndexedDB slot cleanly by clearing only after user removes photo
     void saveDraftBlob("profile_photo", new File([], "removed"));
@@ -586,6 +631,7 @@ export function IdCardApplyWizard() {
 
       setDraft((prev) => ({
         ...prev,
+        ...(slot === "profile_photo" ? { photoOffset: { x: 0, y: 0 } } : {}),
         uploadedFiles: {
           ...prev.uploadedFiles,
           [slot]: {
@@ -1141,17 +1187,73 @@ export function IdCardApplyWizard() {
                 subtitle="Tap an option below to preview your ID card."
               />
 
-              <LiveIdCardPreview
-                nameEnglish={draft.nameEnglish}
-                nameArabic={draft.nameArabic}
-                university={resolvedUniversity}
-                faculty={draft.faculty}
-                department={draft.department}
-                dateOfBirth={draft.dateOfBirth}
-                passportNumber={draft.passportNumber}
-                photoPreviewUrl={photoPreviewUrl}
-                tier={draft.membershipTier}
-              />
+              <div className="space-y-4">
+                <LiveIdCardPreview
+                  nameEnglish={draft.nameEnglish}
+                  nameArabic={draft.nameArabic}
+                  university={resolvedUniversity}
+                  faculty={draft.faculty}
+                  department={draft.department}
+                  dateOfBirth={draft.dateOfBirth}
+                  passportNumber={draft.passportNumber}
+                  photoPreviewUrl={photoPreviewUrl}
+                  photoOffset={draft.photoOffset}
+                  showGuides={showPhotoGuides}
+                  tier={draft.membershipTier}
+                />
+
+                {photoPreviewUrl ? (
+                  <div className="mx-auto w-full max-w-[490px] rounded-[16px] border border-[rgba(0,0,0,0.09)] bg-[#fafaf9] p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-[13.5px] font-medium text-[rgba(0,0,0,0.88)]">
+                          Align photo
+                        </p>
+                        <p className="text-[12px] text-[#78736f]">
+                          Slide to center your face inside the circle.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={resetPhotoOffset}
+                        disabled={!hasPhotoOffset}
+                        aria-label="Reset photo position"
+                        className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium transition-all ${
+                          hasPhotoOffset
+                            ? "border-[rgba(0,0,0,0.14)] bg-white text-[rgba(0,0,0,0.85)] hover:border-[#008751] hover:text-[#006837] active:scale-95 cursor-pointer"
+                            : "border-transparent bg-transparent text-[rgba(0,0,0,0.28)] cursor-not-allowed"
+                        }`}
+                      >
+                        <RotateCcw size={12} />
+                        <span>Reset</span>
+                      </button>
+                    </div>
+
+                    <div className="grid gap-3.5 sm:grid-cols-2">
+                      <MaterialSlider
+                        label="Horizontal"
+                        icon={<MoveHorizontal size={14} strokeWidth={2} />}
+                        value={draft.photoOffset.x}
+                        min={-PHOTO_OFFSET_LIMIT}
+                        max={PHOTO_OFFSET_LIMIT}
+                        onChange={(v) => setPhotoAxisOffset("x", v)}
+                        onInteractStart={() => setShowPhotoGuides(true)}
+                        onInteractEnd={triggerPhotoGuides}
+                      />
+                      <MaterialSlider
+                        label="Vertical"
+                        icon={<MoveVertical size={14} strokeWidth={2} />}
+                        value={draft.photoOffset.y}
+                        min={-PHOTO_OFFSET_LIMIT}
+                        max={PHOTO_OFFSET_LIMIT}
+                        onChange={(v) => setPhotoAxisOffset("y", v)}
+                        onInteractStart={() => setShowPhotoGuides(true)}
+                        onInteractEnd={triggerPhotoGuides}
+                      />
+                    </div>
+                  </div>
+                ) : null}
+              </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <button
@@ -1508,6 +1610,7 @@ export function IdCardApplyWizard() {
                 dateOfBirth={draft.dateOfBirth}
                 passportNumber={draft.passportNumber}
                 photoPreviewUrl={photoPreviewUrl}
+                photoOffset={draft.photoOffset}
                 tier={draft.membershipTier}
                 compact
               />
@@ -1888,6 +1991,80 @@ function CopyLine({
         {copied ? <Check size={13} /> : <Copy size={13} />}
         <span>{copied ? "Copied" : "Copy"}</span>
       </button>
+    </div>
+  );
+}
+
+function MaterialSlider({
+  label,
+  icon,
+  value,
+  min,
+  max,
+  onChange,
+  onInteractStart,
+  onInteractEnd,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (value: number) => void;
+  onInteractStart?: () => void;
+  onInteractEnd?: () => void;
+}) {
+  const span = max - min;
+  const pct = span > 0 ? ((value - min) / span) * 100 : 50;
+  const activeLeft = Math.min(50, pct);
+  const activeWidth = Math.abs(pct - 50);
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between text-[12.5px]">
+        <span className="inline-flex items-center gap-1.5 font-medium text-[rgba(0,0,0,0.82)]">
+          <span className="text-[#008751]">{icon}</span>
+          <span>{label}</span>
+        </span>
+        <span className="tabular-nums text-[11.5px] font-medium text-[#78736f]">
+          {value === 0 ? "Center" : value > 0 ? `+${value}` : `${value}`}
+        </span>
+      </div>
+
+      <div className="relative flex h-9 items-center">
+        {/* Track */}
+        <div className="relative h-[6px] w-full rounded-full bg-[rgba(0,0,0,0.1)]">
+          {/* Active fill from center */}
+          <div
+            className="absolute top-0 bottom-0 rounded-full bg-[#008751]"
+            style={{
+              left: `${activeLeft}%`,
+              width: `${activeWidth}%`,
+            }}
+          />
+          {/* Center tick marker */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-1/2 h-2 w-[2px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.14)]"
+          />
+        </div>
+
+        {/* Native accessible range input with Material 3 thumb styling */}
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={1}
+          value={value}
+          aria-label={`${label} photo position`}
+          onPointerDown={onInteractStart}
+          onPointerUp={onInteractEnd}
+          onPointerCancel={onInteractEnd}
+          onBlur={onInteractEnd}
+          onChange={(e) => onChange(Number(e.target.value))}
+          className="absolute inset-0 h-full w-full cursor-pointer appearance-none bg-transparent touch-none focus:outline-none [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-[#008751] [&::-webkit-slider-thumb]:shadow-[0_1px_4px_rgba(0,0,0,0.28)] [&::-webkit-slider-thumb]:transition-transform [&::-webkit-slider-thumb]:duration-150 hover:[&::-webkit-slider-thumb]:scale-110 active:[&::-webkit-slider-thumb]:scale-115 active:[&::-webkit-slider-thumb]:shadow-[0_0_0_8px_rgba(0,135,81,0.14),0_1px_4px_rgba(0,0,0,0.28)] focus-visible:[&::-webkit-slider-thumb]:shadow-[0_0_0_8px_rgba(0,135,81,0.18),0_1px_4px_rgba(0,0,0,0.28)] [&::-moz-range-track]:bg-transparent [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-[#008751] [&::-moz-range-thumb]:shadow-[0_1px_4px_rgba(0,0,0,0.28)]"
+        />
+      </div>
     </div>
   );
 }

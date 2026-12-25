@@ -21,6 +21,7 @@ export interface IdCardDraftState {
   }>;
   paymentMode: "pay_now_instapay" | "pay_later";
   instapayReference: string;
+  photoOffset: { x: number; y: number };
   uploadedFiles: Partial<
     Record<
       DraftFileSlot,
@@ -62,6 +63,7 @@ export function createEmptyDraft(): IdCardDraftState {
     selectedMerch: [],
     paymentMode: "pay_now_instapay",
     instapayReference: "",
+    photoOffset: { x: 0, y: 0 },
     uploadedFiles: {},
     updatedAt: Date.now(),
   };
@@ -78,6 +80,12 @@ export function loadDraftFromStorage(): IdCardDraftState | null {
       ...createEmptyDraft(),
       ...parsed,
       selectedMerch: Array.isArray(parsed.selectedMerch) ? parsed.selectedMerch : [],
+      photoOffset:
+        parsed.photoOffset &&
+        typeof parsed.photoOffset.x === "number" &&
+        typeof parsed.photoOffset.y === "number"
+          ? { x: parsed.photoOffset.x, y: parsed.photoOffset.y }
+          : { x: 0, y: 0 },
       uploadedFiles: parsed.uploadedFiles ?? {},
     };
   } catch {

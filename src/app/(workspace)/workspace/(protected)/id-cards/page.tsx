@@ -44,7 +44,7 @@ export default function WorkspaceIdCardsAdminPage() {
   const [settings, setSettings] = useState<IdCardSettings>({
     currency: "EGP",
     normal_card_fee: 100,
-    honorary_card_fee: 150,
+    honorary_card_fee: 200,
     instapay_handle: "nsue@instapay",
     instapay_account_name: "Nigerian Students' Union in Egypt",
     instapay_phone: "",
@@ -98,7 +98,7 @@ export default function WorkspaceIdCardsAdminPage() {
         setSettings({
           ...merchJson.settings,
           normal_card_fee: Number(merchJson.settings.normal_card_fee ?? 100),
-          honorary_card_fee: Number(merchJson.settings.honorary_card_fee ?? 150),
+          honorary_card_fee: Number(merchJson.settings.honorary_card_fee ?? 200),
           pin_bundle_price:
             merchJson.settings.pin_bundle_price !== null &&
             merchJson.settings.pin_bundle_price !== undefined

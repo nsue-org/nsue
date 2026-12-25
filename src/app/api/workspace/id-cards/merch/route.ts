@@ -46,7 +46,7 @@ export async function GET(req: NextRequest) {
       settings: settings ?? {
         currency: "EGP",
         normal_card_fee: 100,
-        honorary_card_fee: 150,
+        honorary_card_fee: 200,
         instapay_handle: "nsue@instapay",
         instapay_account_name: "Nigerian Students' Union in Egypt",
         instapay_phone: "",
@@ -86,7 +86,7 @@ export async function PATCH(req: NextRequest) {
             workspace_id: caller.workspaceId,
             currency: String(s.currency ?? "EGP").trim().toUpperCase() || "EGP",
             normal_card_fee: Math.max(0, Number(s.normal_card_fee ?? 100)),
-            honorary_card_fee: Math.max(0, Number(s.honorary_card_fee ?? 150)),
+            honorary_card_fee: Math.max(0, Number(s.honorary_card_fee ?? 200)),
             instapay_handle: String(s.instapay_handle ?? "").trim(),
             instapay_account_name: String(s.instapay_account_name ?? "").trim(),
             instapay_phone: String(s.instapay_phone ?? "").trim(),
