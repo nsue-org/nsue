@@ -307,32 +307,41 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
   return (
     <div data-design-system="workspace-light" className="min-h-dvh bg-white text-[#2c2c2b]">
       {toast ? (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-[8px] bg-[#2c2c2b] px-4 py-2 text-[13px] font-medium text-white shadow-lg">
-          <Check size={14} />
+        <div className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:inset-x-auto sm:bottom-5 sm:right-5 z-50 flex items-center justify-center sm:justify-start gap-2 rounded-[8px] bg-[#2c2c2b] px-4 py-2.5 sm:py-2 text-[13px] font-medium text-white shadow-lg">
+          <Check size={14} className="shrink-0" />
           <span>{toast}</span>
         </div>
       ) : null}
 
       {/* Flat Workspace Header */}
-      <header className="sticky top-0 z-20 border-b border-[#e6e5e3] bg-white">
-        <div className="mx-auto max-w-[1240px] px-5 h-[56px] flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+      <header className="sticky top-0 z-20 border-b border-[#e6e5e3] bg-white/95 backdrop-blur-sm">
+        <div className="mx-auto max-w-[1240px] px-4 sm:px-5 min-h-[56px] py-2 sm:py-0 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <img
               src="/assets/website/nsue-logo-192.png"
               alt="NSUE"
               className="h-6 w-6 object-contain shrink-0"
             />
-            <span className="text-[14px] font-semibold text-[#2c2c2b] truncate">
-              ID Card Portal
-            </span>
-            {caller ? (
-              <span className="hidden sm:inline text-[12.5px] text-[#7d7a75] truncate">
-                {caller.fullName} · {caller.roles.map(getRoleLabel).join(", ")}
-              </span>
-            ) : null}
+            <div className="min-w-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="text-[14px] font-semibold text-[#2c2c2b] truncate">
+                  ID Card Portal
+                </span>
+                {caller ? (
+                  <span className="hidden sm:inline text-[12.5px] text-[#7d7a75] truncate">
+                    {caller.fullName} · {caller.roles.map(getRoleLabel).join(", ")}
+                  </span>
+                ) : null}
+              </div>
+              {caller ? (
+                <div className="sm:hidden text-[11.5px] leading-tight text-[#7d7a75] truncate max-w-[200px]">
+                  {caller.roles.map(getRoleLabel).join(", ")}
+                </div>
+              ) : null}
+            </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <Link
               href="/idcard/apply"
               target="_blank"
@@ -344,37 +353,39 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
             {caller?.isAdmin ? (
               <Link
                 href="/workspace/id-cards"
-                className="inline-flex items-center gap-1.5 h-[30px] px-2.5 rounded-[6px] text-[12.5px] font-medium text-[#2c2c2b] hover:bg-[#f4f3f3]"
+                className="inline-flex h-[38px] min-w-[38px] sm:h-[30px] sm:min-w-0 items-center justify-center gap-1.5 px-2.5 rounded-[6px] text-[12.5px] font-medium text-[#2c2c2b] hover:bg-[#f4f3f3]"
+                aria-label="Manage portal"
               >
-                <Settings size={13} />
+                <Settings size={15} className="sm:w-[13px] sm:h-[13px]" />
                 <span className="hidden sm:inline">Manage</span>
               </Link>
             ) : null}
             <button
               type="button"
               onClick={() => void fetchQueue(activeStage)}
-              className="inline-flex h-[30px] w-[30px] items-center justify-center rounded-[6px] text-[#7d7a75] hover:bg-[#f4f3f3] hover:text-[#2c2c2b] cursor-pointer"
+              className="inline-flex h-[38px] w-[38px] sm:h-[30px] sm:w-[30px] items-center justify-center rounded-[6px] text-[#7d7a75] hover:bg-[#f4f3f3] hover:text-[#2c2c2b] cursor-pointer"
               aria-label="Refresh"
             >
-              <RefreshCw size={14} />
+              <RefreshCw size={15} className="sm:w-[14px] sm:h-[14px]" />
             </button>
             <button
               type="button"
               onClick={() => void handleSignOut()}
-              className="inline-flex items-center gap-1.5 h-[30px] px-2.5 rounded-[6px] text-[12.5px] text-[#7d7a75] hover:bg-[#f4f3f3] hover:text-[#cf5148] cursor-pointer"
+              className="inline-flex h-[38px] min-w-[38px] sm:h-[30px] sm:min-w-0 items-center justify-center gap-1.5 px-2.5 rounded-[6px] text-[12.5px] text-[#7d7a75] hover:bg-[#f4f3f3] hover:text-[#cf5148] cursor-pointer"
+              aria-label="Sign out"
             >
-              <LogOut size={13} />
+              <LogOut size={15} className="sm:w-[13px] sm:h-[13px]" />
               <span className="hidden sm:inline">Sign out</span>
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1240px] px-5 py-6 space-y-5">
+      <main className="mx-auto max-w-[1240px] px-4 sm:px-5 py-4 sm:py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 space-y-4 sm:space-y-5">
         {error ? <p className="text-[13px] text-[#cf5148]">{error}</p> : null}
 
         {/* Underline Stage Tabs (Notion/Linear style) */}
-        <div className="flex gap-5 overflow-x-auto border-b border-[#e6e5e3]">
+        <div className="-mx-4 px-4 sm:mx-0 sm:px-0 flex gap-4 sm:gap-5 overflow-x-auto border-b border-[#e6e5e3] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {ID_CARD_STAGES.map((st) => {
             const count = counts[st.stage] ?? 0;
             const active = activeStage === st.stage;
@@ -388,7 +399,7 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
                   setActiveStage(st.stage);
                   setSelectedBatchIds([]);
                 }}
-                className={`shrink-0 pb-2.5 -mb-px inline-flex items-center gap-1.5 text-[13px] transition-colors border-b-2 cursor-pointer ${
+                className={`shrink-0 min-h-[42px] sm:min-h-0 py-2 sm:py-0 sm:pb-2.5 -mb-px inline-flex items-center gap-1.5 text-[13px] whitespace-nowrap transition-colors border-b-2 cursor-pointer ${
                   active
                     ? "border-[#008751] text-[#2c2c2b] font-semibold"
                     : "border-transparent text-[#7d7a75] hover:text-[#2c2c2b]"
@@ -410,25 +421,25 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
             <div className="text-[12px] font-medium text-[#7d7a75]">Pending print batches</div>
             <div className="divide-y divide-[#f0efed]">
               {activePrintBatches.map((b) => (
-                <div key={b.id} className="py-2.5 flex flex-wrap items-center justify-between gap-3">
+                <div key={b.id} className="py-3 sm:py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
                   <div className="text-[13px]">
                     <span className="font-mono font-medium text-[#2c2c2b]">{b.batch_code}</span>
                     <span className="ml-2 text-[#7d7a75]">
                       {b.card_count} cards ({b.normal_count} normal, {b.honorary_count} honorary)
                     </span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Link
                       href={`/idcard/print?batchId=${encodeURIComponent(b.id)}`}
                       target="_blank"
-                      className="inline-flex items-center gap-1.5 h-[30px] px-3 rounded-[6px] border border-[#e6e5e3] text-[12.5px] font-medium text-[#2c2c2b] hover:bg-[#f4f3f3]"
+                      className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-[38px] sm:h-[30px] px-3 rounded-[6px] border border-[#e6e5e3] text-[12.5px] font-medium text-[#2c2c2b] hover:bg-[#f4f3f3] whitespace-nowrap"
                     >
                       <Printer size={13} />
                       <span>Print Batch PDF</span>
                     </Link>
                     <a
                       href={`/api/id-cards/batches/${encodeURIComponent(b.id)}/pdf`}
-                      className="inline-flex items-center gap-1.5 h-[30px] px-3 rounded-[6px] border border-[#e6e5e3] text-[12.5px] font-medium text-[#7d7a75] hover:bg-[#f4f3f3]"
+                      className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-[38px] sm:h-[30px] px-3 rounded-[6px] border border-[#e6e5e3] text-[12.5px] font-medium text-[#7d7a75] hover:bg-[#f4f3f3] whitespace-nowrap"
                     >
                       <Download size={13} />
                       <span>Summary Sheet</span>
@@ -437,7 +448,7 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
                       <button
                         type="button"
                         onClick={() => void handleMarkBatchPrinted(b.id)}
-                        className="inline-flex items-center gap-1.5 h-[30px] px-3 rounded-[6px] bg-[#008751] text-white text-[12.5px] font-medium hover:bg-[#006b3f] cursor-pointer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 h-[38px] sm:h-[30px] px-3 rounded-[6px] bg-[#008751] text-white text-[12.5px] font-medium hover:bg-[#006b3f] cursor-pointer whitespace-nowrap"
                       >
                         <span>Mark printed</span>
                       </button>
@@ -450,36 +461,38 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
         ) : null}
 
         {/* Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5 flex-1">
-            <div className="relative flex-1 min-w-[200px] max-w-[320px]">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#a19e99]" />
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 flex-1">
+            <div className="relative w-full sm:flex-1 sm:min-w-[200px] sm:max-w-[320px]">
+              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#a19e99] sm:w-[14px] sm:h-[14px]" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search name, code, university..."
-                className="w-full h-[34px] rounded-[6px] border border-[#e6e5e3] bg-white pl-8 pr-3 text-[13px] outline-none focus:border-[#008751]"
+                className="w-full h-[40px] sm:h-[34px] rounded-[6px] border border-[#e6e5e3] bg-white pl-9 sm:pl-8 pr-3 text-[15px] sm:text-[13px] outline-none focus:border-[#008751]"
               />
             </div>
-            <select
-              value={tierFilter}
-              onChange={(e) => setTierFilter(e.target.value)}
-              className="h-[34px] rounded-[6px] border border-[#e6e5e3] bg-white px-2.5 text-[13px] text-[#2c2c2b] outline-none"
-            >
-              <option value="">All tiers</option>
-              <option value="normal">Normal</option>
-              <option value="honorary">Honorary</option>
-            </select>
-            <label className="inline-flex items-center gap-1.5 text-[13px] text-[#7d7a75] cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={merchOnly}
-                onChange={(e) => setMerchOnly(e.target.checked)}
-                className="accent-[#008751]"
-              />
-              <span>With merch</span>
-            </label>
+            <div className="flex items-center justify-between sm:justify-start gap-3">
+              <select
+                value={tierFilter}
+                onChange={(e) => setTierFilter(e.target.value)}
+                className="flex-1 sm:flex-none h-[40px] sm:h-[34px] rounded-[6px] border border-[#e6e5e3] bg-white px-2.5 text-[14px] sm:text-[13px] text-[#2c2c2b] outline-none"
+              >
+                <option value="">All tiers</option>
+                <option value="normal">Normal</option>
+                <option value="honorary">Honorary</option>
+              </select>
+              <label className="inline-flex h-[40px] sm:h-auto items-center gap-2 sm:gap-1.5 text-[13.5px] sm:text-[13px] text-[#7d7a75] cursor-pointer select-none whitespace-nowrap">
+                <input
+                  type="checkbox"
+                  checked={merchOnly}
+                  onChange={(e) => setMerchOnly(e.target.checked)}
+                  className="h-4 w-4 sm:h-3.5 sm:w-3.5 accent-[#008751]"
+                />
+                <span>With merch</span>
+              </label>
+            </div>
           </div>
 
           {activeStage === "print_queue" && canActOnStage("print_queue") ? (
@@ -487,7 +500,7 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
               type="button"
               disabled={selectedBatchIds.length === 0 || creatingBatch}
               onClick={() => void handleCreateBatch()}
-              className="inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-[6px] bg-[#008751] text-white text-[13px] font-medium hover:bg-[#006b3f] disabled:opacity-40 cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 h-[40px] sm:h-[34px] px-3.5 rounded-[6px] bg-[#008751] text-white text-[13.5px] sm:text-[13px] font-medium hover:bg-[#006b3f] disabled:opacity-40 cursor-pointer"
             >
               <Printer size={14} />
               <span>
@@ -520,7 +533,7 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
               return (
                 <div
                   key={app.id}
-                  className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#f9f8f7] -mx-3 px-3 rounded-[8px] transition-colors"
+                  className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 hover:bg-[#f9f8f7] -mx-2 px-2 sm:-mx-3 sm:px-3 rounded-[8px] transition-colors"
                 >
                   <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
                     {activeStage === "print_queue" && canActOnStage("print_queue") ? (
@@ -528,16 +541,16 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleBatchSelect(app.id)}
-                        className="mt-1 sm:mt-0 h-4 w-4 accent-[#008751] cursor-pointer"
+                        className="mt-1 sm:mt-0 h-[18px] w-[18px] sm:h-4 sm:w-4 accent-[#008751] cursor-pointer shrink-0"
                       />
                     ) : null}
 
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                         <span className="font-mono text-[11.5px] text-[#7d7a75]">
                           {app.reference_code}
                         </span>
-                        <span className="text-[14px] font-medium text-[#2c2c2b] truncate">
+                        <span className="text-[14.5px] sm:text-[14px] font-medium text-[#2c2c2b] truncate max-w-full">
                           {app.name_english || app.full_name}
                         </span>
                         {app.membership_tier === "honorary" ? (
@@ -555,10 +568,20 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
                           ? ` · Flagged: ${app.correction_reason}`
                           : ""}
                       </div>
+                      {/* Mobile-only amount & status summary */}
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 md:hidden text-[12px]">
+                        <span className="tabular-nums font-semibold text-[#2c2c2b]">
+                          {formatMoney(app.total_amount, app.currency)}
+                        </span>
+                        <span className="text-[#d4d2ce]">·</span>
+                        <span className="text-[#5f5e59]">{app.payment_status}</span>
+                        <span className="text-[#d4d2ce]">·</span>
+                        <span className="text-[#7d7a75] tabular-nums">{waited}d</span>
+                      </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4 shrink-0 text-[13px]">
+                  <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-4 shrink-0 text-[13px]">
                     <div className="text-right hidden md:block">
                       <div className="tabular-nums font-medium text-[#2c2c2b]">
                         {formatMoney(app.total_amount, app.currency)}
@@ -568,33 +591,34 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-2 sm:gap-1.5 w-full sm:w-auto">
                       {waUrl ? (
                         <a
                           href={waUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex h-[30px] w-[30px] items-center justify-center rounded-[6px] border border-[#e6e5e3] text-[#006837] hover:bg-[#eef6f1]"
+                          className="inline-flex h-[38px] w-[38px] sm:h-[30px] sm:w-[30px] shrink-0 items-center justify-center rounded-[6px] border border-[#e6e5e3] text-[#006837] hover:bg-[#eef6f1]"
                           title="Message on WhatsApp"
+                          aria-label="Message on WhatsApp"
                         >
-                          <MessageCircle size={14} />
+                          <MessageCircle size={16} className="sm:w-[14px] sm:h-[14px]" />
                         </a>
                       ) : null}
                       {activeStage === "print_queue" && canActOnStage("print_queue") ? (
                         <Link
                           href={`/idcard/print?id=${encodeURIComponent(app.id)}`}
                           target="_blank"
-                          className="inline-flex h-[30px] items-center gap-1 px-2.5 rounded-[6px] border border-[#e6e5e3] bg-white text-[12px] font-medium text-[#2c2c2b] hover:bg-[#f4f3f3]"
+                          className="inline-flex h-[38px] sm:h-[30px] shrink-0 items-center gap-1 px-3 sm:px-2.5 rounded-[6px] border border-[#e6e5e3] bg-white text-[12.5px] sm:text-[12px] font-medium text-[#2c2c2b] hover:bg-[#f4f3f3]"
                           title="Print single ID card (Front & Back with QR)"
                         >
-                          <Printer size={12} />
+                          <Printer size={13} className="sm:w-[12px] sm:h-[12px]" />
                           <span>PDF</span>
                         </Link>
                       ) : null}
                       <button
                         type="button"
                         onClick={() => void openDetail(app)}
-                        className="h-[30px] px-3 rounded-[6px] border border-[#e6e5e3] bg-white text-[12.5px] font-medium text-[#2c2c2b] hover:bg-[#f4f3f3] cursor-pointer"
+                        className="flex-1 sm:flex-none h-[38px] sm:h-[30px] px-3.5 sm:px-3 rounded-[6px] border border-[#e6e5e3] bg-white text-[13px] sm:text-[12.5px] font-medium text-[#2c2c2b] hover:bg-[#f4f3f3] cursor-pointer"
                       >
                         Review
                       </button>
@@ -610,18 +634,18 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
       {/* Review Drawer */}
       {selectedApp ? (
         <div className="fixed inset-0 z-40 flex justify-end bg-black/30">
-          <div className="h-full w-full max-w-[580px] bg-white border-l border-[#e6e5e3] flex flex-col overflow-hidden shadow-2xl">
-            <div className="flex items-start justify-between gap-3 border-b border-[#e6e5e3] px-6 py-4">
-              <div>
-                <div className="text-[12px] text-[#7d7a75] font-mono">
+          <div className="h-dvh w-full max-w-[580px] bg-white sm:border-l border-[#e6e5e3] flex flex-col overflow-hidden shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-[#e6e5e3] px-4 py-3.5 sm:px-6 sm:py-4 shrink-0">
+              <div className="min-w-0">
+                <div className="text-[11.5px] sm:text-[12px] text-[#7d7a75] font-mono break-words">
                   {selectedApp.reference_code} · {getStageMeta(selectedApp.workflow_stage).label}
                   {selectedApp.membership_tier === "honorary" ? " · Honorary" : ""}
                 </div>
-                <h2 className="mt-1 text-[19px] font-semibold text-[#2c2c2b]">
+                <h2 className="mt-1 text-[17px] sm:text-[19px] font-semibold text-[#2c2c2b] break-words">
                   {selectedApp.name_english || selectedApp.full_name}
                 </h2>
                 {selectedApp.name_arabic ? (
-                  <p dir="rtl" className="text-[14.5px] text-[#5f5e59]">
+                  <p dir="rtl" className="text-[14px] sm:text-[14.5px] text-[#5f5e59]">
                     {selectedApp.name_arabic}
                   </p>
                 ) : null}
@@ -629,40 +653,44 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
               <button
                 type="button"
                 onClick={() => setSelectedApp(null)}
-                className="rounded-[6px] p-1.5 text-[#7d7a75] hover:bg-[#f4f3f3] cursor-pointer"
+                aria-label="Close review drawer"
+                className="inline-flex h-[40px] w-[40px] sm:h-auto sm:w-auto items-center justify-center rounded-[6px] sm:p-1.5 text-[#7d7a75] hover:bg-[#f4f3f3] cursor-pointer shrink-0 -mr-1.5 sm:mr-0"
               >
-                <X size={18} />
+                <X size={20} className="sm:w-[18px] sm:h-[18px]" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5 space-y-5 sm:space-y-6">
               {/* Files */}
               <section className="space-y-2.5">
                 <h3 className="text-[12px] font-medium text-[#7d7a75]">Uploaded files</h3>
                 {loadingDetail ? (
                   <p className="text-[13px] text-[#7d7a75]">Loading previews...</p>
                 ) : (
-                  <div className="grid gap-3 sm:grid-cols-3">
+                  <div className="grid grid-cols-3 gap-2 sm:gap-3">
                     {[
-                      { key: "profile_photo", label: "Portrait photo" },
-                      { key: "eligibility_doc", label: "Student proof" },
-                      { key: "payment_proof", label: "InstaPay receipt" },
+                      { key: "profile_photo", label: "Portrait", fullLabel: "Portrait photo" },
+                      { key: "eligibility_doc", label: "Student ID", fullLabel: "Student proof" },
+                      { key: "payment_proof", label: "Receipt", fullLabel: "InstaPay receipt" },
                     ].map((f) => {
                       const url = signedUrls[f.key];
                       return (
-                        <div key={f.key} className="space-y-1.5">
-                          <div className="text-[11.5px] text-[#7d7a75]">{f.label}</div>
+                        <div key={f.key} className="space-y-1 sm:space-y-1.5 min-w-0">
+                          <div className="text-[11px] sm:text-[11.5px] text-[#7d7a75] truncate">
+                            <span className="sm:hidden">{f.label}</span>
+                            <span className="hidden sm:inline">{f.fullLabel}</span>
+                          </div>
                           {url ? (
                             <a
                               href={url}
                               target="_blank"
                               rel="noreferrer"
-                              className="block aspect-[4/3] rounded-[8px] border border-[#e6e5e3] bg-[#f9f8f7] overflow-hidden"
+                              className="block aspect-square sm:aspect-[4/3] rounded-[8px] border border-[#e6e5e3] bg-[#f9f8f7] overflow-hidden"
                             >
-                              <img src={url} alt={f.label} className="h-full w-full object-cover" />
+                              <img src={url} alt={f.fullLabel} className="h-full w-full object-cover" />
                             </a>
                           ) : (
-                            <div className="aspect-[4/3] rounded-[8px] border border-[#f0efed] bg-[#f9f8f7] flex items-center justify-center text-[11.5px] text-[#a19e99]">
+                            <div className="aspect-square sm:aspect-[4/3] rounded-[8px] border border-[#f0efed] bg-[#f9f8f7] flex items-center justify-center text-[11px] sm:text-[11.5px] text-[#a19e99]">
                               None
                             </div>
                           )}
@@ -674,7 +702,7 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
               </section>
 
               {/* Details */}
-              <section className="border-t border-[#f0efed] pt-4 grid gap-3 sm:grid-cols-2 text-[13px]">
+              <section className="border-t border-[#f0efed] pt-4 grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 text-[13px]">
                 <DetailRow label="University" value={selectedApp.university} />
                 <DetailRow
                   label="Faculty / department"
@@ -691,34 +719,34 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
                 <div className="text-[12px] font-medium text-[#7d7a75] pb-1">
                   Card and merch items
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-3">
                   <span>
                     NSUE ID card ({selectedApp.membership_tier === "honorary" ? "Honorary" : "Normal"})
                   </span>
-                  <span className="tabular-nums font-medium">
+                  <span className="tabular-nums font-medium shrink-0">
                     {formatMoney(selectedApp.card_fee, selectedApp.currency)}
                   </span>
                 </div>
                 {(selectedApp.order_items ?? []).map((item, idx) => (
-                  <div key={idx} className="flex justify-between text-[#5f5e59]">
+                  <div key={idx} className="flex justify-between gap-3 text-[#5f5e59]">
                     <span>
                       {item.quantity > 1 ? `${item.quantity}× ` : ""}
                       {item.variant_label || item.item_name}
                       {item.selected_size ? ` (${item.selected_size})` : ""}
                     </span>
-                    <span className="tabular-nums">
+                    <span className="tabular-nums shrink-0">
                       {formatMoney(item.unit_price * item.quantity, selectedApp.currency)}
                     </span>
                   </div>
                 ))}
-                <div className="pt-2 border-t border-[#f0efed] flex justify-between font-semibold text-[#2c2c2b]">
+                <div className="pt-2 border-t border-[#f0efed] flex justify-between gap-3 font-semibold text-[#2c2c2b]">
                   <span>Total</span>
-                  <span className="tabular-nums">
+                  <span className="tabular-nums shrink-0">
                     {formatMoney(selectedApp.total_amount, selectedApp.currency)}
                   </span>
                 </div>
                 {selectedApp.instapay_reference ? (
-                  <div className="text-[12px] text-[#7d7a75]">
+                  <div className="text-[12px] text-[#7d7a75] break-all">
                     InstaPay ref: <span className="font-mono text-[#2c2c2b]">{selectedApp.instapay_reference}</span>
                   </div>
                 ) : null}
@@ -730,16 +758,16 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
                 {events.length === 0 ? (
                   <p className="text-[12.5px] text-[#a19e99]">No activity yet.</p>
                 ) : (
-                  <div className="space-y-2">
+                  <div className="space-y-2.5 sm:space-y-2">
                     {events.map((ev) => (
                       <div key={ev.id} className="text-[12.5px] border-b border-[#f5f4f2] pb-2">
-                        <div className="flex justify-between gap-2">
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2">
                           <span className="font-medium text-[#2c2c2b]">{ev.actor_name}</span>
                           <span className="text-[#a19e99] text-[11.5px]">
                             {new Date(ev.created_at).toLocaleString()}
                           </span>
                         </div>
-                        <p className="text-[#5f5e59] mt-0.5">{ev.note || ev.action}</p>
+                        <p className="text-[#5f5e59] mt-0.5 break-words">{ev.note || ev.action}</p>
                       </div>
                     ))}
                   </div>
@@ -748,14 +776,14 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
             </div>
 
             {/* Actions */}
-            <div className="border-t border-[#e6e5e3] bg-[#f9f8f7] px-6 py-4 space-y-2.5">
+            <div className="border-t border-[#e6e5e3] bg-[#f9f8f7] px-4 py-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-4 space-y-2.5 shrink-0">
               {canActOnStage(selectedApp.workflow_stage) &&
               getStageMeta(selectedApp.workflow_stage).nextStage ? (
                 <button
                   type="button"
                   disabled={acting}
                   onClick={() => void handleTransition({ action: "approve_forward" })}
-                  className="w-full h-[40px] rounded-[6px] bg-[#008751] hover:bg-[#006b3f] text-white text-[13.5px] font-medium cursor-pointer disabled:opacity-50"
+                  className="w-full h-[44px] sm:h-[40px] rounded-[6px] bg-[#008751] hover:bg-[#006b3f] text-white text-[14px] sm:text-[13.5px] font-medium cursor-pointer disabled:opacity-50"
                 >
                   {getStageMeta(selectedApp.workflow_stage).nextLabel}
                 </button>
@@ -769,9 +797,9 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
                   <Link
                     href={`/idcard/print?id=${encodeURIComponent(selectedApp.id)}`}
                     target="_blank"
-                    className="inline-flex h-[34px] items-center gap-1.5 rounded-[6px] border border-[#e6e5e3] bg-white px-3.5 text-[12.5px] font-medium text-[#2c2c2b] hover:bg-[#f4f3f3]"
+                    className="w-full sm:w-auto inline-flex h-[40px] sm:h-[34px] items-center justify-center gap-1.5 rounded-[6px] border border-[#e6e5e3] bg-white px-3.5 text-[13px] sm:text-[12.5px] font-medium text-[#2c2c2b] hover:bg-[#f4f3f3]"
                   >
-                    <Printer size={13} />
+                    <Printer size={14} className="sm:w-[13px] sm:h-[13px]" />
                     <span>Download Card PDF (with QR)</span>
                   </Link>
                 ) : null}
@@ -783,14 +811,14 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
                     <button
                       type="button"
                       onClick={() => setCorrectionOpen(true)}
-                      className="flex-1 h-[34px] rounded-[6px] border border-[#e6e5e3] bg-white text-[12.5px] font-medium text-[#2c2c2b] hover:bg-[#f4f3f3] cursor-pointer"
+                      className="flex-1 min-w-[140px] h-[40px] sm:h-[34px] rounded-[6px] border border-[#e6e5e3] bg-white text-[13px] sm:text-[12.5px] font-medium text-[#2c2c2b] hover:bg-[#f4f3f3] cursor-pointer"
                     >
                       Request correction
                     </button>
                     <button
                       type="button"
                       onClick={() => setRejectOpen(true)}
-                      className="h-[34px] px-4 rounded-[6px] border border-[#e6e5e3] bg-white text-[12.5px] font-medium text-[#cf5148] hover:bg-[#fdf2f2] cursor-pointer"
+                      className="h-[40px] sm:h-[34px] px-4 rounded-[6px] border border-[#e6e5e3] bg-white text-[13px] sm:text-[12.5px] font-medium text-[#cf5148] hover:bg-[#fdf2f2] cursor-pointer"
                     >
                       Reject
                     </button>
@@ -801,9 +829,9 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
                     href={makeWhatsAppForApp(selectedApp)!}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex h-[34px] items-center gap-1.5 rounded-[6px] border border-[#e6e5e3] bg-white px-3.5 text-[12.5px] font-medium text-[#006837] hover:bg-[#eef6f1]"
+                    className="inline-flex h-[40px] sm:h-[34px] items-center justify-center gap-1.5 rounded-[6px] border border-[#e6e5e3] bg-white px-3.5 text-[13px] sm:text-[12.5px] font-medium text-[#006837] hover:bg-[#eef6f1]"
                   >
-                    <MessageCircle size={13} />
+                    <MessageCircle size={14} className="sm:w-[13px] sm:h-[13px]" />
                     <span>WhatsApp</span>
                   </a>
                 ) : null}
@@ -815,8 +843,8 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
 
       {/* Correction Modal */}
       {correctionOpen && selectedApp ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-[440px] rounded-[12px] border border-[#e6e5e3] bg-white p-6 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-0 sm:p-4">
+          <div className="w-full max-w-[440px] max-h-[90dvh] overflow-y-auto rounded-t-[14px] sm:rounded-[12px] border border-[#e6e5e3] bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6 space-y-4 shadow-xl">
             <h3 className="text-[16px] font-semibold text-[#2c2c2b]">Request correction</h3>
             <p className="text-[13px] text-[#7d7a75]">
               When the student re-uploads, the application returns to{" "}
@@ -825,9 +853,9 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
               </span>
               .
             </p>
-            <div className="space-y-2">
+            <div className="space-y-1.5 sm:space-y-2">
               {CORRECTION_PRESETS.map((p) => (
-                <label key={p.id} className="flex items-start gap-2.5 text-[13px] cursor-pointer">
+                <label key={p.id} className="flex items-start gap-2.5 py-1.5 sm:py-0 text-[13.5px] sm:text-[13px] cursor-pointer">
                   <input
                     type="radio"
                     name="corrPreset"
@@ -836,7 +864,7 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
                       setCorrReason(p.label);
                       setCorrFields(p.fields);
                     }}
-                    className="mt-1 accent-[#008751]"
+                    className="mt-1 h-4 w-4 sm:h-3.5 sm:w-3.5 accent-[#008751] shrink-0"
                   />
                   <span>{p.label}</span>
                 </label>
@@ -847,13 +875,13 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
               value={corrNote}
               onChange={(e) => setCorrNote(e.target.value)}
               placeholder="Optional note..."
-              className="w-full rounded-[6px] border border-[#e6e5e3] p-2.5 text-[13px] outline-none focus:border-[#008751]"
+              className="w-full rounded-[6px] border border-[#e6e5e3] p-2.5 text-[15px] sm:text-[13px] outline-none focus:border-[#008751]"
             />
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setCorrectionOpen(false)}
-                className="h-[34px] px-3.5 rounded-[6px] border border-[#e6e5e3] text-[13px] cursor-pointer"
+                className="flex-1 sm:flex-none h-[42px] sm:h-[34px] px-3.5 rounded-[6px] border border-[#e6e5e3] text-[13.5px] sm:text-[13px] cursor-pointer"
               >
                 Cancel
               </button>
@@ -868,7 +896,7 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
                     fields: corrFields,
                   })
                 }
-                className="h-[34px] px-4 rounded-[6px] bg-[#008751] text-white text-[13px] font-medium cursor-pointer disabled:opacity-50"
+                className="flex-1 sm:flex-none h-[42px] sm:h-[34px] px-4 rounded-[6px] bg-[#008751] text-white text-[13.5px] sm:text-[13px] font-medium cursor-pointer disabled:opacity-50"
               >
                 Send back
               </button>
@@ -879,21 +907,21 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
 
       {/* Reject Modal */}
       {rejectOpen && selectedApp ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-[400px] rounded-[12px] border border-[#e6e5e3] bg-white p-6 space-y-4 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-0 sm:p-4">
+          <div className="w-full max-w-[400px] max-h-[90dvh] overflow-y-auto rounded-t-[14px] sm:rounded-[12px] border border-[#e6e5e3] bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6 space-y-4 shadow-xl">
             <h3 className="text-[16px] font-semibold text-[#2c2c2b]">Reject application</h3>
             <textarea
               rows={3}
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder="Reason shown to applicant..."
-              className="w-full rounded-[6px] border border-[#e6e5e3] p-2.5 text-[13px] outline-none focus:border-[#cf5148]"
+              className="w-full rounded-[6px] border border-[#e6e5e3] p-2.5 text-[15px] sm:text-[13px] outline-none focus:border-[#cf5148]"
             />
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setRejectOpen(false)}
-                className="h-[34px] px-3.5 rounded-[6px] border border-[#e6e5e3] text-[13px] cursor-pointer"
+                className="flex-1 sm:flex-none h-[42px] sm:h-[34px] px-3.5 rounded-[6px] border border-[#e6e5e3] text-[13.5px] sm:text-[13px] cursor-pointer"
               >
                 Cancel
               </button>
@@ -903,7 +931,7 @@ export function IdCardPortalDashboard({ initialStage }: { initialStage?: string 
                 onClick={() =>
                   void handleTransition({ action: "reject", reason: rejectReason.trim() })
                 }
-                className="h-[34px] px-4 rounded-[6px] bg-[#cf5148] text-white text-[13px] font-medium cursor-pointer disabled:opacity-50"
+                className="flex-1 sm:flex-none h-[42px] sm:h-[34px] px-4 rounded-[6px] bg-[#cf5148] text-white text-[13.5px] sm:text-[13px] font-medium cursor-pointer disabled:opacity-50"
               >
                 Reject
               </button>
