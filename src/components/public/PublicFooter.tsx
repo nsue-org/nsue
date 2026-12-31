@@ -3,7 +3,8 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { Input, Modal, Popover } from "@/components/ui";
-import { DEFAULT_FOOTER_COLUMNS } from "@/lib/public/site-data";
+import { DEFAULT_FOOTER_COLUMNS, getActiveSocialLinks } from "@/lib/public/site-data";
+import { SocialIcon } from "./SocialIcons";
 import { usePublicSite } from "./PublicSiteContext";
 
 const LOCALES = [
@@ -78,6 +79,10 @@ export function PublicFooter({ minimal = false }: { minimal?: boolean } = {}) {
     Array.isArray(navigation.footer_columns) && navigation.footer_columns.length > 0
       ? navigation.footer_columns
       : DEFAULT_FOOTER_COLUMNS;
+  const socialLinks = useMemo(
+    () => getActiveSocialLinks(navigation.contact_info),
+    [navigation.contact_info]
+  );
 
   const filteredLocales = useMemo(
     () =>
@@ -111,13 +116,36 @@ export function PublicFooter({ minimal = false }: { minimal?: boolean } = {}) {
               <span>NSUE</span>
             </Link>
 
-            <div className="hidden min-[840px]:block">
-              <p
-                className="text-[15px] leading-[22px] text-[var(--ds-text-primary)] m-0"
-                style={{ fontFamily: "var(--ds-font-serif)" }}
-              >
-                “We rise by lifting each other.”
-              </p>
+            <div className="flex flex-col gap-5">
+              {socialLinks.length > 0 ? (
+                <div
+                  className="flex flex-wrap items-center gap-2"
+                  aria-label="NSUE social media links"
+                >
+                  {socialLinks.map((social) => (
+                    <a
+                      key={social.key}
+                      href={social.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`NSUE on ${social.label} (${social.handle})`}
+                      title={`${social.label}: ${social.handle}`}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--ds-text-muted)] transition-colors hover:bg-[var(--ds-bg-hover)] hover:text-[var(--ds-text-primary)]"
+                    >
+                      <SocialIcon platform={social.key} size={16} />
+                    </a>
+                  ))}
+                </div>
+              ) : null}
+
+              <div className="hidden min-[840px]:block">
+                <p
+                  className="text-[15px] leading-[22px] text-[var(--ds-text-primary)] m-0"
+                  style={{ fontFamily: "var(--ds-font-serif)" }}
+                >
+                  “We rise by lifting each other.”
+                </p>
+              </div>
             </div>
           </div>
 

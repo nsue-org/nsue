@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getPublicPosts } from "@/lib/public/server-data";
+import { getPublicPosts, getPublicSiteConfig } from "@/lib/public/server-data";
+import { DEFAULT_CONTACT_INFO, getTwitterHandle } from "@/lib/public/site-data";
 
 const CACHE_HEADERS = {
   "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
@@ -10,12 +11,19 @@ export async function GET(req: NextRequest) {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
+    const siteConfig = await getPublicSiteConfig();
+    const contactInfo = siteConfig.navigation.contact_info;
+    const twitterHandle = getTwitterHandle(contactInfo);
+
     const hero = {
       title: "What’s New",
       subtitle: "Latest updates, releases, and improvements about the union.",
       illustration: "/assets/news/0-releases-illustration.png",
-      followLabel: "Follow @nsue_egypt",
-      followUrl: "https://twitter.com/nsue_egypt",
+      followLabel: `Follow ${twitterHandle}`,
+      followUrl:
+        contactInfo.twitter_url ||
+        DEFAULT_CONTACT_INFO.twitter_url ||
+        "https://x.com/nsuegypt",
     };
 
     if (!url || !key) {

@@ -5,8 +5,8 @@ import React from "react";
 import { ArrowLeft, Calendar, MapPin, Tag } from "lucide-react";
 import { PublicShell } from "@/components/public/PublicShell";
 import { EventDetailActions } from "@/components/public/EventDetailClient";
-import { getPublicPostBySlug, getPublicPosts } from "@/lib/public/server-data";
-import { getPostSlug } from "@/lib/public/site-data";
+import { getPublicPostBySlug, getPublicPosts, getPublicSiteConfig } from "@/lib/public/server-data";
+import { getPostSlug, getTwitterHandle } from "@/lib/public/site-data";
 import {
   buildBreadcrumbJsonLd,
   buildEventJsonLd,
@@ -22,7 +22,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const event = await getPublicPostBySlug(slug, "event");
+  const [event, siteConfig] = await Promise.all([
+    getPublicPostBySlug(slug, "event"),
+    getPublicSiteConfig(),
+  ]);
+  const twitterHandle = getTwitterHandle(siteConfig.navigation.contact_info);
   if (!event) {
     return {
       title: "Event Not Found",
@@ -51,6 +55,8 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
+      site: twitterHandle,
+      creator: twitterHandle,
       title: `${title} | NSUE`,
       description,
       images: [image],

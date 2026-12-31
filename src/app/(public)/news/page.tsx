@@ -2,7 +2,11 @@
 
 import React, { useEffect, useState } from "react";
 import { PublicShell } from "@/components/public/PublicShell";
-import { getPostSlug } from "@/lib/public/site-data";
+import {
+  DEFAULT_CONTACT_INFO,
+  getPostSlug,
+  getTwitterHandle,
+} from "@/lib/public/site-data";
 import "@/styles/notion-news.css";
 
 interface NewsRelease {
@@ -49,8 +53,8 @@ export default function NewsPage() {
     title: "What’s New",
     subtitle: "Latest updates, releases, and improvements about the union.",
     illustration: "/assets/news/0-releases-illustration.png",
-    followLabel: "Follow @nsue_egypt",
-    followUrl: "https://twitter.com/nsue_egypt",
+    followLabel: `Follow ${getTwitterHandle(DEFAULT_CONTACT_INFO)}`,
+    followUrl: DEFAULT_CONTACT_INFO.twitter_url || "https://x.com/nsuegypt",
   });
   const [releases, setReleases] = useState<NewsRelease[]>([]);
 

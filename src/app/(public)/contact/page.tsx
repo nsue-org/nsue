@@ -5,9 +5,11 @@ import { PublicShell } from "@/components/public/PublicShell";
 import { SupportIntakeForm } from "@/components/public/SupportIntakeForm";
 import {
   DEFAULT_CONTACT_INFO,
+  getActiveSocialLinks,
   type PublicContactInfo,
   type PublicExecutiveEntry,
 } from "@/lib/public/site-data";
+import { SocialIcon } from "@/components/public/SocialIcons";
 import "@/styles/notion-events.css";
 import "@/styles/notion-nonprofits.css";
 
@@ -188,17 +190,38 @@ export default function ContactPage() {
 
                   <article className="surface surfaceNeutral CFFfpW_surfaceNeutral cFn49q_block cFn49q_blockIsSurfaceNeutral h-full">
                     <div className="cFn49q_blockStack cFn49q_directionColumn p-6 flex flex-col justify-between h-full gap-4">
-                      <div className="space-y-2">
+                      <div className="space-y-3">
                         <div className="Db2fhq_semanticTypography Db2fhq_variantGlobalContext">
                           Social Media
                         </div>
-                        <div className="text-[20px] md:text-[22px] font-semibold leading-[1.25] text-black">
-                          {contactInfo.instagram}
+                        <ul className="list-none p-0 m-0 flex flex-col gap-2">
+                          {getActiveSocialLinks(contactInfo).map((social) => (
+                            <li key={social.key}>
+                              <a
+                                href={social.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 text-[15px] font-medium leading-[1.3] text-black no-underline hover:underline"
+                              >
+                                <SocialIcon
+                                  platform={social.key}
+                                  size={16}
+                                  className="shrink-0 text-[#37352f]"
+                                />
+                                <span>{social.label}</span>
+                                <span className="text-[13px] font-normal text-[#78736f]">
+                                  {social.handle}
+                                </span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      {!contactInfo.linkedin_url ? (
+                        <div className="text-[12px] text-[#78736f]">
+                          LinkedIn — Coming soon
                         </div>
-                      </div>
-                      <div className="text-[13px] text-[#78736f] leading-[1.5]">
-                        X (Twitter): {contactInfo.twitter} · Facebook: {contactInfo.facebook}
-                      </div>
+                      ) : null}
                     </div>
                   </article>
                 </div>

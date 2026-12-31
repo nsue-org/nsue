@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import React from "react";
 import { PublicArticleView } from "@/components/public/PublicArticleView";
-import { getPublicPostBySlug } from "@/lib/public/server-data";
+import { getPublicPostBySlug, getPublicSiteConfig } from "@/lib/public/server-data";
 import { buildArticleJsonLd, buildBreadcrumbJsonLd } from "@/lib/public/seo";
-import { getPostSlug } from "@/lib/public/site-data";
+import { getPostSlug, getTwitterHandle } from "@/lib/public/site-data";
 import { absoluteUrl } from "@/lib/public/site-url";
 
 export const revalidate = 60;
@@ -14,7 +14,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = await getPublicPostBySlug(slug, "blog");
+  const [post, siteConfig] = await Promise.all([
+    getPublicPostBySlug(slug, "blog"),
+    getPublicSiteConfig(),
+  ]);
+  const twitterHandle = getTwitterHandle(siteConfig.navigation.contact_info);
   if (!post) {
     return {
       title: "Blog & Stories",
@@ -44,6 +48,8 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
+      site: twitterHandle,
+      creator: twitterHandle,
       title,
       description,
       images: [image],

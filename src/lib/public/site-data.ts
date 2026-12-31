@@ -18,9 +18,33 @@ export interface PublicResourcesGroups {
 export interface PublicContactInfo {
   email: string;
   phone: string;
-  instagram: string;
-  twitter: string;
   facebook: string;
+  facebook_url?: string;
+  instagram: string;
+  instagram_url?: string;
+  tiktok?: string;
+  tiktok_url?: string;
+  twitter: string;
+  twitter_url?: string;
+  youtube?: string;
+  youtube_url?: string;
+  linkedin?: string;
+  linkedin_url?: string;
+}
+
+export type SocialPlatformKey =
+  | "facebook"
+  | "instagram"
+  | "tiktok"
+  | "twitter"
+  | "youtube"
+  | "linkedin";
+
+export interface SocialLinkItem {
+  key: SocialPlatformKey;
+  label: string;
+  handle: string;
+  url: string;
 }
 
 export interface HomepageConfig {
@@ -160,10 +184,102 @@ export const DEFAULT_FOOTER_COLUMNS: PublicFooterColumn[] = [
 export const DEFAULT_CONTACT_INFO: PublicContactInfo = {
   email: "nsue.secretariat@gmail.com",
   phone: "+201206958100",
-  instagram: "@nsue_egypt",
-  twitter: "@nsue_egypt",
   facebook: "NSUE Egypt",
+  facebook_url: "https://www.facebook.com/profile.php?id=61598178274374",
+  instagram: "@nsuegypt",
+  instagram_url: "https://www.instagram.com/nsuegypt/",
+  tiktok: "@nsuegypt",
+  tiktok_url: "https://www.tiktok.com/@nsuegypt",
+  twitter: "@nsuegypt",
+  twitter_url: "https://x.com/nsuegypt",
+  youtube: "@nsuegypt",
+  youtube_url: "https://www.youtube.com/@nsuegypt",
+  linkedin: "",
+  linkedin_url: "",
 };
+
+function sanitizeHttpUrl(raw?: string | null): string {
+  const trimmed = (raw ?? "").trim();
+  if (!trimmed) return "";
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.toString();
+    }
+  } catch {
+    return "";
+  }
+  return "";
+}
+
+export function getActiveSocialLinks(
+  contact?: Partial<PublicContactInfo> | null
+): SocialLinkItem[] {
+  const info: PublicContactInfo = {
+    ...DEFAULT_CONTACT_INFO,
+    ...(contact ?? {}),
+  };
+
+  const candidates: Array<{
+    key: SocialPlatformKey;
+    label: string;
+    handle: string;
+    url: string;
+  }> = [
+    {
+      key: "instagram",
+      label: "Instagram",
+      handle: info.instagram || "@nsuegypt",
+      url: sanitizeHttpUrl(info.instagram_url),
+    },
+    {
+      key: "facebook",
+      label: "Facebook",
+      handle: info.facebook || "NSUE Egypt",
+      url: sanitizeHttpUrl(info.facebook_url),
+    },
+    {
+      key: "tiktok",
+      label: "TikTok",
+      handle: info.tiktok || "@nsuegypt",
+      url: sanitizeHttpUrl(info.tiktok_url),
+    },
+    {
+      key: "twitter",
+      label: "X (Twitter)",
+      handle: info.twitter || "@nsuegypt",
+      url: sanitizeHttpUrl(info.twitter_url),
+    },
+    {
+      key: "youtube",
+      label: "YouTube",
+      handle: info.youtube || "@nsuegypt",
+      url: sanitizeHttpUrl(info.youtube_url),
+    },
+    {
+      key: "linkedin",
+      label: "LinkedIn",
+      handle: info.linkedin || "NSUE Egypt",
+      url: sanitizeHttpUrl(info.linkedin_url),
+    },
+  ];
+
+  return candidates.filter((item) => Boolean(item.url));
+}
+
+export function getSocialSameAsUrls(
+  contact?: Partial<PublicContactInfo> | null
+): string[] {
+  return getActiveSocialLinks(contact).map((item) => item.url);
+}
+
+export function getTwitterHandle(
+  contact?: Partial<PublicContactInfo> | null
+): string {
+  const raw = (contact?.twitter ?? DEFAULT_CONTACT_INFO.twitter).trim();
+  if (!raw) return "@nsuegypt";
+  return raw.startsWith("@") ? raw : `@${raw}`;
+}
 
 export function slugifyTitle(title: string): string {
   return title
